@@ -315,12 +315,19 @@
         const b=document.createElement("b");b.textContent=f(100*z,0)+"%";el.append(b);
       }
       const button=document.createElement("button"), value=a[0];
-      button.textContent=(value>0?"+":"")+f(Math.round(value),0);
+      // Retain the sign of small effects without displaying signed zero.
+      const small=Math.abs(value)<1 && value!==0;
+      button.textContent=small?f(value,1):(value>0?"+":"")+f(Math.round(value),0);
       button.title="Z = "+f(z*100,0)+"%, D = "+signed(d,4)+" · "+signed(value,2)+"%";
       button.setAttribute("aria-label",button.title);
-      const light=94-Math.min(65,Math.abs(value)*2.1);
-      if(value!==0) button.style.background="hsl("+(value<0?"18 72% ":"170 63% ")+light+"%)";
-      if(light<48 && value>0 || light<44 && value<0)button.style.color="white";
+      if(value!==0){
+        // Two fixed hue ramps. Choose black or white from the tile luminance.
+        const tint=value<0?[151,50,15]:[0,91,82], amount=Math.min(1,Math.abs(value)/31);
+        const rgb=tint.map(c=>Math.round(242+(c-242)*(.11+.89*amount)));
+        const [r,g,b]=rgb.map(c=>c/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+        button.style.background="rgb("+rgb.join(",")+")";
+        button.style.color=.2126*r+.7152*g+.0722*b < .179?"white":"black";
+      }
       button.onclick=()=>inspect(i);
       button.onkeydown=e=>{
         const delta={ArrowLeft:-1,ArrowRight:1,ArrowDown:9,ArrowUp:-9}[e.key];

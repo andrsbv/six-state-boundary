@@ -41,6 +41,8 @@ figure,.inspector{min-width:0}
 #map,#history{width:100%;height:auto;display:block;margin:9px 0;border:1px solid var(--line)}
 #map{touch-action:none;cursor:crosshair;user-select:none}
 #map text,#history text{font:13px var(--mono);fill:var(--ink)}
+#study .neg:before{background:#97320f}
+#study .pos:before{background:#005b52}
 .legend{margin:14px 0 9px;flex-wrap:wrap;gap:6px 21px}
 .key:before{content:"";width:12px;height:12px;display:inline-block;vertical-align:-2px;margin-right:6px;border:1px solid}
 .pos:before{border-color:var(--blue);background:#125354}

@@ -69,6 +69,9 @@ def check(browser, width):
     expect(page.locator("tbody tr")).to_have_count(7)
     fits()
     expect(page.locator("#grid button")).to_have_count(36)
+    labels = page.locator("#grid button").all_text_contents()
+    assert not {"+0", "-0", "−0"}.intersection(labels), labels
+    assert labels.count("0") == 4
     expect(page.locator("#cell")).to_contain_text("−36,44%")
     page.click("#load")
     expect(page.locator("#margin")).to_have_text("+0,03000")

@@ -7,9 +7,9 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <title>Six-State Boundary · andrsbv</title>
-<link rel="stylesheet" href="style.css?v=a7c5116843d1">
+<link rel="stylesheet" href="style.css?v=90bb78d96f63">
 <script defer src="model.js?v=8e5c87546337"></script>
-<script defer src="app.js?v=e507a8021463"></script>
+<script defer src="app.js?v=a2b3ea438936"></script>
 </head>
 <body>
 <header><div class="brand"><svg aria-hidden="true" viewBox="0 0 42 36"><path fill="currentColor" d="M21 0 42 36H0Z"/><path fill="#faf8f1" d="M21 8 34 31H8Z"/><path fill="#ba4d15" d="M21 16 28 28H14Z"/></svg>Six-State Boundary</div>
@@ -18,7 +18,7 @@
 <main>
 <section id="atlas">
 <div class="intro">
-<h1 data-es="Atlas de canales de Pauli">Pauli channel atlas</h1>
+<h1 data-es="Canales de Pauli">Pauli channel atlas</h1>
 <p data-es="A y B tienen el mismo error medio del 28 %. Cambia de canal para ver por qué el signo de D se invierte.">A and B both average 28% error. Switch channels to see why the sign of the secret-key margin flips.</p>
 </div>
 <div class="presets" role="group" aria-label="Examples">
@@ -80,12 +80,12 @@
 <p class="fine" data-es="La semilla 8 se eligió para ilustrar una estimación inicial equivocada en A. El 99 % de cobertura es por trayectoria bajo el modelo. Cambiar repetidamente de semilla hasta obtener un signo deseado invalida esa lectura.">Seed 8 was picked to illustrate a misleading first estimate for A. Coverage is 99% for a single trajectory under the model. Trying seeds until a preferred result appears breaks that interpretation.</p>
 </section>
 <section id="study">
-<div class="topline"><span data-es="03 / Costo de la proyección">03 / Cost of projection</span><span>36 × 4,096 × 2</span></div>
+<div class="topline"><span data-es="03 / Costo de la proyección">03 / Cost of projection</span><span data-es="36 × 4096 × 2">36 × 4,096 × 2</span></div>
 <h2 data-es="¿Dónde cuesta más medir?">Where does the method cost more?</h2>
 <p class="lede" data-es="La proyección ahorró un 6,46 % en promedio y un 6,49 % en la réplica en 32 canales fuera de la frontera. No llegó al objetivo del 10 %. Selecciona una celda para ver qué oculta la media.">Projection saved 6.46% on average and 6.49% on replication across 32 off-boundary channels. It missed the 10% target. Pick a cell to inspect what the average hides.</p>
 <div class="columns">
 <figure>
-<div class="topline"><span data-es="Ahorro en pares · Serie 1">Pair savings · Run 1</span><span>D × 1,000 →</span></div>
+<div class="topline"><span data-es="Ahorro (%) · Serie 1">Pair savings (%) · Run 1</span><span data-es="D × 1000 →">D × 1000 →</span></div>
 <div id="grid"></div>
 <div class="legend"><span class="key pos" data-es="Ahorro">Saved</span><span class="key neg" data-es="Sobrecosto">Extra cost</span><span data-es="Fila = mayor error">Row = largest error</span></div>
 <figcaption data-es="La columna central contiene cuatro controles en la frontera. Cada celda compara las mismas 4.096 trayectorias sintéticas con intervalos de Clopper–Pearson y de proyección en 11 puntos de control.">The middle column holds four boundary controls. Each cell compares Clopper–Pearson and projected intervals on the same 4,096 synthetic trajectories at 11 checkpoints.</figcaption>
