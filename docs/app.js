@@ -21,6 +21,7 @@
     '<text x="'+a+'" y="'+b+'" text-anchor="'+align+'">'+t+'</text>';
   const text = (id, value) => { $(id).textContent = value; };
   const base = [1/3,1/3,1/3], vertices = [[90,336],[270,24],[450,336]];
+  let detailed=false;
   let m=.28, w=base.slice(), zoom=true, seed=8, run, q, mapZoom;
   const translations = Array.from(document.querySelectorAll("[data-es]"),item=>[item,item.textContent]);
   const validSeed = n => Number.isSafeInteger(n) && n>=0 && n<=4294967295;
@@ -51,7 +52,7 @@
     mapZoom=zoom && s.size>S.EPS ? 4.2 : 1;
     // A chosen point must remain visible when returning to the magnified view.
     const [tx,ty]=point(w);
-    if(tx<13 || tx>527 || ty<13 || ty>347) {mapZoom=1;zoom=false}
+    if(tx<0 || tx>540 || ty<0 || ty>360) {mapZoom=1;zoom=false}
     $("zoom").disabled=s.size<S.EPS;
     $("zoom").setAttribute("aria-pressed",String(mapZoom>1));
     text("zoom",mapZoom>1 ? tr("Full map","Ver todo") : tr("Zoom to center","Ampliar centro"));
@@ -141,7 +142,7 @@
     text("pairs",f(3*last.n,0)+tr(" pairs"," pares"));
     text("stage",tr("Look ","Lote ")+run.rows.length+" / 11");
     text("estimate",signed(lastMean,5));
-    text("interval",last.low===null ? "—" : "["+signed(last.low,5)+", "+signed(last.high,5)+"]");
+    text("interval",last.low===null ? "—" : "["+signed(last.low,5)+tr(", "," … ")+signed(last.high,5)+"]");
     $("decision").dataset.side=last.decision;
     text("decision",same ? (run.done()?tr("Budget exhausted. Undecided.","Presupuesto agotado. Sin decisión."):
       tr("Zero is still inside. Keep measuring.","El cero sigue dentro. Sigue midiendo.")) :
@@ -167,6 +168,30 @@
       const c=i===run.rows.length-1?"#142d56":"#577db7";
       chart+=rule(x,y(r.low),x,y(r.high),c,'stroke-width="3"');
       for(const value of [r.low,r.high])chart+=rule(x-9,y(value),x+9,y(value),c,'stroke-width="2.5"');
+    }
+    const focus=detailed && last.low!==null;
+    $("detail").disabled=last.low===null;
+    $("detail").setAttribute("aria-pressed",String(focus));
+    text("detail",focus ? tr("Show all batches","Ver todos los lotes") :
+      tr("Inspect latest interval","Ampliar último intervalo"));
+    text("caption",focus ?
+      tr("The tinted segment spans the latest 99% interval. A gap from zero allows a strict decision.",
+         "El segmento coloreado abarca el último intervalo del 99 %. Al quedar separado del cero, se puede decidir.") :
+      tr("Each column doubles the sample. The dashed line marks the true margin. The scale follows the data.",
+         "Cada columna duplica la muestra. La línea punteada indica el margen verdadero. La escala se ajusta a los datos."));
+    if(focus) {
+      const left=Math.min(0,last.low), right=Math.max(0,last.high);
+      const X=v=>85+370*(v-left)/(right-left);
+      const tint=colors[last.decision] || colors.boundary;
+      chart=rule(32,132,508,132,"#87989d")+
+        rule(X(0),58,X(0),206,"#102536",'stroke-dasharray="4,3" stroke-width="2"')+
+        label(X(0),40,tr("Zero","Cero"))+
+        rule(X(last.low),132,X(last.high),132,tint,'stroke-width="13"')+
+        rule(X(last.low),103,X(last.low),158,tint,'stroke-width="3"')+
+        rule(X(last.high),103,X(last.high),158,tint,'stroke-width="3"')+
+        label(X(last.low),92,signed(last.low,6))+
+        label(X(last.high),185,signed(last.high,6))+
+        label(270,244,tr("Width  ","Amplitud  ")+f(last.high-last.low,6));
     }
     $("history").innerHTML=chart;
     $("history").setAttribute("aria-label",tr("Current interval ","Intervalo actual ")+$("interval").textContent);
@@ -200,7 +225,7 @@
     const position=mapEl.createSVGPoint();
     position.x=e.clientX;position.y=e.clientY;
     const p=position.matrixTransform(mapEl.getScreenCTM().inverse());
-    w=project(p.x,p.y);render();
+    w=project(clamp(p.x,12,528),clamp(p.y,12,348));render();
   }
   mapEl.onpointerdown=e=>{if(e.button!==0)return;mapEl.setPointerCapture(e.pointerId);move(e)};
   mapEl.onpointermove=e=>{if(mapEl.hasPointerCapture(e.pointerId))move(e)};
@@ -211,6 +236,7 @@
     const p=point(w), k=e.shiftKey?12:2;
     w=project(p[0]+k*delta[0],p[1]+k*delta[1]);render();
   };
+  $("detail").onclick=()=>{detailed=!detailed;sample()};
   $("seed").onchange=()=>{
     const v=$("seed").valueAsNumber;
     if(validSeed(v))seed=v;
@@ -248,7 +274,7 @@
       const left=33+Math.min(0,a*9);
       t+="<tr><td>"+name+'</td><td class="impact"><i style="left:'+left+
         "%;width:"+Math.abs(a)*9+"%;background:"+colors[side(a)]+'"></i></td><td>'+
-        signed(a,2)+"%</td><td>"+signed(b,2)+"%</td></tr>";
+        signed(a,a && Math.abs(a)<.01?3:2)+"%</td><td>"+signed(b,b && Math.abs(b)<.01?3:2)+"%</td></tr>";
     }
     $("resultsTable").innerHTML=t+"</tbody></table>";
   }

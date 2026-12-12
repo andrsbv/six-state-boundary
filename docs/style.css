@@ -119,3 +119,6 @@ footer{font-size:12px;padding:25px 0 38px;color:var(--quiet)}
 }
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 @media print{button,nav,.tools{display:none}.columns{break-inside:avoid}body{width:98%}}
+.view{margin:2px 0 6px}.view button{font:13px var(--mono)}
+#sample .topline label{letter-spacing:.025em}
+@media(max-width:420px){#seed{width:95px}.tools{gap:9px}.textbutton{font-size:12px}}
