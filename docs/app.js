@@ -31,7 +31,7 @@
     const v = Number(params.get("m")), a = params.get("w").split(",").map(Number);
     if (v>=0 && v<=.5 && a.length===3 && a.every(t=>Number.isFinite(t)&&t>=0&&t<=1) &&
         Math.abs(a[0]+a[1]+a[2]-1)<1e-10) {
-      m=v; w=a; zoom=params.get("zoom")!=="0";
+      m=v; w=a.map(x=>x/(a[0]+a[1]+a[2])); zoom=params.get("zoom")!=="0";
     }
   }
   if(params.has("seed") && validSeed(Number(params.get("seed")))) seed=Number(params.get("seed"));
@@ -135,10 +135,66 @@
     text("sampleRates",percent(q)); $("link").hidden=true;
     text("share",tr("Copy link","Copiar enlace"));
     map(s,d);
+    sensitivity();
     if(reset) run=S.experiment(q,seed,$("method").value);
     text("cmd","python -m sixstate replay six-state.csv --method "+$("method").value);
     sample();
   }
+
+  function sensitivity(){
+    const answers=S.sensitivity(q);
+    const locked=$("fixed").getAttribute("aria-pressed")==="true";
+    const path=locked?answers.fixed:answers.free;
+    const units=x=>f(x*100,5)+" pp";
+    text("freeR",units(answers.free.radius));
+    text("fixedR",answers.fixed?units(answers.fixed.radius):tr("Unreachable","Inalcanzable"));
+    const part=path?.radius?Number($("travel").value)/100:0;
+    const target=path?path.rates:q;
+    const current=q.map((x,i)=>x+(target[i]-x)*part);
+    const length=path?.radius||0;
+    $("travel").disabled=!length;
+    $("adopt").disabled=!length||!part;
+    text("progress",length?f(100*part,0)+"%":"—");
+    text("pathMean",f(current.reduce((s,v)=>s+v)*100/3,5)+"%");
+    const d=S.margin(current);
+    text("pathMargin",signed(d,7));
+    $("pathMargin").dataset.side=side(d);
+    text("pathRadius",path?units(part*length):"—");
+    text("pathNote",!path ?
+      tr("No channel at this mean has zero margin. Unlock the mean to reach it.",
+         "Ningún canal con esta media tiene margen cero. Prueba con la media libre.") :
+      !length ? tr("The selected channel is already on the numerical boundary.",
+                   "El canal seleccionado ya está en la frontera numérica.") :
+      tr("Move the slider to preview the rates. Applying them to the map restarts the simulated sample.",
+         "Mueve el control para explorar las tasas. Al aplicarlas al mapa se reinicia la muestra simulada."));
+    const center=214;
+    let svg=label(center,22,"0 pp")+label(525,22,tr("Rates","Tasas"),"end");
+    svg+=rule(center,34,center,183,"#779c94",'stroke-dasharray="3 3"');
+    for(const [i,v] of current.entries()){
+      const y=60+52*i, end=center+(target[i]-q[i])*154/(length||1);
+      const x=center+(end-center)*part, color=end>=center?"#006b5c":"#a43810";
+      svg+=label(16,y+5,xs[i],"start")+rule(52,y,376,y,"#c5d4ce")+
+        rule(center,y,x,y,color,'stroke-width="4"')+
+        rule(end,y-12,end,y+12,color,'stroke-width="2"')+
+        '<circle cx="'+x+'" cy="'+y+'" r="6" fill="'+color+'" stroke="white" stroke-width="1.5"/>'+
+        label(525,y+5,f(v*100,5)+"%","end");
+      svg+=label(center,y+21,signed((v-q[i])*100,5)+" pp");
+    }
+    $("offsets").innerHTML=svg;
+    $("offsets").setAttribute("aria-label","X / Y / Z "+current.map(v=>f(v*100,5)+"%").join(" / "));
+    $("adopt").onclick=()=>{
+      setChannel(current.reduce((s,v)=>s+v)/3,S.weights(current),false);
+      $("map").focus({preventScroll:true});
+      $("atlas").scrollIntoView();
+    };
+  }
+  for(const key of ["free","fixed"]){
+    $(key).onclick=()=>{
+      for(const option of ["free","fixed"])$(option).setAttribute("aria-pressed",String(option===key));
+      sensitivity();
+    };
+  }
+  $("travel").oninput=sensitivity;
 
   function sample() {
     const last=run.rows.at(-1), truth=S.margin(q);

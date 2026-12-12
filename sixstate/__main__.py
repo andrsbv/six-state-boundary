@@ -4,7 +4,7 @@ import csv
 import json
 import sys
 
-from . import __version__, assess, channel, envelope, replay, projected
+from . import __version__, assess, channel, envelope, replay, projected, sensitivity
 
 
 def main(argv=None):
@@ -12,6 +12,8 @@ def main(argv=None):
     parser.add_argument("--version", action="version", version=__version__)
     sub = parser.add_subparsers(dest="task", required=True)
     sub.add_parser("channel", help="known X Y Z probabilities").add_argument(
+        "rates", nargs=3, type=float, metavar="q")
+    sub.add_parser("sensitivity", help="nearest D=0 channels with free and fixed mean").add_argument(
         "rates", nargs=3, type=float, metavar="q")
     sub.add_parser("envelope", help="all physical channels at a fixed mean").add_argument(
         "mean", type=float)
@@ -28,6 +30,8 @@ def main(argv=None):
     try:
         if a.task == "channel":
             result = channel(a.rates)
+        elif a.task == "sensitivity":
+            result = sensitivity(a.rates)
         elif a.task == "envelope":
             result = envelope(a.mean)
         elif a.task == "counts":

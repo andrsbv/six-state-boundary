@@ -8,6 +8,10 @@ Two quantum channels can have **28% average error** and **0.58 Bell fidelity**, 
 
 [**Inspect the 36-channel cost map**](https://andrsbv.github.io/six-state-boundary/?method=projected#study) · Start at the largest cost overrun. Select any cell, open it in the atlas, then simulate a fresh trace. Switch between the mixture and the projected band with the same seed. The study uses a separate Clopper–Pearson baseline.
 
+## How much calibration error would change the answer?
+
+[**Compare the nearest boundary channels**](https://andrsbv.github.io/six-state-boundary/?lang=en#sensitivity). For A, the smallest per-axis tolerance that reaches equality is **0.36068 percentage points**. Holding the average fixed raises it to **1.68858 points**. The tool returns an actual triple attaining each distance. [Proof and independent optimization checks](docs/sensitivity.md)
+
 ## Try to fool the first estimate
 
 1. Open the [atlas](https://andrsbv.github.io/six-state-boundary/?seed=8). Choose **A**, then **B**. Move the marker with the pointer or arrow keys. The mean and reference Bell overlap stay fixed.
@@ -25,6 +29,7 @@ From a checkout, use Python 3.10+ with no third-party dependencies for the core 
 git clone https://github.com/andrsbv/six-state-boundary.git
 cd six-state-boundary
 python -m sixstate envelope 0.28
+python -m sixstate sensitivity 0.23 0.28 0.33
 python -m sixstate channel 0.23 0.28 0.33
 python -m sixstate counts --totals 1000 1000 1000 --errors 253 283 269
 python -m sixstate replay examples/seed-8.csv
@@ -36,6 +41,7 @@ The optional `python -m pip install .` installs the equivalent `six-state` comma
 |---|---|
 | `envelope` | How much can the margin vary among physical channels with a known mean? |
 | `channel` | Which margins and Bell weights follow from known model probabilities? |
+| `sensitivity` | What is the nearest boundary point with and without a fixed mean? |
 | `counts` | Does one checkpoint of calibration data support a strict sign? |
 | `replay` | When did the evidence first support stopping? |
 

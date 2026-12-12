@@ -4,6 +4,7 @@ from .model import channel, envelope
 from .evidence import assess, replay
 
 from .projected import projected
+from .sensitivity import sensitivity
 
-__all__ = ["channel", "envelope", "assess", "replay", "projected"]
-__version__ = "0.2.0"
+__all__ = ["channel", "envelope", "assess", "replay", "projected", "sensitivity"]
+__version__ = "0.3.0"

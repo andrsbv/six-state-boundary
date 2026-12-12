@@ -35,6 +35,33 @@ const SixState = (() => {
     return size < EPS ? [1/3, 1/3, 1/3] : q.map(v => (cap-v) / size);
   }
 
+  // Independent numerical counterpart of sixstate.sensitivity. Keep the
+  // moving box corner inside the physical region throughout the search.
+  function sensitivity(q) {
+    weights(q);
+    const m=sum(q)/3, t=Math.max(...q), d=margin(q);
+    function witness(rates){
+      return {rates, radius:Math.max(...rates.map((x,i)=>Math.abs(x-q[i])))};
+    }
+    if(Math.abs(d)<=EPS)return {free:witness(q.slice()),fixed:witness(q.slice())};
+    let a=0, b=d>0 ? .5-t : Math.min(0,2*t-sum(q));
+    for(let k=0;k<55;k++){
+      const mid=(a+b)/2;
+      if(margin(q.map(x=>x+mid))*d>0)a=mid;
+      else b=mid;
+    }
+    const free=witness(q.map(x=>Math.max(0,Math.min(.5,x+b))));
+    if(m<threshold || m>1/3)return {free,fixed:null};
+    const root=slice(m).root, axis=q.indexOf(t);
+    if(d<0){
+      const scale=(sum(q)-root)/(sum(q)-t);
+      return {free,fixed:witness(q.map((x,i)=>i===axis?root:x*scale))};
+    }
+    const excess=sum(q.map(x=>Math.max(x-root,0)));
+    const room=sum(q.map(x=>Math.max(root-x,0)));
+    return {free,fixed:witness(q.map(x=>x>=root?root:x+(root-x)*excess/room))};
+  }
+
   // Lanczos approximation for positive arguments >= 1/2.
   function logGamma(x) {
     const coefficients = [676.5203681218851, -1259.1392167224028,
@@ -129,6 +156,6 @@ const SixState = (() => {
     return {rows, done, advance, csv};
   }
 
-  return {EPS, threshold, slice, rates, weights, margin, interval, assess, projected, experiment};
+  return {EPS, threshold, slice, rates, weights, sensitivity, margin, interval, assess, projected, experiment};
 })();
 if (typeof module !== "undefined") module.exports = SixState;

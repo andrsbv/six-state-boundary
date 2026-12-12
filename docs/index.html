@@ -7,13 +7,13 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <title>Six-State Boundary · andrsbv</title>
-<link rel="stylesheet" href="style.css?v=eb5bb69bff0e">
-<script defer src="model.js?v=8e5c87546337"></script>
-<script defer src="app.js?v=71791edf06ed"></script>
+<link rel="stylesheet" href="style.css?v=9d1443135fe6">
+<script defer src="model.js?v=07ee46617b10"></script>
+<script defer src="app.js?v=f7e5a04dd2da"></script>
 </head>
 <body>
 <header><div class="brand"><svg aria-hidden="true" viewBox="0 0 42 36"><path fill="currentColor" d="M21 0 42 36H0Z"/><path fill="#faf8f1" d="M21 8 34 31H8Z"/><path fill="#ba4d15" d="M21 16 28 28H14Z"/></svg>Six-State Boundary</div>
-<nav><a href="#study" data-es="Estudio">Study</a><a href="#sample" data-es="Simular">Simulate</a><a href="https://github.com/andrsbv/six-state-boundary" target="_blank" rel="noopener">GitHub</a><button id="lang" aria-label="Cambiar a español">ES</button></nav>
+<nav><a href="#sensitivity" data-es="Calibración">Calibration</a><a href="#study" data-es="Estudio">Study</a><a href="#sample" data-es="Simular">Simulate</a><a href="https://github.com/andrsbv/six-state-boundary" target="_blank" rel="noopener">GitHub</a><button id="lang" aria-label="Cambiar a español">ES</button></nav>
 </header>
 <main>
 <section id="atlas">
@@ -54,6 +54,30 @@
 <input id="link" aria-label="URL" readonly hidden>
 </div>
 </div>
+</section>
+<section id="sensitivity">
+<div class="topline"><span data-es="01b / Sensibilidad a la calibración">01b / Calibration sensitivity</span><a href="https://github.com/andrsbv/six-state-boundary/blob/main/docs/sensitivity.md" data-es="Ver demostración">Proof</a></div>
+<h2 data-es="¿A qué distancia está la frontera?">How far away is the boundary?</h2>
+<p class="lede" data-es="Partimos de las tres tasas del mapa. Buscamos un canal con D = 0 que cambie lo menos posible la tasa que más se desplaza. Prueba qué ocurre al conservar la media.">Start from the three rates on the map. Find a channel with D = 0 while keeping the largest individual change as small as possible. Try locking the mean.</p>
+<div class="columns">
+<figure>
+<div id="constraints" role="group" aria-label="Mean / Media">
+<button id="free" aria-pressed="true"><span data-es="Media libre">Free mean</span><strong id="freeR"></strong></button>
+<button id="fixed" aria-pressed="false"><span data-es="Media fija">Fixed mean</span><strong id="fixedR"></strong></button>
+</div>
+<svg id="offsets" viewBox="0 0 540 203" role="img" aria-label="Axis changes"></svg>
+<figcaption data-es="Los círculos indican el cambio actual en puntos porcentuales (pp). Las marcas verticales indican el cambio necesario para llegar a la frontera. Cada opción usa su propia escala.">Circles show the current change in percentage points (pp). Ticks show the displacement to the nearest boundary point. Each option uses its own scale.</figcaption>
+</figure>
+<div class="inspector">
+<div class="topline"><label for="travel" data-es="Recorrido">Path to boundary</label><output for="travel" id="progress"></output></div>
+<input type="range" id="travel" min="0" max="100" value="100" step="1">
+<div class="measure"><span data-es="Media">Mean</span><span id="pathMean"></span></div>
+<div class="measure"><span data-es="Margen D">Margin D</span><span id="pathMargin"></span></div>
+<div class="measure"><span data-es="Mayor cambio">Largest shift</span><span id="pathRadius"></span></div>
+<p class="fine" id="pathNote"></p>
+<div class="tools"><button class="primary" id="adopt" data-es="Ver en el mapa ↑">View on map ↑</button><a href="#atlas" data-es="Cambiar canal">Change channel</a></div>
+</div></div>
+<p class="fine" data-es="Cálculo geométrico con probabilidades conocidas. La incertidumbre de las observaciones se estudia por separado en el simulador.">This geometric calculation assumes known probabilities. The sampling experiment below treats measurement uncertainty separately.</p>
 </section>
 <section id="sample">
 <div class="topline"><span data-es="02 / Datos simulados">02 / Synthetic observations</span><span id="sampleRates"></span></div>

@@ -38,6 +38,8 @@ Indeed the minimum is $1-5m+5m^2$. For $S\le1$ the maximum is $(1-S/2)(1-S)$, an
 
 The interactive triangle uses barycentric coordinates $w_i\ge0$ summing to one. The affine map $q_i=c-(3c-S)w_i$ spans the whole slice. The simplexes collapse to a point for means zero and one half. In a mixed slice the nonpositive region consists precisely of $w_i\ge(c-t_0)/(3c-S)$ for all three indices, with $f_S(t_0)=0$. Its boundary is drawn analytically. Area on this diagram has **no probabilistic interpretation** without specifying a distribution over channels.
 
+[Distances to the boundary](sensitivity.md) use these slices to find nearest channels with the same mean and without that restriction.
+
 ## What counts as evidence?
 
 On the entire half cube each margin is nonincreasing in each coordinate. Given simultaneous intervals $L\le q\le U$, a conservative margin band is $[D(U),D(L)]$. Clip upper bounds at 0.5 and abstain on empty boxes. A physical point exists in a nonempty box exactly when $L_i\le U_j+U_k$ for every i. To see sufficiency, start at U. If its largest component violates the triangle inequality, reduce it to the sum of the other two. This remains above its lower bound.

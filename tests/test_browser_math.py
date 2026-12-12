@@ -7,7 +7,7 @@ import subprocess
 import unittest
 from pathlib import Path
 
-from sixstate import channel, envelope, replay
+from sixstate import channel, envelope, replay, sensitivity
 from sixstate.evidence import mixture
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -36,6 +36,26 @@ class CrossCheck(unittest.TestCase):
                 self.assertAlmostEqual(a, b)
             for v, expected in zip((low, high), envelope(i/1000)["range"]):
                 self.assertAlmostEqual(v, expected)
+
+    def test_browser_bisection_matches_closed_form(self):
+        rows = json.loads(js("""
+        const out=[];
+        for(let i=0;i<=500;i++){
+          for(const w of [[.1,.1,.8],[.7,.24,.06],[1/3,1/3,1/3]]){
+            const q=s.rates(i/1000,w);
+            out.push([q, s.sensitivity(q)]);
+          }
+        }
+        console.log(JSON.stringify(out));
+        """))
+        for q, results in rows:
+            py = sensitivity(q)
+            for key in ("free", "fixed"):
+                if py[key] is None:
+                    self.assertIsNone(results[key])
+                else:
+                    self.assertAlmostEqual(results[key]["radius"], py[key]["radius"], places=11)
+                    self.assertAlmostEqual(channel(results[key]["rates"])["margin"], 0, places=11)
 
     def test_endpoint_and_interior_roots(self):
         vals = json.loads(js("""

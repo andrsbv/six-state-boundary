@@ -123,10 +123,21 @@ footer{font-size:12px;padding:25px 0 38px;color:var(--quiet)}
 #method,#series{font:inherit;border:1px solid var(--line);background:transparent;padding:6px;color:var(--ink)}
 #cmd{overflow-wrap:anywhere}
 @media(max-width:1000px){#grid{gap:2px;grid-template-columns:32px repeat(9,minmax(0,1fr))}#grid b,#grid button{font-size:11px}}
+#constraints{display:grid;grid-template-columns:1fr 1fr}
+#constraints button{padding:10px 4px;font:14px var(--mono);border-color:var(--line)}
+#constraints button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+#constraints strong{display:block;font-size:clamp(14px,1.55vw,19px);letter-spacing:-.025em;margin-top:6px}
+#offsets{display:block;width:100%;background:#edf2ed;margin-bottom:11px}
+#offsets text{font:15px var(--mono);fill:var(--ink);paint-order:stroke;stroke:#edf2ed;stroke-width:5px}
+#travel{width:100%;margin:14px 0 22px;cursor:pointer;accent-color:var(--blue)}
+#sensitivity .topline{gap:6px;flex-wrap:wrap}
+#sensitivity .topline a{text-transform:none}
+#pathNote{margin-top:13px}
+#sensitivity .tools{font-size:14px}
 @media(max-width:760px){
  .columns{grid-template-columns:1fr;gap:19px}
  header{padding:14px 0}.brand{font-size:15px;gap:5px}.brand svg{width:23px}
- nav{gap:12px;font-size:12px}nav a:nth-child(2){display:none}
+ nav{gap:12px;font-size:12px}nav a:nth-child(3){display:none}
  .intro{padding:22px 0 17px}h1{font-size:clamp(35px,9vw,56px)}.intro p,.lede{font-size:15px}
  .presets{margin-bottom:14px;grid-template-columns:1fr 1fr .84fr}
  .presets button{font-size:13px;padding:8px;gap:3px;align-content:center}
@@ -138,6 +149,11 @@ footer{font-size:12px;padding:25px 0 38px;color:var(--quiet)}
  .tools{margin-top:13px}.fine{font-size:13px}section+section{margin-top:30px}
  th:nth-child(2){width:28%}table{font-size:12px}th{font-size:10px}
  footer{align-items:start;flex-direction:column;gap:10px}
+}
+@media(max-width:540px){
+ header{flex-wrap:wrap;gap:10px}nav{width:100%;justify-content:space-between}
+ nav a:nth-child(3){display:inline}
+ #offsets text{font-size:18px}
 }
 @media(max-width:480px){
  header{flex-wrap:wrap;gap:8px 14px}nav{gap:9px}nav button{padding:5px}
