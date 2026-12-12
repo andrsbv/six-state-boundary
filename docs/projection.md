@@ -34,6 +34,21 @@ All four exact boundary controls abstained throughout both runs. No wrong strict
 
 [Full first run](../experiments/pilot-data/projection.csv) · [Replication](../experiments/validation-data/projection.csv) · [Groups 1](../experiments/pilot-data/projection-groups.csv) · [Groups 2](../experiments/validation-data/projection-groups.csv)
 
+## Which checkpoint accounts for the overrun?
+
+This is a **post hoc accounting check** on the existing trajectories. It leaves the protocol, sample paths and primary outcome intact. At each checkpoint, count paths where *only* the projection continues and paths where *only* Clopper–Pearson continues. A path that stops exactly at the cap costs the same as one that never stops. The first 3,000 pairs are common to both arms.
+
+For a doubling schedule, each decision to continue after $t$ pairs purchases another $t$. The mean excess cost is exactly
+
+$$
+\overline C_{P}-\overline C_{CP}
+= \frac{1}{N} \sum_{t < t_{max}} t\,(n_{P\ \mathrm{only}}(t)-n_{CP\ \mathrm{only}}(t)).
+$$
+
+At the worst channel ($t_{\mathrm{axis}}=0.46$, $D=+0.03$), **1,107** trajectories in the first run purchased the 48,000 → 96,000 block only under projection. Zero bought it only under CP. That one block accounted for 53,136,000 of 73,521,000 excess pairs (**72.27%**). On replication the counts were 1,069 and zero, accounting for **72.63%** of excess cost. This identifies *where* the expenditure occurs. Establishing how much of it is caused by the remainder bound would require another comparison.
+
+[Inspect all batches](https://andrsbv.github.io/six-state-boundary/?method=projected#study) · [First run](../experiments/pilot-data/projection-steps.csv) · [Replication](../experiments/validation-data/projection-steps.csv)
+
 ## Derivation
 
 Use the polynomial $D_i(q)=(1-q_j-q_k)^2-q_i(1-q_i)$ for distinct indices. At a scheduled look take n observations in each basis. Write $x$ for the three sample proportions and $h=x-q$. The expansion is exact.

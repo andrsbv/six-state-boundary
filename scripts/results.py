@@ -28,13 +28,26 @@ def study():
     """Embed both seeds side by side, with the same coordinates as the experiment."""
     grid = {}
     for folder in ("pilot-data", "validation-data"):
-        with (ROOT / "experiments" / folder / "projection.csv").open() as f:
+        base = ROOT / "experiments" / folder
+        steps = defaultdict(list)
+        with (base / "projection-steps.csv").open() as f:
+            for row in csv.DictReader(f):
+                blocks = steps[row["group"]]
+                expected = 3000 * 2**len(blocks)
+                assert int(row["after_pairs"]) == int(row["next_pairs"]) == expected
+                assert int(row["trials"]) == 4096
+                blocks.append([int(row["cp_only"]), int(row["projected_only"])])
+        with (base / "projection.csv").open() as f:
             for row in csv.DictReader(f):
                 key = tuple(float(row[k]) for k in ("qx", "qy", "qz", "target"))
+                pairs = steps[row["group"]]
+                assert len(pairs) == 10
+                observed = sum((b-a)*3000*2**j for j, (a, b) in enumerate(pairs))/4096
+                assert abs(observed-(float(row["projected_mean"])-float(row["exact_mean"]))) < .00011
                 grid.setdefault(key, []).append(
                     [float(row["saving_pct"]), round(float(row["exact_mean"])),
                      round(float(row["projected_mean"])), int(row["exact_unresolved"]),
-                     int(row["projected_unresolved"])])
+                     int(row["projected_unresolved"]), pairs])
     assert len(grid) == 36 and all(len(v) == 2 for v in grid.values())
     return [[*k, *v] for k, v in sorted(grid.items(), key=lambda x: (x[0][2], x[0][3]))]
 

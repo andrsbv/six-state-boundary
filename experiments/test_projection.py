@@ -7,7 +7,7 @@ import unittest
 import numpy as np
 from scipy.stats import binomtest
 
-from projection import bands, design, run
+from projection import bands, design, ledger, run
 from study import LOOKS, RISK, margins, score
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -66,6 +66,25 @@ class ProjectionTests(unittest.TestCase):
         self.assertTrue(valid[0])
         self.assertAlmostEqual(lo[0], score([ci.high for ci in bounds]))
         self.assertAlmostEqual(hi[0], score([ci.low for ci in bounds]))
+
+    def test_cost_identity_for_every_pair_of_stopping_times(self):
+        for a in LOOKS:
+            for b in LOOKS:
+                steps = ledger("test", 1, np.array([[a, LOOKS[0], b]]))
+                self.assertEqual(sum(r["extra_pairs"] for r in steps), b-a)
+                for r in steps:
+                    t = r["after_pairs"]
+                    self.assertEqual(r["cp_only"], int(a > t >= b))
+                    self.assertEqual(r["projected_only"], int(b > t >= a))
+                    self.assertEqual(r["both"], int(min(a, b) > t))
+
+    def test_ledger_matches_each_paired_mean(self):
+        steps = []
+        rows, _ = run(321, 16, checkpoints=steps)
+        self.assertEqual(len(steps), len(rows)*(len(LOOKS)-1))
+        for row in rows:
+            difference = sum(s["extra_pairs"] for s in steps if s["group"] == row["group"])
+            self.assertAlmostEqual(difference/16, row["projected_mean"]-row["exact_mean"])
 
     def test_pairing_and_strata(self):
         rows, groups = run(320, 8)

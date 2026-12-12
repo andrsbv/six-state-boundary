@@ -1,4 +1,4 @@
-"""Regenerate and numerically compare all 14 research tables in a temp folder."""
+"""Regenerate and numerically compare all 16 research tables in a temp folder."""
 import csv
 import math
 from pathlib import Path

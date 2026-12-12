@@ -92,7 +92,7 @@ python -m unittest discover -s experiments -v
 python scripts/reproduce.py
 ```
 
-The last command regenerates both seeds and checks all fourteen CSV files without overwriting the originals. [Contributing](CONTRIBUTING.md) covers browser tests and how to propose a competing allocation rule.
+The last command regenerates both seeds and checks all sixteen CSV files without overwriting the originals. [Contributing](CONTRIBUTING.md) covers browser tests and how to propose a competing allocation rule.
 
 ### Reading
 

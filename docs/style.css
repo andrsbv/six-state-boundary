@@ -110,7 +110,17 @@ footer{font-size:12px;padding:25px 0 38px;color:var(--quiet)}
 #grid button:focus-visible{outline:3px solid #cb5200}
 #cell .topline{flex-wrap:wrap;gap:5px}
 #cell .verdict p{font-size:14px}
-#method{font:inherit;border:1px solid var(--line);background:transparent;padding:6px;color:var(--ink)}
+.breakdown{margin:25px 0 0;padding-top:13px;border-top:1px solid var(--ink)}
+.breakdown .topline{margin-bottom:13px;flex-wrap:wrap}
+#blocks{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));height:144px;margin-bottom:14px}
+#blocks button{position:relative;font:13px var(--mono);padding:0 0 4px;border:0;border-right:1px solid var(--line);display:flex;justify-content:center;align-items:end}
+#blocks button::before{content:"";position:absolute;width:100%;top:42%;border-top:1px solid #7a8c86}
+#blocks button[aria-pressed=true]{background:#e4eae4;outline:1px solid var(--ink)}
+#blocks i{position:absolute;width:56%}
+#blocks .extra{bottom:58%;background:var(--copper);max-height:40%}
+#blocks .saved{top:42%;background:var(--blue);max-height:40%}
+.math{font:13px var(--mono);color:var(--quiet)}
+#method,#series{font:inherit;border:1px solid var(--line);background:transparent;padding:6px;color:var(--ink)}
 #cmd{overflow-wrap:anywhere}
 @media(max-width:1000px){#grid{gap:2px;grid-template-columns:32px repeat(9,minmax(0,1fr))}#grid b,#grid button{font-size:11px}}
 @media(max-width:760px){

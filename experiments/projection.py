@@ -86,12 +86,37 @@ def summarize(label, seed, runs):
     return out
 
 
-def run(seed, trials=N):
+def ledger(label, seed, cost):
+    """Decompose the paired cost difference without rerunning either method.
+
+    After checkpoint t only trajectories with charged cost > t buy the next block.
+    The shared first block cancels, as do all blocks bought by both methods.
+    A stop at the cap and a censored path have identical charged costs here.
+    """
+    rows = []
+    for t, next_t in zip(LOOKS, LOOKS[1:]):
+        ref = cost[:, 0] > t
+        alt = cost[:, 2] > t
+        cp_only = int(np.sum(ref & ~alt))
+        projected_only = int(np.sum(alt & ~ref))
+        rows.append(dict(group=label, seed=seed, trials=len(cost), after_pairs=t,
+                         next_pairs=next_t-t, both=int(np.sum(ref & alt)),
+                         cp_only=cp_only, projected_only=projected_only,
+                         extra_pairs=(projected_only-cp_only)*(next_t-t)))
+    delta = int(np.sum(cost[:, 2] - cost[:, 0]))
+    if sum(r["extra_pairs"] for r in rows) != delta:
+        raise ValueError("Paired cost identity failed")
+    return rows
+
+
+def run(seed, trials=N, *, checkpoints=None):
     detail, groups = [], {}
     for k, (t, d, q) in enumerate(design()):
         rng = np.random.Generator(np.random.PCG64(np.random.SeedSequence([seed, k])))
         result = simulate(q, d, trials, rng)
         label = f"t={t:.2f},d={d:+.4f}"
+        if checkpoints is not None:
+            checkpoints.extend(ledger(label, seed, result[0]))
         row = summarize(label, seed, [result])
         row.update(qx=round(q[0], 14), qy=round(q[1], 14), qz=t, target=d)
         detail.append(row)
@@ -107,8 +132,10 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.seed < 0:
         parser.error("use a nonnegative seed")
-    rows, summary = run(args.seed)
+    checkpoints = []
+    rows, summary = run(args.seed, checkpoints=checkpoints)
     args.out.mkdir(exist_ok=True, parents=True)
     export(args.out, "projection.csv", rows)
     export(args.out, "projection-groups.csv", summary)
+    export(args.out, "projection-steps.csv", checkpoints)
     print(summary[0])

@@ -1,5 +1,6 @@
 """Run local-file tests in Chrome with a network request guard."""
 from pathlib import Path
+import re
 import shutil
 import sys
 
@@ -73,6 +74,13 @@ def check(browser, width):
     assert not {"+0", "-0", "−0"}.intersection(labels), labels
     assert labels.count("0") == 4
     expect(page.locator("#cell")).to_contain_text("−36,44%")
+    expect(page.locator("#blocks button")).to_have_count(10)
+    expect(page.locator("#blocks [aria-pressed=true]")).to_have_text("6")
+    expect(page.locator("#account")).to_contain_text(re.compile(r"1\D?107"))
+    page.select_option("#series", "1")
+    expect(page.locator("#account")).to_contain_text(re.compile(r"1\D?069"))
+    page.locator("#blocks button").nth(3).click()
+    expect(page.locator("#account")).to_contain_text("766")
     page.click("#load")
     expect(page.locator("#margin")).to_have_text("+0,03000")
     expect(page.locator("#method")).to_have_value("projected")
