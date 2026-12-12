@@ -1,10 +1,94 @@
 # Six-State Boundary
 
-A six-state QKD calibration experiment. [Derivation and assumptions](docs/geometry.md).
+Two quantum channels can have **28% average error** and **0.58 Bell fidelity**, yet fall on opposite sides of a key-distillation threshold. Explore every physical error triple at the same mean, then see how many observations it takes to tell the two sides apart.
+
+**[Open the interactive experiment](https://andrsbv.github.io/six-state-boundary/)**  ·  [Abrir en español](https://andrsbv.github.io/six-state-boundary/?lang=es)  ·  [Derivation](docs/geometry.md)  ·  [Paired study](docs/matched.md)  ·  [Verification](https://github.com/andrsbv/six-state-boundary/actions/workflows/verify.yml)
+
+[![At mean error 28%, the symmetric channel has margin −0.008. Moving five percentage points from X to Z gives +0.019.](docs/slice.svg)](https://andrsbv.github.io/six-state-boundary/)
+
+## Try to fool the first estimate
+
+1. Open the [atlas](https://andrsbv.github.io/six-state-boundary/). Choose **A**, then **B**. Move the marker with the pointer or arrow keys. The mean and reference Bell overlap stay fixed.
+2. Go back to **A**, keep seed **8**, and choose **Measure this channel**. The first 3,000 matched observations suggest a positive margin of **+0.02557**. The true margin is negative. The confidence band still contains zero.
+3. Choose **Run to stop**. At 1,536,000 observations the band lies entirely below zero. Select **Inspect latest interval** and export the CSV.
+4. Try **Boundary**. With this seed the evidence stays inconclusive through the final batch. Abstention is a valid outcome.
+
+Seed 8 was chosen to illustrate a misleading first look. See the [binomial calculation](experiments/README.md#a-check-independent-of-monte-carlo) for the frequency of that error under A. The interactive experiment runs locally, including from a downloaded copy of `docs/index.html` with its adjacent files. No account, server or quantum hardware is needed.
+
+## Check the evidence yourself
+
+From a checkout, use Python 3.10+ with no third-party dependencies for the core commands.
 
 ```sh
+git clone https://github.com/andrsbv/six-state-boundary.git
+cd six-state-boundary
 python -m sixstate envelope 0.28
 python -m sixstate channel 0.23 0.28 0.33
+python -m sixstate counts --totals 1000 1000 1000 --errors 253 283 269
+python -m sixstate replay examples/seed-8.csv
 ```
 
-The sign describes an asymptotic criterion. It cannot certify a finite secret key.
+The optional `python -m pip install .` installs the equivalent `six-state` command. Numeric rates are fractions in X, Y, Z order. Commands emit JSON.
+
+| Input | Use it to answer |
+|---|---|
+| `envelope` | How much can the margin vary among physical channels with a known mean? |
+| `channel` | Which margins and Bell weights follow from known model probabilities? |
+| `counts` | Does one checkpoint of calibration data support a strict sign? |
+| `replay` | When did the evidence first support stopping? |
+
+For a saved run, pass a CSV path or `-` for standard input. The six required columns are `nx,ny,nz,ex,ey,ez`, cumulative matched counts and errors by basis. All counts must be integers. Each stream starts with at least one observation, then may pause while others advance. The reader validates increments, limits inputs to 10,000 checkpoints and 10 million observations per basis, and ignores any verdicts stored in the file. [Example CSV](examples/seed-8.csv)
+
+Use synthetic counts or appropriately authorized, aggregate calibration data. Never supply keys, raw bit strings or sensitive information.
+
+## What did adapting the measurements buy?
+
+The first pilot found a **5.69%** saving on channel B with one heuristic. A follow-up put two schedulers on the same confidence grid and paired their synthetic streams across 31 new labelled channels. On that test set the aggregate effect was small. It missed the exploratory target of 10%.
+
+| Paired experiment | First seed | Second seed |
+|---|---:|---:|
+| Replicates per policy | 63,488 | 63,488 |
+| Mean cost saved by adapting | 0.526% | 0.480% |
+| Unresolved, equal allocation | 12,266 | 12,262 |
+| Unresolved, adaptive allocation | 12,270 | 12,263 |
+
+A balanced channel cost more under the adaptive scheduler. Near the boundary, most runs in one family used the full budget. The [study notes](docs/matched.md) explain the weighting, Monte Carlo uncertainty, design differences and limits of the comparison. The [pilot](experiments/README.md) also gives a conditional information lower bound.
+
+## What the sign means
+
+For a stationary, trusted Pauli model with independent observations and all three matched-basis errors at most one half, the six-state margin is
+
+$$
+D(q)=\max_{i\in\{X,Y,Z\}}\left[(1-q_j-q_k)^2-q_i(1-q_i)\right],\qquad \{i,j,k\}=\{X,Y,Z\}.
+$$
+
+Under [Mishra and Senthilkumar, Corollary 1](https://arxiv.org/pdf/2612.06566#page=3), a positive margin permits a positive **asymptotic** secret-key rate with classical postprocessing. The cited theorem is a recent preprint. The [geometry note](docs/geometry.md) shows why at 28% mean error the largest component determines the sign, with a crossover near 29.6886%.
+
+**This is a calibration study.** D is dimensionless. It gives no key length, secure throughput or finite-key certificate. The nominal 99% confidence guarantee concerns the sign on one trajectory under stated assumptions. Drift, dependence, untrusted measurements and repeated selection of favorable trials are outside that interpretation.
+
+## Reproduce and contribute
+
+```sh
+python -m unittest discover -s tests -v
+python scripts/results.py --check
+python scripts/figure.py --check
+```
+
+Node.js 18+ enables the JavaScript cross-checks. For the numerical studies, use a separate Python 3.12 environment.
+
+```sh
+python -m pip install -r experiments/requirements.txt
+python -m unittest discover -s experiments -v
+python scripts/reproduce.py
+```
+
+The last command regenerates both seeds and checks all ten CSV files without overwriting the originals. [Contributing](CONTRIBUTING.md) covers browser tests and how to propose a competing allocation rule.
+
+### Reading
+
+- [Kaufmann, Quadeer and Elkouss](https://arxiv.org/abs/2503.11454) on estimating Bell-diagonal states with separable measurements.
+- [Sun, Bhatti and Elkouss](https://arxiv.org/abs/2611.37185v2) on limits of classical postprocessing in six-state QKD.
+- [Mishra and Senthilkumar](https://arxiv.org/abs/2612.06566) on the Pauli-channel criterion implemented here.
+- [Kaufmann, Cappé and Garivier](https://jmlr.org/papers/volume17/kaufman16a/kaufman16a.pdf#page=7) on information lower bounds for adaptive sampling.
+
+Independent exploratory work. [MIT license](LICENSE).

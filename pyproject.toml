@@ -17,3 +17,8 @@ six-state = "sixstate.__main__:main"
 
 [tool.setuptools]
 packages = ["sixstate"]
+
+[project.urls]
+Repository = "https://github.com/andrsbv/six-state-boundary"
+Demo = "https://andrsbv.github.io/six-state-boundary/"
+Issues = "https://github.com/andrsbv/six-state-boundary/issues"
