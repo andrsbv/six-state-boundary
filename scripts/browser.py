@@ -68,6 +68,23 @@ def check(browser, width):
     expect(page.locator("#margin")).to_have_text("−0,00800")
     expect(page.locator("tbody tr")).to_have_count(7)
     fits()
+    expect(page.locator("#grid button")).to_have_count(36)
+    expect(page.locator("#cell")).to_contain_text("−36,44%")
+    page.click("#load")
+    expect(page.locator("#margin")).to_have_text("+0,03000")
+    expect(page.locator("#method")).to_have_value("projected")
+    page.click("#A")
+    page.click("#finish")
+    expect(page.locator("#stage")).to_contain_text("Lote 9 / 11")
+    with page.expect_download() as pending:
+        page.click("#csv")
+    with Path(pending.value.path()).open() as file:
+        assert replay(file, method="projected")["first_stop"]["pairs"] == 768000
+    for i in range(36):
+        page.locator("#grid button").nth(i).click()
+        page.click("#load")
+        assert page.locator("#margin").inner_text()
+    fits()
     page.close()
     print("Offline interaction and CSV replay OK at", width)
 

@@ -85,7 +85,25 @@ const SixState = (() => {
     };
   }
 
-  function experiment(q, seed) {
+  // Same predeclared 11 looks and curvature correction as sixstate/projected.py.
+  function projected(counts,n) {
+    if (!Number.isInteger(Math.log2(n/1000)) || n<1000 || n>1024000 ||
+        counts.length!==3 || counts.some(k=>!Number.isSafeInteger(k)||k<0||k>n))
+      throw new Error("Invalid projected look");
+    const r=Math.sqrt(Math.log(12*11/.01)/(2*n)), x=counts.map(k=>k/n);
+    const lo=x.map(v=>Math.max(0,v-r)), hi=x.map(v=>Math.min(.5,v+r));
+    if(lo.some((v,i)=>v>hi[i] || v>hi[(i+1)%3]+hi[(i+2)%3]+1e-13))
+      return {decision:"incompatible",low:null,high:null};
+    const widths=lo.map((v,i)=>r*Math.sqrt((1-2*v)**2+8*(1-lo[(i+1)%3]-lo[(i+2)%3])**2));
+    const d=x.map(t=>(1-sum(x)+t)**2-t*(1-t));
+    const low=Math.max(...d.map((v,i)=>v-widths[i]))-5*r*r;
+    const high=Math.max(...d.map((v,i)=>v+widths[i]));
+    return {low,high,decision:low>1e-10?"positive":high< -1e-10?"negative":"undecided"};
+  }
+
+  function experiment(q, seed, method="mixture") {
+    if(!["mixture","projected"].includes(method)) throw new Error("Unknown method");
+    const decide=method==="projected" ? projected : assess;
     weights(q);
     const probabilities = q.slice(), rng = generator(seed);
     const rows = [], counts = [0,0,0];
@@ -98,12 +116,12 @@ const SixState = (() => {
       for (let k = start; k < n; k++) {
         for (let i = 0; i < 3; i++) if (rng() < probabilities[i]) counts[i]++;
       }
-      rows.push({n, counts: counts.slice(), ...assess(counts,n)});
+      rows.push({n, counts: counts.slice(), ...decide(counts,n)});
     }
     function csv() {
-      const out = ["nx,ny,nz,ex,ey,ez,lower,upper,decision,seed,qx,qy,qz"];
+      const out = ["nx,ny,nz,ex,ey,ez,lower,upper,decision,seed,qx,qy,qz,method"];
       for (const {n,counts,low,high,decision} of rows) {
-        out.push([n,n,n,...counts,low,high,decision,seed,...probabilities].join(","));
+        out.push([n,n,n,...counts,low,high,decision,seed,...probabilities,method].join(","));
       }
       return out.join("\n") + "\n";
     }
@@ -111,6 +129,6 @@ const SixState = (() => {
     return {rows, done, advance, csv};
   }
 
-  return {EPS, threshold, slice, rates, weights, margin, interval, assess, experiment};
+  return {EPS, threshold, slice, rates, weights, margin, interval, assess, projected, experiment};
 })();
 if (typeof module !== "undefined") module.exports = SixState;

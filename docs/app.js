@@ -14,7 +14,7 @@
   const percent = q => q.map(v=>f(v*100)).join(" / ")+"%";
   const clamp = (x,a,b) => Math.min(b,Math.max(a,x));
   const side = z => Math.abs(z) <= S.EPS ? "boundary" : z > 0 ? "positive" : "negative";
-  const colors = {negative:"#aa3719",positive:"#244f9a",boundary:"#172937"};
+  const colors = {negative:"#a43810",positive:"#006b5c",boundary:"#172937"};
   const rule = (a,b,c,d,color="#bccad2",extra="") =>
     '<line x1="'+a+'" y1="'+b+'" x2="'+c+'" y2="'+d+'" stroke="'+color+'" '+extra+'/>';
   const label = (a,b,t,align="middle") =>
@@ -22,6 +22,8 @@
   const text = (id, value) => { $(id).textContent = value; };
   const base = [1/3,1/3,1/3], vertices = [[90,336],[270,24],[450,336]];
   let detailed=false;
+  $("method").value=params.get("method")==="projected"?"projected":"mixture";
+  $("method").onchange=()=>render();
   let m=.28, w=base.slice(), zoom=true, seed=8, run, q, mapZoom;
   const translations = Array.from(document.querySelectorAll("[data-es]"),item=>[item,item.textContent]);
   const validSeed = n => Number.isSafeInteger(n) && n>=0 && n<=4294967295;
@@ -61,9 +63,9 @@
     const only=s.size<S.EPS;
     let land="",grid="",marker="";
     if (!only) {
-      land='<polygon points="'+tri(1)+'" fill="#d5e4fa" stroke="#234f93" stroke-width="1.6"/>';
+      land='<polygon points="'+tri(1)+'" fill="#125354" stroke="#89ddbc" stroke-width="1.6"/>';
       if (s.min<=S.EPS && s.radius>1e-10) {
-        land+='<polygon points="'+tri(s.radius)+'" fill="url(#hatch)" stroke="#b13f21" stroke-width="2"/>';
+        land+='<polygon points="'+tri(s.radius)+'" fill="url(#hatch)" stroke="#ffcb81" stroke-width="2"/>';
       }
       if (s.min>=-S.EPS && Math.abs(s.min)<S.EPS) {
         const [x,y]=point(base);
@@ -76,7 +78,7 @@
           a[i]=b[i]=k/step;
           a[(i+1)%3]=b[(i+2)%3]=1-k/step;
           const [x1,y1]=point(a),[x2,y2]=point(b);
-          grid+=rule(x1,y1,x2,y2,"#355880",'opacity="'+(k%3===0?.31:.13)+'"');
+          grid+=rule(x1,y1,x2,y2,"#a9e2d0",'opacity="'+(k%3===0?.31:.13)+'"');
         }
       }
       if (mapZoom===1) {
@@ -91,7 +93,10 @@
       }
     }
     const [x,y]=point(only?base:w);
-    marker=rule(x-19,y,x+19,y,"#142431")+rule(x,y-19,x,y+19,"#142431")+
+    // The three continuous axes through the selection give its barycentric reading.
+    if(!only) for(const [dx,dy] of [[800,0],[400,693.333],[400,-693.333]])
+      grid+=rule(x-dx,y-dy,x+dx,y+dy,"#fff4b6",'opacity=".65" stroke-dasharray="4,4"');
+    marker=rule(x-19,y,x+19,y,"#fcf8da")+rule(x,y-19,x,y+19,"#fcf8da")+
       '<circle cx="'+x+'" cy="'+y+'" r="9" stroke="#102537" stroke-width="1.7" fill="#fff"/>'+
       '<circle cx="'+x+'" cy="'+y+'" r="5" fill="'+colors[side(d)]+'"/>';
     if(only)grid+=label(270,180,tr("One channel","Un solo canal"));
@@ -130,7 +135,8 @@
     text("sampleRates",percent(q)); $("link").hidden=true;
     text("share",tr("Copy link","Copiar enlace"));
     map(s,d);
-    if(reset) run=S.experiment(q,seed);
+    if(reset) run=S.experiment(q,seed,$("method").value);
+    text("cmd","python -m sixstate replay six-state.csv --method "+$("method").value);
     sample();
   }
 
@@ -165,7 +171,7 @@
       chart+=label(x,262,String(i+1));
       const r=run.rows[i];
       if(!r || r.low===null) continue;
-      const c=i===run.rows.length-1?"#142d56":"#577db7";
+      const c=i===run.rows.length-1?"#064d48":"#328878";
       chart+=rule(x,y(r.low),x,y(r.high),c,'stroke-width="3"');
       for(const value of [r.low,r.high])chart+=rule(x-9,y(value),x+9,y(value),c,'stroke-width="2.5"');
     }
@@ -255,7 +261,7 @@
   $("share").onclick=async()=>{
     const target=new URL(location.href);
     target.hash="";
-    target.search=new URLSearchParams({m,w:w.join(","),zoom:zoom?1:0,seed,lang:es?"es":"en"});
+    target.search=new URLSearchParams({m,w:w.join(","),zoom:zoom?1:0,seed,method:$("method").value,lang:es?"es":"en"});
     try{
       await navigator.clipboard.writeText(target.href);
       text("share",tr("Link copied","Enlace copiado"));
@@ -279,12 +285,69 @@
     $("resultsTable").innerHTML=t+"</tbody></table>";
   }
 
+  // [X,Y,Z,D,run1,run2]. Each run stores savings, mean pairs and unresolved trials.
+  const grid=[[0.28180194846605,0.29393398282202,0.3,-0.03,[25.424528,62109,46318,0,0],[25.350127,62338,46535,0,0]],[0.2662710680807,0.28875702269357,0.3,-0.012,[28.681214,394184,281127,0,0],[28.457391,393434,281473,0,0]],[0.26125230628091,0.28708410209364,0.3,-0.006,[30.369202,1589578,1106836,0,0],[30.113469,1590469,1111523,0,0]],[0.25835874078209,0.2861195802607,0.3,-0.0025,[1.273827,3069000,3029906,3959,3108],[1.468521,3067500,3022453,3911,3047]],[0.25630682287831,0.2854356076261,0.3,0.0,[0.0,3072000,3072000,4096,4096],[0.0,3072000,3072000,4096,4096]],[0.25426708285152,0.28475569428384,0.3,0.0025,[1.078324,3069000,3035906,3926,3216],[0.729548,3071250,3048844,3960,3246]],[0.25143149884133,0.28381049961378,0.3,0.006,[24.691611,1599797,1204781,0,0],[26.509221,1598766,1174945,0,0]],[0.24662343031831,0.2822078101061,0.3,0.012,[19.936283,400945,321012,0,0],[21.088494,409324,323004,0,0]],[0.23257653858252,0.27752551286084,0.3,0.03,[5.869035,67289,63340,0,0],[5.907626,67507,63519,0,0]],[0.24931888472427,0.30977296157476,0.34,-0.03,[21.165897,60308,47543,0,0],[22.042335,60621,47259,0,0]],[0.23434844134591,0.30478281378197,0.34,-0.012,[24.953537,378328,283922,0,0],[25.220611,379805,284016,0,0]],[0.22950035663356,0.30316678554452,0.34,-0.006,[26.258765,1551000,1143727,0,0],[25.986862,1541344,1140797,0,0]],[0.22670302860058,0.30223434286686,0.34,-0.0025,[1.037021,3069188,3037359,3883,3171],[0.779435,3067125,3043219,3896,3213]],[0.22471842153019,0.30157280717673,0.34,0.0,[0.0,3072000,3072000,4096,4096],[0.0,3072000,3072000,4096,4096]],[0.22274483908556,0.30091494636185,0.34,0.0025,[0.641339,3069750,3050062,3900,3318],[0.739428,3068250,3045562,3876,3279]],[0.22,0.3,0.34,0.006,[21.662244,1554656,1217883,0,0],[20.999333,1546031,1221375,0,0]],[0.2153426265657,0.29844754218857,0.34,0.012,[15.316695,390199,330434,0,0],[15.899133,393152,330645,0,0]],[0.20171439361245,0.29390479787082,0.34,0.03,[0.532741,65991,65640,0,0],[0.015688,65363,65353,0,0]],[0.20630682287831,0.3354356076261,0.4,-0.03,[13.148027,55862,48517,0,0],[13.068808,55819,48524,0,0]],[0.1918799084106,0.33062663613687,0.4,-0.012,[15.601656,348258,293924,0,0],[15.293114,350227,296666,0,0]],[0.18719840132657,0.32906613377552,0.4,-0.006,[16.359397,1402219,1172824,0,0],[16.368227,1410984,1180031,0,0]],[0.18449521206966,0.32816507068989,0.4,-0.0025,[0.633531,3063188,3043781,3780,3349],[0.676006,3064875,3044156,3762,3301]],[0.18257653858252,0.32752551286084,0.4,0.0,[0.0,3072000,3072000,4096,4096],[0.0,3072000,3072000,4096,4096]],[0.18066783243265,0.32688927747755,0.4,0.0025,[0.42837,3063938,3050812,3744,3373],[0.318237,3063750,3054000,3785,3434]],[0.17801209697088,0.32600403232363,0.4,0.006,[10.725955,1413117,1261547,0,0],[11.151008,1422938,1264266,0,0]],[0.17350298805967,0.32450099601989,0.4,0.012,[4.923415,356912,339340,0,0],[5.205344,355254,336762,0,0]],[0.160288568297,0.32009618943233,0.4,0.03,[-12.837277,58252,65730,0,0],[-14.040346,58165,66331,0,0]],[0.16950035663356,0.36316678554452,0.46,-0.03,[-1.466844,48334,49043,0,0],[-1.34592,48105,48753,0,0]],[0.1553426265657,0.35844754218857,0.46,-0.012,[1.609596,302871,297996,0,0],[1.756801,306510,301125,0,0]],[0.15074399124726,0.35691466374909,0.46,-0.006,[2.336024,1224035,1195441,0,0],[2.878406,1237664,1202039,0,0]],[0.14808771195348,0.35602923731783,0.46,-0.0025,[0.14742,3052500,3048000,3470,3379],[0.134858,3058781,3054656,3483,3393]],[0.14620192616869,0.35540064205623,0.46,0.0,[0.0,3072000,3072000,4096,4096],[0.0,3072000,3072000,4096,4096]],[0.14432560640895,0.35477520213632,0.46,0.0025,[-0.073678,3053812,3056062,3444,3447],[-0.049113,3054188,3055688,3480,3482]],[0.14171439361245,0.35390479787082,0.46,0.006,[-4.023273,1232672,1282266,0,0],[-4.253799,1213805,1265438,0,0]],[0.13727947533481,0.35242649177827,0.46,0.012,[-10.992976,305309,338871,0,0],[-11.657208,309727,345832,0,0]],[0.12427282125181,0.34809094041727,0.46,0.03,[-36.435676,49263,67213,0,0],[-34.772593,49600,66847,0,0]]];
+  const worst=grid.reduce((i,row,j)=>row[4][0]<grid[i][4][0]?j:i,0);
+  let selected=worst;
+  function inspect(i){
+    selected=i;
+    const [x,y,z,d,a,b]=grid[i];
+    const line=(l,r)=>'<div class="measure"><span>'+l+'</span><span>'+r+'</span></div>';
+    const pair=(u,v)=>f(u,0)+" / "+f(v,0);
+    $("grid").querySelectorAll("button").forEach((el,k)=>{
+      el.setAttribute("aria-pressed",String(i===k));
+      el.tabIndex=i===k?0:-1;
+    });
+    $("cell").innerHTML='<div class="topline"><span>X / Y / Z</span><span>'+percent([x,y,z])+'</span></div>'+
+      '<div class="verdict" data-side="'+side(a[0])+'"><div><small>D = '+signed(d,4)+
+      '</small><strong>'+signed(a[0],2)+'%</strong></div><p>'+tr("Savings on replication","Ahorro en la réplica")+
+      '<br>'+signed(b[0],2)+'%</p></div>'+
+      line(tr("Mean pairs","Pares medios"),tr("Run 1 / Run 2","Serie 1 / Serie 2"))+
+      line("Clopper–Pearson",pair(a[1],b[1]))+line(tr("Projection","Proyección"),pair(a[2],b[2]))+
+      line(tr("Undecided · CP","Sin decidir · CP"),pair(a[3],b[3]))+
+      line(tr("Undecided · projection","Sin decidir · proy."),pair(a[4],b[4]));
+  }
+  function study(){
+    const el=$("grid");
+    el.innerHTML="<b>Z</b>"+grid.slice(0,9).map(r=>"<b>"+f(r[3]*1000,Math.abs(r[3])===.0025?1:0)+"</b>").join("");
+    grid.forEach(([x,y,z,d,a],i)=>{
+      if(i%9===0){
+        const b=document.createElement("b");b.textContent=f(100*z,0)+"%";el.append(b);
+      }
+      const button=document.createElement("button"), value=a[0];
+      button.textContent=(value>0?"+":"")+f(Math.round(value),0);
+      button.title="Z = "+f(z*100,0)+"%, D = "+signed(d,4)+" · "+signed(value,2)+"%";
+      button.setAttribute("aria-label",button.title);
+      const light=94-Math.min(65,Math.abs(value)*2.1);
+      if(value!==0) button.style.background="hsl("+(value<0?"18 72% ":"170 63% ")+light+"%)";
+      if(light<48 && value>0 || light<44 && value<0)button.style.color="white";
+      button.onclick=()=>inspect(i);
+      button.onkeydown=e=>{
+        const delta={ArrowLeft:-1,ArrowRight:1,ArrowDown:9,ArrowUp:-9}[e.key];
+        if(!delta)return;
+        e.preventDefault();
+        const j=clamp(i+delta,0,35);
+        inspect(j);el.querySelectorAll("button")[j].focus();
+      };
+      el.append(button);
+    });
+    inspect(selected);
+  }
+  $("worst").onclick=()=>inspect(worst);
+  $("load").onclick=()=>{
+    const rates=grid[selected].slice(0,3);
+    $("method").value="projected";
+    setChannel(rates.reduce((a,b)=>a+b)/3,S.weights(rates),false);
+    $("map").focus({preventScroll:true});
+    $("atlas").scrollIntoView();
+  };
+
   function translate(){
     document.documentElement.lang=es?"es":"en";
     for(const [node,en] of translations)node.textContent=es?node.dataset.es:en;
     text("lang",es?"EN":"ES");
     $("lang").setAttribute("aria-label",tr("Cambiar a español","Switch to English"));
-    results();
+    results();study();
   }
   $("lang").onclick=()=>{es=!es;translate();render(false)};
   translate();

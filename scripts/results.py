@@ -24,6 +24,21 @@ def read(directory):
     return result
 
 
+def study():
+    """Embed both seeds side by side, with the same coordinates as the experiment."""
+    grid = {}
+    for folder in ("pilot-data", "validation-data"):
+        with (ROOT / "experiments" / folder / "projection.csv").open() as f:
+            for row in csv.DictReader(f):
+                key = tuple(float(row[k]) for k in ("qx", "qy", "qz", "target"))
+                grid.setdefault(key, []).append(
+                    [float(row["saving_pct"]), round(float(row["exact_mean"])),
+                     round(float(row["projected_mean"])), int(row["exact_unresolved"]),
+                     int(row["projected_unresolved"])])
+    assert len(grid) == 36 and all(len(v) == 2 for v in grid.values())
+    return [[*k, *v] for k, v in sorted(grid.items(), key=lambda x: (x[0][2], x[0][3]))]
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--check", action="store_true")
@@ -35,6 +50,9 @@ def main():
     src = file.read_text(encoding="utf-8")
     out, count = re.subn(r"(?m)^    const data=.*;$",
                          "    const data=" + json.dumps(data) + ";", src)
+    assert count == 1
+    out, count = re.subn(r"(?m)^  const grid=.*;$", "  const grid=" +
+                         json.dumps(study(), separators=(",", ":")) + ";", out)
     assert count == 1
     if a.check and out != src:
         raise SystemExit("Update embedded family percentages with python scripts/results.py")

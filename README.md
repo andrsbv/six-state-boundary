@@ -6,6 +6,8 @@ Two quantum channels can have **28% average error** and **0.58 Bell fidelity**, 
 
 [![At mean error 28%, the symmetric channel has margin −0.008. Moving five percentage points from X to Z gives +0.019.](docs/slice.svg)](https://andrsbv.github.io/six-state-boundary/?seed=8)
 
+[**Inspect the 36-channel cost map**](https://andrsbv.github.io/six-state-boundary/?method=projected#study) · Start at the largest cost overrun. Select any cell, open it in the atlas, then simulate a fresh trace. Switch between the mixture and the projected band with the same seed. The study uses a separate Clopper–Pearson baseline.
+
 ## Try to fool the first estimate
 
 1. Open the [atlas](https://andrsbv.github.io/six-state-boundary/?seed=8). Choose **A**, then **B**. Move the marker with the pointer or arrow keys. The mean and reference Bell overlap stay fixed.

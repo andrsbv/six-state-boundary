@@ -7,19 +7,19 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <title>Six-State Boundary · andrsbv</title>
-<link rel="stylesheet" href="style.css?v=6194f0a36256">
-<script defer src="model.js?v=7e8e6de83c31"></script>
-<script defer src="app.js?v=65da837f8e3e"></script>
+<link rel="stylesheet" href="style.css?v=a7c5116843d1">
+<script defer src="model.js?v=8e5c87546337"></script>
+<script defer src="app.js?v=e507a8021463"></script>
 </head>
 <body>
-<header><div class="brand"><svg aria-hidden="true" viewBox="0 0 42 36"><path fill="currentColor" d="M21 0 42 36H0Z"/><path fill="#faf8f1" d="M21 8 34 31H8Z"/><path fill="#c14522" d="M21 16 28 28H14Z"/></svg>Six-State Boundary</div>
-<nav><a href="#sample" data-es="Simular">Simulate</a><a href="https://github.com/andrsbv/six-state-boundary" target="_blank" rel="noopener">GitHub</a><button id="lang" aria-label="Cambiar a español">ES</button></nav>
+<header><div class="brand"><svg aria-hidden="true" viewBox="0 0 42 36"><path fill="currentColor" d="M21 0 42 36H0Z"/><path fill="#faf8f1" d="M21 8 34 31H8Z"/><path fill="#ba4d15" d="M21 16 28 28H14Z"/></svg>Six-State Boundary</div>
+<nav><a href="#study" data-es="Estudio">Study</a><a href="#sample" data-es="Simular">Simulate</a><a href="https://github.com/andrsbv/six-state-boundary" target="_blank" rel="noopener">GitHub</a><button id="lang" aria-label="Cambiar a español">ES</button></nav>
 </header>
 <main>
 <section id="atlas">
 <div class="intro">
-<h1 data-es="¿Qué esconde un 28 %?">What does 28% hide?</h1>
-<p data-es="Dos canales cuánticos tienen el mismo error medio. ¿Ambos permiten obtener clave secreta? Compara A y B.">Two quantum channels have the same average error. Can both yield secret key? Compare A and B.</p>
+<h1 data-es="Atlas de canales de Pauli">Pauli channel atlas</h1>
+<p data-es="A y B tienen el mismo error medio del 28 %. Cambia de canal para ver por qué el signo de D se invierte.">A and B both average 28% error. Switch channels to see why the sign of the secret-key margin flips.</p>
 </div>
 <div class="presets" role="group" aria-label="Examples">
 <button id="A" aria-pressed="true"><b>A</b><span data-es="Simétrico">Symmetric</span><small>28 / 28 / 28 %</small></button>
@@ -32,8 +32,8 @@
 <svg id="map" viewBox="0 0 540 360" tabindex="0" role="group" aria-labelledby="mapTitle mapDesc">
 <title id="mapTitle">Pauli channel map</title><desc id="mapDesc">Choose a channel with the pointer or arrow keys.</desc>
 <defs>
-<pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><rect width="7" height="7" fill="#ffe0c4"/><path d="M0 0V7" stroke="#ed946f" stroke-width="1.5"/></pattern>
-<pattern id="paper" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#f2f1e9"/><circle cx="6" cy="6" r=".7" fill="#bbc3c5"/></pattern>
+<pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><rect width="7" height="7" fill="#8b482e"/><path d="M0 0V7" stroke="#efaf6a" stroke-width="1.5"/></pattern>
+<pattern id="paper" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#0a2728"/><circle cx="6" cy="6" r=".7" fill="#688883"/></pattern>
 </defs>
 <rect width="540" height="360" fill="url(#paper)"/>
 <g id="land"></g><g id="guide"></g><g id="pin"></g>
@@ -68,6 +68,7 @@
 </figure>
 <div class="inspector">
 <div class="topline"><label for="seed" data-es="Semilla de simulación">Simulation seed</label><input type="number" min="0" max="4294967295" step="1" value="8" id="seed"><button class="textbutton" id="new" data-es="Otra semilla">New seed</button></div>
+<div class="measure"><label for="method" data-es="Intervalo">Interval</label><select id="method"><option value="mixture" data-es="Mezcla beta">Beta mixture</option><option value="projected" data-es="Proyección · 11 lotes">Projection · 11 looks</option></select></div>
 <div class="measure"><span data-es="Errores X / Y / Z">Errors X / Y / Z</span><span id="counts"></span></div>
 <div class="measure"><span data-es="Margen estimado">Plug-in margin</span><span id="estimate"></span></div>
 <div class="measure"><span data-es="Intervalo del 99 %">99% band</span><span id="interval"></span></div>
@@ -78,8 +79,25 @@
 </div>
 <p class="fine" data-es="La semilla 8 se eligió para ilustrar una estimación inicial equivocada en A. El 99 % de cobertura es por trayectoria bajo el modelo. Cambiar repetidamente de semilla hasta obtener un signo deseado invalida esa lectura.">Seed 8 was picked to illustrate a misleading first estimate for A. Coverage is 99% for a single trajectory under the model. Trying seeds until a preferred result appears breaks that interpretation.</p>
 </section>
+<section id="study">
+<div class="topline"><span data-es="03 / Costo de la proyección">03 / Cost of projection</span><span>36 × 4,096 × 2</span></div>
+<h2 data-es="¿Dónde cuesta más medir?">Where does the method cost more?</h2>
+<p class="lede" data-es="La proyección ahorró un 6,46 % en promedio y un 6,49 % en la réplica en 32 canales fuera de la frontera. No llegó al objetivo del 10 %. Selecciona una celda para ver qué oculta la media.">Projection saved 6.46% on average and 6.49% on replication across 32 off-boundary channels. It missed the 10% target. Pick a cell to inspect what the average hides.</p>
+<div class="columns">
+<figure>
+<div class="topline"><span data-es="Ahorro en pares · Serie 1">Pair savings · Run 1</span><span>D × 1,000 →</span></div>
+<div id="grid"></div>
+<div class="legend"><span class="key pos" data-es="Ahorro">Saved</span><span class="key neg" data-es="Sobrecosto">Extra cost</span><span data-es="Fila = mayor error">Row = largest error</span></div>
+<figcaption data-es="La columna central contiene cuatro controles en la frontera. Cada celda compara las mismas 4.096 trayectorias sintéticas con intervalos de Clopper–Pearson y de proyección en 11 puntos de control.">The middle column holds four boundary controls. Each cell compares Clopper–Pearson and projected intervals on the same 4,096 synthetic trajectories at 11 checkpoints.</figcaption>
+</figure>
+<div class="inspector"><div id="cell" aria-live="polite"></div>
+<div class="tools"><button class="primary" id="load" data-es="Abrir canal en el atlas ↑">Open channel in atlas ↑</button><button class="textbutton" id="worst" data-es="Mayor costo extra">Largest overrun</button></div></div>
+</div>
+<p class="fine" data-es="Arriba puedes ensayar una trayectoria nueva con proyección o mezcla beta. La mezcla beta es un tercer método. Elegir entre métodos después de mirar los datos no garantiza una cobertura conjunta del 99 %.">Above, try a fresh trajectory with projection or the beta mixture. The mixture is a third method. Switching methods after seeing the data carries no joint 99% guarantee.</p>
+<a href="https://github.com/andrsbv/six-state-boundary/blob/main/docs/projection.md" data-es="Demostración, límites y resultados">Proof, limits and results</a> · <a href="https://github.com/andrsbv/six-state-boundary/blob/main/docs/protocol.md" data-es="Protocolo previo">Prospective protocol</a>
+</section>
 <section id="results">
-<div class="topline"><span data-es="03 / Estudio pareado">03 / Paired study</span><span>31 × 2048</span></div>
+<div class="topline"><span data-es="04 / Estudio pareado">04 / Paired study</span><span>31 × 2048</span></div>
 <h2 data-es="¿Vale la pena cambiar de base?">Is switching bases worth it?</h2>
 <p class="lede" data-es="Con los mismos presupuestos y la misma regla de confianza, el muestreo adaptativo ahorró un 0,53 % en el primer estudio y un 0,48 % en la réplica. En el canal simétrico costó más.">Under matched budgets and the same confidence rule, adaptive sampling saved 0.53% in the first run and 0.48% in the replication. It cost more on the symmetric channel.</p>
 <div id="resultsTable"></div>
@@ -92,7 +110,7 @@
 <p><a href="https://arxiv.org/pdf/2612.06566#page=3">Mishra &amp; Senthilkumar · Corollary 1</a> · <a href="https://arxiv.org/abs/2611.37185v2">Sun, Bhatti &amp; Elkouss</a> · <a href="https://github.com/andrsbv/six-state-boundary/blob/main/docs/geometry.md" data-es="Derivación">Derivation</a></p></details>
 <details><summary data-es="Comprobar la simulación en Python">Check the simulation in Python</summary>
 <p data-es="Descarga el CSV, colócalo en la carpeta del repositorio y ejecuta este comando. Python calcula el intervalo a partir de los conteos e ignora las etiquetas guardadas.">Download the CSV into the repository folder and run this command. Python recomputes the interval from the counts and ignores the stored verdict.</p>
-<code>python -m sixstate replay six-state.csv</code></details>
+<code id="cmd">python -m sixstate replay six-state.csv</code></details>
 </section>
 </main>
 <footer><a href="https://github.com/andrsbv/six-state-boundary">andrsbv / six-state-boundary</a><span data-es="Experimento de calibración. Ningún resultado certifica claves finitas.">Calibration experiment. No result certifies a finite key.</span></footer>

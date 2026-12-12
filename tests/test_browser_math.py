@@ -69,6 +69,22 @@ class CrossCheck(unittest.TestCase):
         self.assertEqual(result["first_stop"]["pairs"], 1536000)
         self.assertEqual(result["first_stop"]["decision"], "negative")
 
+    def test_projected_replay(self):
+        from sixstate.projected import projected
+        csv_text = js("""
+        const e=s.experiment([.28,.28,.28],8,"projected");
+        while(!e.done()) e.advance();
+        process.stdout.write(e.csv());
+        """)
+        for row in csv.DictReader(io.StringIO(csv_text)):
+            n = int(row["nx"])
+            r = projected([n]*3, [int(row["e"+i]) for i in "xyz"])
+            self.assertEqual(row["method"], "projected")
+            self.assertEqual(row["decision"], r["decision"])
+            for field, want in zip(("lower", "upper"), r["interval"]):
+                self.assertAlmostEqual(float(row[field]), want, places=12)
+        self.assertEqual(replay(io.StringIO(csv_text), method="projected")["first_stop"]["pairs"], 768000)
+
     def test_stopping_and_censoring(self):
         csvs = json.loads(js("""
         let out=[];
