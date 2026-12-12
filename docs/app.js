@@ -184,8 +184,8 @@
       const X=v=>85+370*(v-left)/(right-left);
       const tint=colors[last.decision] || colors.boundary;
       chart=rule(32,132,508,132,"#87989d")+
-        rule(X(0),58,X(0),206,"#102536",'stroke-dasharray="4,3" stroke-width="2"')+
-        label(X(0),40,tr("Zero","Cero"))+
+        rule(X(0),101,X(0),163,"#102536",'stroke-dasharray="4,3" stroke-width="2"')+
+        label(X(0),55,tr("Zero","Cero"))+
         rule(X(last.low),132,X(last.high),132,tint,'stroke-width="13"')+
         rule(X(last.low),103,X(last.low),158,tint,'stroke-width="3"')+
         rule(X(last.high),103,X(last.high),158,tint,'stroke-width="3"')+
@@ -272,7 +272,7 @@
       tr("Run 2","Serie 2")+"</th></tr></thead><tbody>";
     for(const [name,a,b] of data){
       const left=33+Math.min(0,a*9);
-      t+="<tr><td>"+name+'</td><td class="impact"><i style="left:'+left+
+      t+="<tr><td>"+(es?name.replaceAll(".",","):name)+'</td><td class="impact"><i style="left:'+left+
         "%;width:"+Math.abs(a)*9+"%;background:"+colors[side(a)]+'"></i></td><td>'+
         signed(a,a && Math.abs(a)<.01?3:2)+"%</td><td>"+signed(b,b && Math.abs(b)<.01?3:2)+"%</td></tr>";
     }

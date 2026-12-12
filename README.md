@@ -2,13 +2,13 @@
 
 Two quantum channels can have **28% average error** and **0.58 Bell fidelity**, yet fall on opposite sides of a key-distillation threshold. Explore every physical error triple at the same mean, then see how many observations it takes to tell the two sides apart.
 
-**[Open the interactive experiment](https://andrsbv.github.io/six-state-boundary/)**  ·  [Abrir en español](https://andrsbv.github.io/six-state-boundary/?lang=es)  ·  [Derivation](docs/geometry.md)  ·  [Paired study](docs/matched.md)  ·  [Verification](https://github.com/andrsbv/six-state-boundary/actions/workflows/verify.yml)
+**[Open the interactive experiment](https://andrsbv.github.io/six-state-boundary/?seed=8)**  ·  [Abrir en español](https://andrsbv.github.io/six-state-boundary/?lang=es&seed=8)  ·  [Derivation](docs/geometry.md)  ·  [Paired study](docs/matched.md)  ·  [Verification](https://github.com/andrsbv/six-state-boundary/actions/workflows/verify.yml)
 
-[![At mean error 28%, the symmetric channel has margin −0.008. Moving five percentage points from X to Z gives +0.019.](docs/slice.svg)](https://andrsbv.github.io/six-state-boundary/)
+[![At mean error 28%, the symmetric channel has margin −0.008. Moving five percentage points from X to Z gives +0.019.](docs/slice.svg)](https://andrsbv.github.io/six-state-boundary/?seed=8)
 
 ## Try to fool the first estimate
 
-1. Open the [atlas](https://andrsbv.github.io/six-state-boundary/). Choose **A**, then **B**. Move the marker with the pointer or arrow keys. The mean and reference Bell overlap stay fixed.
+1. Open the [atlas](https://andrsbv.github.io/six-state-boundary/?seed=8). Choose **A**, then **B**. Move the marker with the pointer or arrow keys. The mean and reference Bell overlap stay fixed.
 2. Go back to **A**, keep seed **8**, and choose **Measure this channel**. The first 3,000 matched observations suggest a positive margin of **+0.02557**. The true margin is negative. The confidence band still contains zero.
 3. Choose **Run to stop**. At 1,536,000 observations the band lies entirely below zero. Select **Inspect latest interval** and export the CSV.
 4. Try **Boundary**. With this seed the evidence stays inconclusive through the final batch. Abstention is a valid outcome.
