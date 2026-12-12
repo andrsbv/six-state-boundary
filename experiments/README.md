@@ -22,7 +22,7 @@ python lower_bound.py > first/lower_bound.csv
 python study.py --seed 8459317 --out second
 ```
 
-Compare `first` to `pilot-data` and `second` to `validation-data`. Random streams use NumPy PCG64 keyed by seed, case index and policy index. Different policies use independent streams. Vectorization removes stopped paths and affects the stream as batch sizes change. Exact binary reproducibility can depend on library versions and platform. The second run changes the seed, keeping the model and cases fixed. It is a replication check, not external validation.
+Compare the generated tables to their namesakes in `pilot-data` and `validation-data`. The other tables are from the [matched](../docs/matched.md) and [projected](../docs/projection.md) studies. Run `python scripts/reproduce.py` from the repository root to verify everything. Random streams use NumPy PCG64 keyed by seed, case index and policy index. Different policies use independent streams. Vectorization removes stopped paths and affects the stream as batch sizes change. Exact binary reproducibility can depend on library versions and platform. The second run changes the seed, keeping the model and cases fixed. It is a replication check, not external validation.
 
 - `summary.csv` contains 15 rows, one per case and policy. The first-look plug-in columns count raw positive signs and physically inconsistent reconstructions. The final columns give controlled calls, wrong signs, unresolved paths, median/mean capped cost and Monte Carlo standard error of the capped mean.
 - `checkpoints.csv` holds cumulative decisions and abstentions at every scheduled total.

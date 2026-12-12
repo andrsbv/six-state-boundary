@@ -1,4 +1,4 @@
-"""Regenerate and numerically compare all ten research tables in a temp folder."""
+"""Regenerate and numerically compare all 14 research tables in a temp folder."""
 import csv
 import math
 from pathlib import Path
@@ -33,10 +33,11 @@ def compare(source, actual):
     print(f"{source.parent.name}/{source.name}: {len(a)-1} rows verified")
 
 
-def regenerate(directory, pilot_seed, matched_seed):
+def regenerate(directory, pilot_seed, matched_seed, projection_seed):
     out = Path(directory)
     source = BASE / out.name
-    for cmd, seed in [("study.py", pilot_seed), ("matched.py", matched_seed)]:
+    for cmd, seed in [("study.py", pilot_seed), ("matched.py", matched_seed),
+                      ("projection.py", projection_seed)]:
         subprocess.run([sys.executable, cmd, "--seed", str(seed), "--out", str(out)],
                        cwd=BASE, stdout=subprocess.DEVNULL, check=True)
     if out.name == "pilot-data":
@@ -51,5 +52,5 @@ def regenerate(directory, pilot_seed, matched_seed):
 
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as d:
-        regenerate(Path(d)/"pilot-data", 20261211, 794351)
-        regenerate(Path(d)/"validation-data", 8459317, 446207)
+        regenerate(Path(d)/"pilot-data", 20261211, 794351, 168237)
+        regenerate(Path(d)/"validation-data", 8459317, 446207, 954863)

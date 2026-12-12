@@ -2,7 +2,7 @@
 
 Two quantum channels can have **28% average error** and **0.58 Bell fidelity**, yet fall on opposite sides of a key-distillation threshold. Explore every physical error triple at the same mean, then see how many observations it takes to tell the two sides apart.
 
-**[Open the interactive experiment](https://andrsbv.github.io/six-state-boundary/?seed=8)**  ·  [Abrir en español](https://andrsbv.github.io/six-state-boundary/?lang=es&seed=8)  ·  [Derivation](docs/geometry.md)  ·  [Paired study](docs/matched.md)  ·  [Verification](https://github.com/andrsbv/six-state-boundary/actions/workflows/verify.yml)
+**[Open the interactive experiment](https://andrsbv.github.io/six-state-boundary/?seed=8)**  ·  [Abrir en español](https://andrsbv.github.io/six-state-boundary/?lang=es&seed=8)  ·  [Derivation](docs/geometry.md)  ·  [Margin study](docs/projection.md)  ·  [Verification](https://github.com/andrsbv/six-state-boundary/actions/workflows/verify.yml)
 
 [![At mean error 28%, the symmetric channel has margin −0.008. Moving five percentage points from X to Z gives +0.019.](docs/slice.svg)](https://andrsbv.github.io/six-state-boundary/?seed=8)
 
@@ -40,6 +40,14 @@ The optional `python -m pip install .` installs the equivalent `six-state` comma
 For a saved run, pass a CSV path or `-` for standard input. The six required columns are `nx,ny,nz,ex,ey,ez`, cumulative matched counts and errors by basis. All counts must be integers. Each stream starts with at least one observation, then may pause while others advance. The reader validates increments, limits inputs to 10,000 checkpoints and 10 million observations per basis, and ignores any verdicts stored in the file. [Example CSV](examples/seed-8.csv)
 
 Use synthetic counts or appropriately authorized, aggregate calibration data. Never supply keys, raw bit strings or sensitive information.
+
+## Can a different bound save measurements?
+
+[The projected-margin experiment](docs/projection.md) compares three methods on identical sample paths. It uses an exact quadratic expansion and a fixed grid of eleven looks. On 32 off-boundary synthetic channels it saved **6.46%** of the mean cost relative to Clopper–Pearson boxes, with **6.49%** in the replication. It missed the 10% target. At one channel the candidate actually cost **36.44% more**.
+
+[Plan committed before evaluation](https://github.com/andrsbv/six-state-boundary/blob/339933d19fc7fd333da548c2bf0afdeb2dd1af15/docs/protocol.md) · [All 36 channels](experiments/pilot-data/projection.csv) · [Derivation and replication](docs/projection.md#derivation)
+
+For predeclared equal totals of 1,000 × 2^k per axis, k from 0 to 10, use `python -m sixstate replay examples/seed-8.csv --method projected`. Pick a method before collecting data. The default mixture allows arbitrary inspection times. Running several methods and choosing the earliest convenient answer has no joint 99% guarantee.
 
 ## What did adapting the measurements buy?
 
@@ -82,7 +90,7 @@ python -m unittest discover -s experiments -v
 python scripts/reproduce.py
 ```
 
-The last command regenerates both seeds and checks all ten CSV files without overwriting the originals. [Contributing](CONTRIBUTING.md) covers browser tests and how to propose a competing allocation rule.
+The last command regenerates both seeds and checks all fourteen CSV files without overwriting the originals. [Contributing](CONTRIBUTING.md) covers browser tests and how to propose a competing allocation rule.
 
 ### Reading
 
