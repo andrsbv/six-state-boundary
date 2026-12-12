@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="424" viewBox="0 0 1200 424" role="img">
+<title>Opposite signs at 28% mean error and 0.58 reference Bell fidelity</title>
+<desc>The blue region permits positive asymptotic rate in the model. The hatched region excludes it. A lies in the center. B is five percentage points away along the horizontal axis.</desc>
+<rect width="1200" height="424" fill="#faf9f3"/>
+<rect width="634" height="424" fill="#d5e4fa"/>
+<path d="M25.17 0.00L0.00 43.60M89.17 0.00L0.00 154.45M153.17 0.00L0.00 265.30M217.17 0.00L0.00 376.15M281.17 0.00L36.38 424.00M345.17 0.00L100.38 424.00M409.17 0.00L164.38 424.00M473.17 0.00L228.38 424.00M537.17 0.00L292.38 424.00M601.17 0.00L356.38 424.00M634.00 53.99L420.38 424.00M634.00 164.84L484.38 424.00M634.00 275.69L548.38 424.00M634.00 386.54L612.38 424.00M634.00 0.30L0.00 0.30M634.00 55.72L0.00 55.72M634.00 111.15L0.00 111.15M634.00 166.57L0.00 166.57M634.00 222.00L0.00 222.00M634.00 277.43L0.00 277.43M634.00 332.85L0.00 332.85M634.00 388.28L0.00 388.28M600.83 0.00L634.00 57.46M536.83 0.00L634.00 168.31M472.83 0.00L634.00 279.16M408.83 0.00L634.00 390.01M344.83 0.00L589.62 424.00M280.83 0.00L525.62 424.00M216.83 0.00L461.62 424.00M152.83 0.00L397.62 424.00M88.83 0.00L333.62 424.00M24.83 0.00L269.62 424.00M205.62 424.00L0.00 67.85M141.62 424.00L0.00 178.70M77.62 424.00L0.00 289.55M13.62 424.00L0.00 400.40" stroke="#b4cdec" stroke-width="1" fill="none"/>
+<path d="M345 97.9926 L237.6065 284.0037 L452.3935 284.0037Z" fill="#ffddbc" stroke="#aa3719" stroke-width="2.6"/>
+<path d="M320.45 140.52L345.97 99.67M240.22 284.00L350.50 107.52M249.66 284.00L355.03 115.37M259.09 284.00L359.56 123.21M268.52 284.00L364.09 131.06M277.96 284.00L368.62 138.91M287.39 284.00L373.15 146.75M296.82 284.00L377.68 154.60M306.26 284.00L382.21 162.45M315.69 284.00L386.74 170.29M325.12 284.00L391.27 178.14M334.56 284.00L395.80 185.99M343.99 284.00L400.33 193.83M353.42 284.00L404.86 201.68M362.86 284.00L409.39 209.53M372.29 284.00L413.92 217.37M381.72 284.00L418.46 225.22M391.16 284.00L422.99 233.07M400.59 284.00L427.52 240.91M410.02 284.00L432.05 248.76M419.46 284.00L436.58 256.61M428.89 284.00L441.11 264.45M438.32 284.00L445.64 272.30M447.76 284.00L450.17 280.15" stroke="#eda283" stroke-width="1.1" fill="none"/>
+<g font-family="monospace" font-size="17" fill="#172937">
+<text x="26" y="35">QBER = 28%</text>
+<text x="612" y="35" text-anchor="end">F = 0.58</text>
+<text x="345" y="78" text-anchor="middle">D = 0</text>
+<path stroke="#172937" d="M133 222H345" stroke-width="2.5" stroke-dasharray="6 5"/>
+<path d="M133 230v17M345 230v17" stroke="#172937"/>
+<text x="239" y="266" text-anchor="middle">5 pp</text>
+<g stroke="#fff" stroke-width="3"><circle cx="133" cy="222" r="10" fill="#244f9a"/><circle cx="345" cy="222" r="10" fill="#aa3719"/></g>
+<g font-size="27" font-weight="bold"><text x="126" y="195" fill="#244f9a">B</text><text x="338" y="195" fill="#952c14">A</text></g>
+<text x="26" y="396">Fixed mean / center detail</text>
+<text x="686" y="57" font-weight="bold" letter-spacing="2" fill="#244f9a">SIX-STATE BOUNDARY</text>
+<g font-family="Georgia,serif" font-size="51"><text x="682" y="128">What does 28% hide?</text></g>
+<path d="M686 171H1151M686 246H1151M686 312H1151" stroke="#c0c8c4" stroke-width="1.2"/>
+<text x="686" y="195">Case</text><text x="806" y="195">X / Y / Z (%)</text><text x="1151" y="195" text-anchor="end">Margin D</text>
+<g font-size="22" font-weight="bold" fill="#a63718"><text x="686" y="230">A</text><text x="806" y="230">28 / 28 / 28</text><text x="1151" y="230" text-anchor="end">-0.008</text></g>
+<g font-size="22" font-weight="bold" fill="#244f9a"><text x="686" y="288">B</text><text x="806" y="288">23 / 28 / 33</text><text x="1151" y="288" text-anchor="end">+0.019</text></g>
+<g font-family="Arial,sans-serif" font-size="19"><text x="686" y="358">At this mean the sign changes when the</text><text x="686" y="385">largest basis error crosses 29.6886%.</text></g>
+</g></svg>
