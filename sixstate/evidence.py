@@ -60,13 +60,19 @@ def assess(totals, errors):
     return result
 
 
-def replay(file):
+def replay(file, *, method="mixture"):
     """Recompute all decisions from counts, ignoring any stored verdicts.
 
     Read a stream of cumulative, not incremental, counts. Return the first
     strict sign or model warning, as well as the last row. A full input
     validation pass prevents silently ignoring a corrupt trailing row.
     """
+    if method == "projected":
+        from .projected import projected as check
+    elif method == "mixture":
+        check = assess
+    else:
+        raise ValueError("unknown evidence method")
     reader = csv.DictReader(file, strict=True)
     fields = reader.fieldnames or []
     if not set(HEADERS).issubset(fields) or len(fields) != len(set(fields)):
@@ -83,7 +89,7 @@ def replay(file):
             delta = [a-b for a, b in zip(values, previous)]
             if sum(delta[:3]) <= 0 or any(not 0 <= delta[i+3] <= delta[i] for i in range(3)):
                 raise ValueError("impossible increment or repeated checkpoint")
-            final = assess(values[:3], values[3:])
+            final = check(values[:3], values[3:])
         except ValueError as exc:
             raise ValueError(f"line {reader.line_num}: {exc}") from exc
         if first is None and final["decision"] != "undecided":

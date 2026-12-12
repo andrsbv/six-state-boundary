@@ -4,7 +4,7 @@ import csv
 import json
 import sys
 
-from . import __version__, assess, channel, envelope, replay
+from . import __version__, assess, channel, envelope, replay, projected
 
 
 def main(argv=None):
@@ -15,10 +15,14 @@ def main(argv=None):
         "rates", nargs=3, type=float, metavar="q")
     sub.add_parser("envelope", help="all physical channels at a fixed mean").add_argument(
         "mean", type=float)
-    counts = sub.add_parser("counts", help="99% simultaneous mixture intervals")
+    counts = sub.add_parser("counts", help="99% simultaneous intervals")
     for option in ("--totals", "--errors"):
         counts.add_argument(option, nargs=3, type=int, required=True, metavar=("X", "Y", "Z"))
-    sub.add_parser("replay", help="recompute decisions from cumulative CSV counts").add_argument(
+    trace = sub.add_parser("replay", help="recompute decisions from cumulative CSV counts")
+    for cmd in (counts, trace):
+        cmd.add_argument("--method", choices=("mixture", "projected"), default="mixture",
+                         help="choose before sampling; projected requires a fixed equal-count grid")
+    trace.add_argument(
         "file", help="CSV filename or - for standard input")
     a = parser.parse_args(argv)
     try:
@@ -27,12 +31,12 @@ def main(argv=None):
         elif a.task == "envelope":
             result = envelope(a.mean)
         elif a.task == "counts":
-            result = assess(a.totals, a.errors)
+            result = (projected if a.method == "projected" else assess)(a.totals, a.errors)
         elif a.file == "-":
-            result = replay(sys.stdin)
+            result = replay(sys.stdin, method=a.method)
         else:
             with open(a.file, encoding="utf-8-sig", newline="") as stream:
-                result = replay(stream)
+                result = replay(stream, method=a.method)
     except (ValueError, csv.Error, OSError) as error:
         parser.error(str(error))
     print(json.dumps(result, allow_nan=False, indent=2))
