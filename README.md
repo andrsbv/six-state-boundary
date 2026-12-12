@@ -1,2 +1,10 @@
-# six-state-boundary
-How much can an average error rate hide? Explore physical Pauli channels, run sequential tests and replay the evidence for a six-state QKD threshold.
+# Six-State Boundary
+
+A six-state QKD calibration experiment. [Derivation and assumptions](docs/geometry.md).
+
+```sh
+python -m sixstate envelope 0.28
+python -m sixstate channel 0.23 0.28 0.33
+```
+
+The sign describes an asymptotic criterion. It cannot certify a finite secret key.

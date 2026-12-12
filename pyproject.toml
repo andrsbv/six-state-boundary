@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "six-state-boundary"
+version = "0.1.0"
+description = "Physical Pauli channels and sequential sign decisions for six-state QKD"
+requires-python = ">=3.10"
+readme = "README.md"
+license = {file = "LICENSE"}
+authors = [{name = "Andrés Bohórquez"}]
+dependencies = []
+
+[project.scripts]
+six-state = "sixstate.__main__:main"
+
+[tool.setuptools]
+packages = ["sixstate"]
