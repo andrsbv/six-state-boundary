@@ -7,7 +7,7 @@ A useful issue can be as small as one physical channel, the command that produce
 - Run `python -m unittest discover -s tests -v` from the project root. Install Node.js 18 or later to run the browser math comparisons rather than skipping them.
 - Run `python scripts/results.py --check` and `python scripts/figure.py --check`. To intentionally rebuild a derived file, omit `--check` and review the change.
 - For numerical changes, follow the reproduction commands in [the README](README.md#reproduce-and-contribute). Keep reference outputs and newly generated runs separate until the change is explained.
-- For interface changes, use Chrome or Chromium and `python -m pip install playwright==1.55.0`. Run `python scripts/browser.py`. The browser checks local files, English and Spanish text, CSV download and Python replay. Keep the site usable offline and by keyboard.
+- For interface changes, run `python scripts/assets.py` after editing JS or CSS so the published HTML requests the matching files. Use Chrome or Chromium and `python -m pip install playwright==1.55.0`. Run `python scripts/browser.py`. The browser checks local files, English and Spanish text, CSV download and Python replay. Keep the site usable offline and by keyboard.
 - Keep the original source, theorem number, model and numerical tolerance visible when adding a criterion. Distinguish a preprint from a reviewed publication.
 
 ## A useful next experiment

@@ -41,6 +41,7 @@ def check(browser, width):
     page.locator("#map").press("ArrowRight")
     expect(page.locator("#margin")).not_to_have_text("0.00000")
     page.click("#lang")
+    expect(page.locator("#detail")).to_have_text("Ver todos los lotes")
     page.click("#A")
     page.click("#step")
     expect(page.locator("#stage")).to_contain_text("Lote 2 / 11")
