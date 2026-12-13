@@ -2,17 +2,35 @@
 
 Two quantum channels can have **28% average error** and **0.58 Bell fidelity**, yet fall on opposite sides of a key-distillation threshold. Explore every physical error triple at the same mean, then see how many observations it takes to tell the two sides apart.
 
-**[Open the channel atlas](https://andrsbv.github.io/six-state-boundary/?seed=8)**  ·  [Abrir en español](https://andrsbv.github.io/six-state-boundary/?lang=es&seed=8)  ·  [Derivation](docs/geometry.md)  ·  [Margin study](docs/projection.md)  ·  [Verification](https://github.com/andrsbv/six-state-boundary/actions/workflows/verify.yml)
+**[Open the channel atlas](https://andrsbv.github.io/six-state-boundary/?seed=8)**  ·  [Abrir en español](https://andrsbv.github.io/six-state-boundary/?lang=es&seed=8)  ·  [Analyze a CSV offline](https://andrsbv.github.io/six-state-boundary/crossbasis.html?source=local)  ·  [Derivation](docs/geometry.md)  ·  [Margin study](docs/projection.md)  ·  [Verification](https://github.com/andrsbv/six-state-boundary/actions/workflows/verify.yml)
 
 [![At mean error 28%, the symmetric channel has margin −0.008. Moving five percentage points from X to Z gives +0.019.](docs/slice.svg)](https://andrsbv.github.io/six-state-boundary/?seed=8)
 
 [**Inspect the 36-channel cost map**](https://andrsbv.github.io/six-state-boundary/?method=projected#study) · Start at the largest cost overrun. Select any cell, open it in the atlas, then simulate a fresh trace. Switch between the mixture and the projected band with the same seed. The study uses a separate Clopper–Pearson baseline.
 
-## Two states. Identical matched counts. What changes?
+## Can one table step change a conclusion?
+
+[**Start at 3,921 steps**](https://andrsbv.github.io/six-state-boundary/crossbasis.html?source=xy&h=3921&k=1.05095) · [Abrir en español](https://andrsbv.github.io/six-state-boundary/crossbasis.html?lang=es&source=xy&h=3921&k=1.05095)
+
+Choose **3,922**. One table step adds one count to each diagonal cell in XY and subtracts one from each off-diagonal cell. It preserves the totals. Watch the joint result change while the matched margin stays fixed. The example uses expected counts from two physical states and their interpolations. The bound K = 1.05095 is chosen to illustrate the transition.
 
 In a [controlled example](docs/hidden-xy.md) the three matched tables stay fixed at 27% error and the single-qubit outcomes remain balanced. Change only the XY correlation from 0 to 0.02. The gain tolerance needed to explain that control rises beyond the point where the matched data admit zero. **Every compatible fit now leaves the sign unresolved.** A different source with a different response can produce exactly the same nine distributions.
 
 [Baseline counts](examples/xy-0.csv) · [Perturbed counts](examples/xy-5000.csv) · [Integer thresholds](experiments/xy-thresholds.csv) · [Matrix and probability checks](experiments/test_xy_study.py)
+
+## Bring your own measurements
+
+[**Open a CSV**](https://andrsbv.github.io/six-state-boundary/crossbasis.html?source=local) · [Analizar mis datos](https://andrsbv.github.io/six-state-boundary/crossbasis.html?lang=es&source=local) · [Input format and assumptions](docs/crossbasis.md#reproduction)
+
+1. Choose the reference you used in your experiment. Load a table of aggregate counts, or try the built-in Φ+ example.
+2. Inspect the controls. A missing or uninformative setting prevents a complete sign. Choose K and the comparison family independently of the data.
+3. Save both files. With the Python package installed, verify the report from the directory containing the downloads.
+
+```sh
+six-state verify-crosscheck crosscheck.json --input crosscheck.csv
+```
+
+The [verifier](docs/crossbasis.md#verify-a-saved-result) can also require your original frame, K and comparison family. Both downloads contain the full counts. The browser keeps imported data out of shared links and runs locally from a checkout of `docs/`.
 
 ## Can the other six settings overturn the conclusion?
 
@@ -136,6 +154,7 @@ Node.js 18+ enables the JavaScript cross-checks. For the numerical studies, use 
 python -m pip install -r experiments/requirements.txt
 python -m unittest discover -s experiments -v
 python experiments/basis_study.py
+python experiments/xy_study.py
 python scripts/reproduce.py
 ```
 

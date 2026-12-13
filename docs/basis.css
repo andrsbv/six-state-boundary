@@ -151,6 +151,12 @@ input,textarea,select{font:inherit;color:inherit;background:#fff;border:1px soli
 .plot .leftOpen::before{transform:rotate(135deg)}
 .plot .rightOpen::after{transform:rotate(-45deg)}
 .interval,.flag{overflow-wrap:anywhere}
+#assumptions{color:var(--ink);background:var(--quiet);padding:8px;font:13px/1.5 var(--mono)}
+#overlap{margin:10px 0;font:13px/1.45 var(--mono)}
+#axisMid{position:absolute;left:50%;transform:translateX(-50%)}
+#ruler .ends{position:relative}
+#allowed{overflow-wrap:anywhere}
+#stops button:focus-visible{z-index:2}
 .path{display:grid;grid-template-columns:55% 41%;gap:4%;align-items:start}
 .path p{margin:8px 0;max-width:62ch}
 #answer{font-family:Georgia,serif;font-size:19px}

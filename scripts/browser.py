@@ -253,10 +253,24 @@ def check_crosscheck(page, width, fits):
     expect(page.locator("#finding")).to_contain_text("1 paso.")
     page.click("[data-step='3921']")
     expect(page.locator("#answer")).to_contain_text("positivo")
+    expect(page.locator("#overlap")).to_contain_text("Solapamiento")
+    expect(page.locator("#axisMid")).to_have_text("1,05096")
+    track = page.locator("#tracks").bounding_box()
+
+    def overlap_pixels():
+        left = page.locator("#until").bounding_box()
+        right = page.locator("#from").bounding_box()
+        return left["x"]+left["width"]-right["x"]
+
+    assert overlap_pixels() > .14*track["width"]
     page.fill("#fine", "1,05095")
     page.press("#fine", "Enter")
     expect(page.locator("#verdict")).to_have_text("Positivo")
     page.click("[data-step='3922']")
+    expect(page.locator("#xyNote")).to_contain_text("paso 3.922")
+    expect(page.locator("#allowed")).to_contain_text("1,05095")
+    expect(page.locator("#overlap")).to_contain_text("Separación")
+    assert overlap_pixels() < -.01*track["width"]
     expect(page.locator("#answer")).to_contain_text("Ningún ajuste")
     expect(page.locator("#verdict")).to_have_text("Incompatible")
     page.goto(page.locator("#share").get_attribute("href"))

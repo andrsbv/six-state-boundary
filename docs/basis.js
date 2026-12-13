@@ -90,8 +90,9 @@
     $("rows").style.setProperty("--right",mark(k));
     $("rows").setAttribute("aria-label",tr("Control settings","Controles"));
     $("allowed").classList.toggle("point",k===1);
+    const decimals=Math.max(4,(String(k).split(".")[1]||"").length);
     $("allowed").textContent=k===1?tr("Allowed 1","Permitido 1"):
-      tr("Allowed ","Permitido ")+value(1/k,4)+" – "+value(k,4);
+      tr("Allowed ","Permitido ")+number(1/k,decimals)+" – "+number(k,decimals);
     for (const key of pairs) {
       const el=$("row"+key), row=report.settings[key], conflict=report.conflicts.includes(key);
       press(el,pair===key);
@@ -104,7 +105,8 @@
         bar.style.right="calc(100% - "+mark(high)+")";
         bar.className=low===0?"leftOpen":high===null?"rightOpen":"";
       }
-      el.querySelector(".interval").textContent=row?row.odds.map(v=>value(v,4)).join(" – "):"—";
+      const digits=row && Math.abs(row.min_k-k)<1e-4 && row.min_k>1 ? 6 : 4;
+      el.querySelector(".interval").textContent=row?row.odds.map(v=>value(v,digits)).join(" – "):"—";
       el.querySelector(".flag").textContent=!row?tr("Missing","Ausente"):
         !row.informative?tr("No variation","Sin variación"):conflict?tr("Conflict","Conflicto"):tr("Fits","Encaja");
     }
@@ -180,8 +182,18 @@
          "Ningún ajuste conjunto resuelve el signo. Cuando el modelo encaja, el intervalo del margen ya alcanza la zona de tolerancia de cero.");
     $("ruler").hidden=!synthetic();
     if (synthetic()) {
-      $("until").style.width=(loss-1)*1000+"%";
-      $("from").style.left=(fit-1)*1000+"%";
+      // Both adjacent steps use the same inset around the loss threshold.
+      const zoom=Math.abs(loss-fit)<.00004;
+      const mid=zoom ? Math.round(loss*1e5)/1e5 : 1.05, radius=zoom ? .00005 : .05;
+      const position=x=>Math.max(0,Math.min(100,50+50*(x-mid)/radius));
+      $("until").style.width=position(loss)+"%";
+      $("from").style.left=position(fit)+"%";
+      $("axisMin").textContent=number(mid-radius,zoom?5:2);
+      $("axisMid").textContent=number(mid,zoom?5:2);
+      $("axisMax").textContent=number(mid+radius,zoom?5:2);
+      $("overlap").textContent=(zoom?tr("Magnified view. ","Vista ampliada. "):"")+
+        (loss>fit?tr("Overlap in K","Solapamiento en K"):tr("Gap in K","Separación en K"))+
+        " ≈ "+number(Math.abs(loss-fit),8)+".";
     }
   }
 
@@ -192,9 +204,14 @@
       $("h").value=h;
       $("hLabel").textContent=tr("XY steps","Pasos XY")+"   h = "+number(h);
       $("rho").textContent="⟨XY⟩ = "+number(h/250000,6);
-      $("xyNote").textContent=tr(
-        "At K = 1 the first conflict occurs at "+number(a)+" steps. From "+number(b)+" onward, every compatible K leaves the sign unresolved.",
-        "Con K = 1 el primer conflicto aparece en "+number(a)+" pasos. Desde "+number(b)+" pasos, ningún K compatible resuelve el signo.");
+      const first=report.settings.XY.fixed_margins.range_n00[1]-250000+1;
+      const current=String(k).replace(".",tr(".",","));
+      const line=first>5000?tr("No conflict on this slider at K = "+current+". ",
+        "Con K = "+current+" no hay conflicto en este recorrido. "):
+        tr("At K = "+current+" the first conflict occurs at step "+number(first)+". ",
+           "Con K = "+current+" el primer conflicto aparece en el paso "+number(first)+". ");
+      $("xyNote").textContent=line+tr("From "+number(b)+" onward, every compatible K leaves the sign unresolved.",
+        "Desde el paso "+number(b)+", ningún K compatible resuelve el signo.");
       if ($("stops").dataset.family!==String(family)) {
         $("stops").dataset.family=family;
         $("stops").replaceChildren();
@@ -335,6 +352,8 @@
     $("paste").value=custom?Conditional.csv(custom.table):"";
     $("frame").value=custom?.frame||"";
     $("problem").textContent="";
+    $("assumptions").textContent=tr("Current settings","Ajustes actuales")+" · K = "+
+      String(k).replace(".",tr(".",","))+" · "+family+tr(" comparisons"," comparaciones");
     $("importer").showModal();
   }
   function clearForm() {

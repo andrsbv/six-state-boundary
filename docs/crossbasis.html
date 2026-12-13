@@ -7,10 +7,10 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>The other six settings · Six-State Boundary</title>
-<link rel="stylesheet" href="basis.css?v=5e1908bbf76e">
+<link rel="stylesheet" href="basis.css?v=1d6eeba77ac2">
 <script defer src="basis-data.js?v=efeec67d3ece"></script>
 <script defer src="conditional.js?v=7fd6aeace598"></script>
-<script defer src="basis.js?v=6d83d487627b"></script>
+<script defer src="basis.js?v=78771a518316"></script>
 </head>
 <body>
 <header>
@@ -80,13 +80,14 @@
 <div class="metric"><span data-es="Margen sin resolver desde">Matched sign unresolved from</span><strong id="loss"></strong></div>
 <div id="ruler" hidden><p class="note" data-es="Arriba, los K compatibles. Abajo, los que preservan el signo en las bases coincidentes.">Top bar shows joint fits. Bottom bar shows the K values that preserve the matched sign.</p>
 <div id="tracks" aria-hidden="true"><i id="until"></i><i id="from"></i></div>
-<div class="ends"><span>1</span><span data-es="1,05">1.05</span><span data-es="1,10">1.10</span></div>
+<div class="ends"><span id="axisMin"></span><span id="axisMid"></span><span id="axisMax"></span></div>
+<p class="note" id="overlap"></p>
 </div>
 </div></section>
 <section class="notes">
 <div><h2 data-es="Qué se comprueba">What this tests</h2>
 <p data-es="Un estado diagonal en la base de Bell, con ejes alineados y ganancias que se separan por fila y columna, predice que el producto de las probabilidades de 00 y 11 será igual al de 01 y 10. Su cociente vale 1. K permite desviaciones entre 1/K y K. Elige K con información de calibración independiente.">For a Bell-diagonal state with aligned axes, gains that factor by row and column predict an odds ratio of 1 for each control. The diagonal and off-diagonal probability products are equal. K allows departures between 1/K and K. Justify K with independent calibration.</p>
-<p data-es="Los dos trabajos originales estudiaron estados fotónicos. Para cada par de bases se supone un muestreo multinomial. Un conflicto no identifica su causa. Ninguna conclusión certifica una clave finita.">The two original studies investigated photonic states. This analysis assumes multinomial sampling per setting. A conflict cannot identify its cause. No decision certifies a finite key.</p>
+<p data-es="El análisis supone muestreo multinomial para cada par de bases. Un conflicto no identifica su causa. Ninguna conclusión certifica una clave finita.">This analysis assumes multinomial sampling per setting. A conflict cannot identify its cause. No decision certifies a finite key.</p>
 <a id="paper" href="https://arxiv.org/pdf/1005.1258#page=9"></a>
 </div>
 <div><h2 data-es="Reproducir la vista">Reproduce this view</h2>
@@ -99,6 +100,7 @@
 <dialog id="importer" aria-labelledby="importTitle">
 <div class="rule"><h2 id="importTitle" data-es="Analiza tu tabla">Analyze your table</h2><button id="cancel" data-es="Cerrar">Close</button></div>
 <p data-es="Solo conteos agregados. No incluyas identificadores, claves ni secuencias de bits. Los datos quedan en esta pestaña. Los dos archivos de descarga contienen todos los conteos.">Use aggregate counts only. Exclude identifiers, keys and bit strings. Data stay in this tab. Both downloads include all counts.</p>
+<p id="assumptions"></p>
 <label for="frame" data-es="Referencia de Bell elegida antes de medir">Bell frame chosen before measurement</label>
 <select id="frame" autocomplete="off"><option value="" data-es="Elige una referencia">Choose a frame</option><option value="phi+">Φ+</option><option value="phi-">Φ−</option><option value="psi+">Ψ+</option><option value="psi-">Ψ−</option></select>
 <p data-es="Usa una fila por par de bases, de 1 a 10.000.000 eventos por fila. XX, YY y ZZ son obligatorias. Omite las filas que falten. Máximo 4 KiB.">One row per basis pair, 1 to 10,000,000 events per row. Include XX, YY and ZZ. Omit missing rows. Maximum 4 KiB.</p>

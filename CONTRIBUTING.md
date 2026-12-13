@@ -16,6 +16,14 @@ Can an alternative scheduler improve on the matched comparison without increasin
 
 Keep both policies on the same prefix grid. Separate tuning channels from a new evaluation set and publish the choice before running the comparison. Report restricted mean cost, abstentions, incorrect signs, seed, cap, number of trials and paired Monte Carlo uncertainty. Include cases where the rule loses. If you introduce more possible counts, revisit the confidence budget.
 
+## Reproducing the XY transition
+
+At 3,921 steps and K = 1.05095, the decision is positive. One more step moves two counts and leaves the matched margin unchanged. A regression test should check both sides, including the size of the gap or overlap between the first joint fit and the loss of the matched sign.
+
+- Run `python experiments/xy_study.py` to check the two synthetic tables and the twelve reference rows.
+- Run `python -m unittest discover -s experiments -p 'test_xy_study.py'` for the independent density-matrix and conditional checks.
+- Run `python -m unittest discover -s tests -p 'test_browser_crosscheck.py'` to replay all 66 JavaScript reports through the Python verifier.
+
 ## Data layout
 
 - `examples/lavoie-2010.csv` holds published, aggregate coincidences with [provenance and selection rules](docs/coincidences.md). The optical tests regenerate `experiments/lavoie-sensitivity.csv`. Use synthetic fixtures for new issues.
