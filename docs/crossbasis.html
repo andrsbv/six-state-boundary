@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Seventeen observed settings, two tomography tables. Check conditional odds, inspect the four counts and compare the model with the controls.">
+<meta name="description" content="Compare two physical states with identical matched counts or check your aggregate CSV offline. Inspect the six controls and export a reproducible report.">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>The other six settings · Six-State Boundary</title>
-<link rel="stylesheet" href="basis.css?v=26b2fcaee6ed">
+<link rel="stylesheet" href="basis.css?v=5e1908bbf76e">
 <script defer src="basis-data.js?v=efeec67d3ece"></script>
-<script defer src="basis.js?v=ddedfa63a911"></script>
+<script defer src="conditional.js?v=7fd6aeace598"></script>
+<script defer src="basis.js?v=6d83d487627b"></script>
 </head>
 <body>
 <header>
@@ -23,14 +24,25 @@
 <p data-es="Cuando ambos lados miden en la misma base, estimamos el signo del margen D. ¿Qué pasa si usamos las demás mediciones para comprobar el modelo?">Three pairs of axes give a sign for the margin D. The six remaining pairs let us test an assumption behind it. Does the conclusion hold up?</p>
 </section>
 <div class="settings">
-<fieldset id="source"><legend data-es="Tabla publicada">Published table</legend>
-<button data-source="waterloo">Waterloo</button><button data-source="toronto">Toronto</button></fieldset>
+<fieldset id="source"><legend data-es="Datos">Data</legend>
+<button data-source="waterloo">Waterloo</button><button data-source="toronto">Toronto</button><button data-source="xy" data-es="Par XY">XY pair</button><button id="local" data-es="Mi CSV">My CSV</button></fieldset>
 <fieldset id="levels"><legend data-es="Interacción permitida · K">Interaction bound · K</legend>
 <button data-k="1.00">1</button><button data-k="1.10">1.10</button><button data-k="1.25">1.25</button><button data-k="1.50">1.50</button><button data-k="2.00">2</button>
+<label class="precision">K <input id="fine" type="text" inputmode="decimal" maxlength="18" autocomplete="off" aria-label="K" value="1" aria-describedby="kHint"></label>
 </fieldset>
 <fieldset id="budget"><legend data-es="Riesgo del 1 % repartido entre">Split 1% risk across</legend>
 <button data-family="9" data-es="9 · una tabla">9 · one table</button><button data-family="18" data-es="18 · ambas">18 · both</button></fieldset>
 </div>
+<p class="note" id="kHint" hidden></p>
+<section id="experiment" hidden>
+<div class="rule"><h2 data-es="Mismos conteos en XX, YY y ZZ">Identical counts in XX, YY and ZZ</h2>
+<a href="https://github.com/andrsbv/six-state-boundary/blob/main/docs/hidden-xy.md" data-es="Ver las matrices">See the density matrices</a></div>
+<p data-es="Este ejemplo usa dos estados sintéticos y los estados intermedios. El error se mantiene en 27 % por eje. Mueve el control para variar solo la correlación XY.">This example uses two synthetic states and the states between them. Each axis stays at 27% error. Move the slider to change just the XY correlation.</p>
+<div class="steps"><label for="h" id="hLabel"></label><input type="range" min="0" max="5000" step="1" value="5000" id="h"><output for="h" id="rho"></output></div>
+<div id="stops" role="group" aria-labelledby="hLabel"></div>
+<p id="xyNote"></p>
+</section>
+<div id="own" hidden><span id="ownLabel"></span><button id="forget" data-es="Borrar y volver a Waterloo">Clear and return to Waterloo</button></div>
 <div id="joint" role="status"><strong id="verdict"></strong><span id="reason"></span><span id="margin"></span></div>
 <div class="spread">
 <section class="graph">
@@ -59,6 +71,18 @@
 </div>
 </section>
 </div>
+<section class="path">
+<div><h2 data-es="¿Algún valor de K permite concluir?">Can any K support a conclusion?</h2>
+<p id="answer"></p>
+<p class="note" data-es="Buscamos entre 1 y 100. Estos puntos describen la sensibilidad al supuesto de calibración. Se debe justificar K por separado.">Search from 1 to 100. These points describe sensitivity to a calibration assumption. Justify K independently.</p></div>
+<div>
+<div class="metric"><span data-es="Primer ajuste conjunto">First joint fit</span><strong id="fit"></strong></div>
+<div class="metric"><span data-es="Margen sin resolver desde">Matched sign unresolved from</span><strong id="loss"></strong></div>
+<div id="ruler" hidden><p class="note" data-es="Arriba, los K compatibles. Abajo, los que preservan el signo en las bases coincidentes.">Top bar shows joint fits. Bottom bar shows the K values that preserve the matched sign.</p>
+<div id="tracks" aria-hidden="true"><i id="until"></i><i id="from"></i></div>
+<div class="ends"><span>1</span><span data-es="1,05">1.05</span><span data-es="1,10">1.10</span></div>
+</div>
+</div></section>
 <section class="notes">
 <div><h2 data-es="Qué se comprueba">What this tests</h2>
 <p data-es="Un estado diagonal en la base de Bell, con ejes alineados y ganancias que se separan por fila y columna, predice que el producto de las probabilidades de 00 y 11 será igual al de 01 y 10. Su cociente vale 1. K permite desviaciones entre 1/K y K. Elige K con información de calibración independiente.">For a Bell-diagonal state with aligned axes, gains that factor by row and column predict an odds ratio of 1 for each control. The diagonal and off-diagonal probability products are equal. K allows departures between 1/K and K. Justify K with independent calibration.</p>
@@ -66,12 +90,24 @@
 <a id="paper" href="https://arxiv.org/pdf/1005.1258#page=9"></a>
 </div>
 <div><h2 data-es="Reproducir la vista">Reproduce this view</h2>
-<p data-es="Esta figura usa tablas precalculadas. Desde el repositorio, ejecuta el comando para recuperar todos los intervalos y los conteos para cada control.">This figure uses precomputed tables. Run the command in the repository to recover every interval and count window in this view.</p>
-<code id="cmd"></code>
-<div class="links"><button id="save" data-es="Guardar CSV ↓">Save input CSV ↓</button><a href="https://github.com/andrsbv/six-state-boundary/tree/main/experiments/cross-basis" data-es="Resultados">All results</a><a href="basis-checks.pdf" data-es="Nota técnica · PDF">Note · PDF</a><a id="share" href="crossbasis.html" data-es="Enlace a esta vista">Link to this view</a></div>
+<p data-es="El cálculo ocurre en esta pestaña. Guarda el CSV y el informe JSON en una misma carpeta. Este comando comprueba los conteos, los parámetros y los resultados con Python.">All calculations run in this tab. Save the CSV and JSON together. This command checks the counts, assumptions and results with Python.</p>
+<code id="cmd"></code><code id="replay"></code>
+<div class="links"><button id="save" data-es="Guardar CSV ↓">Save input CSV ↓</button><button id="report" data-es="Informe JSON ↓">Report JSON ↓</button><a id="pdf" href="basis-checks.pdf" data-es="Nota técnica · PDF">Note · PDF</a><a id="share" href="crossbasis.html" data-es="Enlace a esta vista">Link to this view</a></div>
 </div>
 </section>
 </main>
+<dialog id="importer" aria-labelledby="importTitle">
+<div class="rule"><h2 id="importTitle" data-es="Analiza tu tabla">Analyze your table</h2><button id="cancel" data-es="Cerrar">Close</button></div>
+<p data-es="Solo conteos agregados. No incluyas identificadores, claves ni secuencias de bits. Los datos quedan en esta pestaña. Los dos archivos de descarga contienen todos los conteos.">Use aggregate counts only. Exclude identifiers, keys and bit strings. Data stay in this tab. Both downloads include all counts.</p>
+<label for="frame" data-es="Referencia de Bell elegida antes de medir">Bell frame chosen before measurement</label>
+<select id="frame" autocomplete="off"><option value="" data-es="Elige una referencia">Choose a frame</option><option value="phi+">Φ+</option><option value="phi-">Φ−</option><option value="psi+">Ψ+</option><option value="psi-">Ψ−</option></select>
+<p data-es="Usa una fila por par de bases, de 1 a 10.000.000 eventos por fila. XX, YY y ZZ son obligatorias. Omite las filas que falten. Máximo 4 KiB.">One row per basis pair, 1 to 10,000,000 events per row. Include XX, YY and ZZ. Omit missing rows. Maximum 4 KiB.</p>
+<div class="links"><button id="pick" data-es="Abrir archivo">Open file</button><input id="file" type="file" accept=".csv,text/csv" hidden><button id="template" data-es="Usar ejemplo Φ+">Use Φ+ example</button></div>
+<label for="paste" data-es="Conteos CSV">CSV counts</label>
+<textarea id="paste" rows="10" maxlength="8192" autocomplete="off" spellcheck="false" placeholder="setting,n00,n01,n10,n11&#10;XX,365000,135000,135000,365000"></textarea>
+<p id="problem" role="alert"></p>
+<button id="apply" data-es="Calcular">Compute</button>
+</dialog>
 <footer><a href="https://github.com/andrsbv/six-state-boundary">andrsbv / six-state-boundary</a><a id="atlas" href="index.html" data-es="Atlas de canales">Channel atlas</a></footer>
 </body>
 </html>

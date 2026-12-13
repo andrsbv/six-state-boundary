@@ -4,7 +4,7 @@ Can a single extra measurement invalidate a positive six-state inference even if
 
 **Yes, in this controlled example.** One of the six controls can require a response tolerance so large that the matched data already admit zero. No choice of the interaction bound in the search then gives a strict joint sign. The example also shows why a failed control cannot identify what went wrong.
 
-[Baseline CSV](../examples/xy-0.csv) · [Perturbed CSV](../examples/xy-5000.csv) · [Threshold table](../experiments/xy-thresholds.csv) · [Independent checks](../experiments/test_xy_study.py)
+[Move the XY slider](https://andrsbv.github.io/six-state-boundary/crossbasis.html?source=xy) · [Baseline CSV](../examples/xy-0.csv) · [Perturbed CSV](../examples/xy-5000.csv) · [Threshold table](../experiments/xy-thresholds.csv) · [Independent checks](../experiments/test_xy_study.py)
 
 ## The physical example
 

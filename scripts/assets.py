@@ -32,7 +32,7 @@ def main():
         raise SystemExit("Refresh the control data with python scripts/assets.py")
     if not check:
         DEST.write_text(bundle(), encoding="ascii")
-    refresh("crossbasis.html", ("basis.css", "basis-data.js", "basis.js"), check)
+    refresh("crossbasis.html", ("basis.css", "basis-data.js", "conditional.js", "basis.js"), check)
     refresh("index.html", ("model.js", "app.js", "style.css"), check)
     refresh("coincidences.html", ("optics.js", "audit.js", "optics.css"), check)
 

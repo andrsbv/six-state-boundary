@@ -127,7 +127,13 @@ The verifier recomputes the result from embedded counts. With `--input` it also 
 
 ### Rebuild the figure and technical note
 
-The [offline figure](crossbasis.html) reads a local bundle created from the four CSV tables and the exact input files. The PDF is vector text and line art generated from the checked study tables. From the repository root, check the figure with `python scripts/assets.py --check`. To rebuild it run the same command without `--check`.
+The [interactive analysis](https://andrsbv.github.io/six-state-boundary/crossbasis.html) recomputes each displayed table in JavaScript. The Waterloo magnification uses two limits from the frozen results. Open `docs/crossbasis.html` beside its assets for offline use. The automated browser tests check all four viewport widths and fail on outbound HTTP requests. [Node checks](../tests/test_browser_crosscheck.py) replay browser arithmetic against Python, including all published cases, synthetic transitions and sparse tables.
+
+[Analyze your own counts](https://andrsbv.github.io/six-state-boundary/crossbasis.html?source=local) by selecting the intended Bell frame and opening or pasting a UTF-8 CSV up to 4 KiB. Use the column order `setting,n00,n01,n10,n11`. Each row is one measurement block. Only simple decimal fields, optional surrounding double quotes and one record per line are supported. The browser preserves the orientation of the original bits. Choose the family and K according to your analysis plan. The K presets are shortcuts. You can also enter a decimal value from 1 to 100. Missing or uninformative rows withhold a complete sign.
+
+The app runs in memory. A local view has no share link. Reloading the page does not restore imported counts. Both the normalized CSV and JSON report include all counts. The export command assumes the two downloads keep their suggested filenames. The first command reproduces a table from the repository when available. The second verifies the downloaded files together. The two published datasets and the synthetic XY example have shareable parameter links.
+
+The bundled examples are generated from the four CSV tables and their exact inputs. The PDF is vector text and line art generated from the checked study tables. From the repository root, check the figure with `python scripts/assets.py --check`. To rebuild it run the same command without `--check`.
 
 ```sh
 python -m pip install reportlab==4.4.9
