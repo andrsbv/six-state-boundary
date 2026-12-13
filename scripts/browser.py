@@ -113,6 +113,60 @@ def check(browser, width):
         page.click("#load")
         assert page.locator("#margin").inner_text()
     fits()
+    page.click("#audit")
+    expect(page.locator("#headline")).to_have_text("Los métodos discrepan.")
+    expect(page.locator("#balance")).to_contain_text(re.compile(r"4\D?010"))
+    expect(page.locator("#results")).to_contain_text("1,15819")
+    expect(page.locator("#results")).to_contain_text("1,19179")
+    expect(page.locator("#counts input.error")).to_have_count(6)
+    expect(page.locator("#counts input.error").first).to_have_value("1935")
+    fits()
+    page.click("#lang")
+    expect(page.locator("#headline")).to_have_text("The methods disagree.")
+    expect(page.locator("#results [data-decision=negative]")).to_have_count(1)
+    page.press("#slide", "Home")
+    expect(page.locator("#headline")).to_have_text("Neither method finds a fit.")
+    page.locator("#steps button").last.click()
+    expect(page.locator("#headline")).to_have_text("The sign is unresolved.")
+    expect(page.locator("#results [data-decision=undecided]")).to_have_count(4)
+    page.locator("#steps button").nth(1).click()
+    with page.expect_download() as saved:
+        page.click("#save")
+    import json
+    report = json.loads(Path(saved.value.path()).read_text())
+    assert report["gamma"] == 1.17 and report["frame"] == "phi-"
+    assert report["methods"]["kl"]["balanced"]["decision"] == "negative"
+    assert report["methods"]["cp"]["balanced"]["decision"] == "incompatible"
+    source = ROOT/"examples/lavoie-2010.csv"
+    with page.expect_download() as data:
+        page.click("#csv")
+    assert Path(data.value.path()).read_text() == source.read_text()
+    page.fill("#gamma", "0.5")
+    expect(page.locator("#save")).to_be_disabled()
+    expect(page.locator("#results")).to_be_hidden()
+    page.fill("#gamma", "1.20")
+    page.select_option("#frame", "psi-")
+    expect(page.locator("#paper")).to_be_hidden()
+    page.select_option("#frame", "phi-")
+    cell = page.locator("#counts input").first
+    cell.fill("")
+    expect(page.locator("#problem")).to_be_visible()
+    expect(page.locator("#save")).to_be_disabled()
+    cell.fill("1234")
+    expect(page.locator("#paper")).to_be_hidden()
+    expect(page.locator("#save")).to_be_enabled()
+    page.locator("#file").set_input_files({
+        "name": "bad.csv", "mimeType": "text/csv", "buffer": b"basis,n00,n01,n10,n11\nZ,1,2,3,4\n"
+    })
+    expect(page.locator("#problem")).to_contain_text("File rejected")
+    expect(cell).to_have_value("1234")
+    page.locator("#file").set_input_files(source)
+    expect(page.locator("#paper")).to_be_visible()
+    expect(cell).to_have_value("1935")
+    expect(page.locator("#problem")).to_be_hidden()
+    page.click("#restore")
+    expect(page.locator("#gamma")).to_have_value("1.170")
+    fits()
     page.close()
     print("Offline interaction and CSV replay OK at", width)
 

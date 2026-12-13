@@ -444,6 +444,7 @@
     for(const [node,en] of translations)node.textContent=es?node.dataset.es:en;
     text("lang",es?"EN":"ES");
     $("lang").setAttribute("aria-label",tr("Cambiar a español","Switch to English"));
+    $("audit").href=es?"coincidences.html?lang=es":"coincidences.html";
     results();study();
   }
   $("lang").onclick=()=>{es=!es;translate();render(false)};

@@ -10,7 +10,7 @@ Two quantum channels can have **28% average error** and **0.58 Bell fidelity**, 
 
 ## What gets lost when a lab pools four outcomes into two?
 
-[**Audit a published table**](docs/coincidences.md) · [Input CSV](examples/lavoie-2010.csv) · [20 sensitivity comparisons](experiments/lavoie-sensitivity.csv)
+[**Open the coincidence audit**](https://andrsbv.github.io/six-state-boundary/coincidences.html) · [Abrir en español](https://andrsbv.github.io/six-state-boundary/coincidences.html?lang=es) · [Input CSV](examples/lavoie-2010.csv) · [20 sensitivity comparisons](experiments/lavoie-sensitivity.csv)
 
 Of 4,010 Z errors in the matched settings of [Lavoie et al., Table III](https://arxiv.org/pdf/1005.1258v2#page=9), **1,736** fall in one cell and **2,274** in the other. Pooling them gives a negative margin band at equal response. Keeping both counts reveals that the balanced Bell model with equal cell response fails a symmetry check.
 
@@ -19,6 +19,8 @@ Run the fixed-table analysis at a hypothetical 1.17-fold response bound.
 ```sh
 python -m sixstate coincidences examples/lavoie-2010.csv --frame phi- --gamma 1.17
 ```
+
+The browser accepts aggregate CSV tables and exports a [report you can verify in Python](docs/coincidences.md#recompute-a-comparison-in-another-implementation).
 
 The balanced KL calculation gives a negative interval. An equal-tail binomial check gives an empty set at this bound. **No common response bound yields a strict sign with both constructions** for these matched counts under the balanced model. The [derivation and checks](docs/coincidences.md) explain why and show how to use your own counts. This retrospective example uses published photon coincidences under explicit sampling assumptions. The original experiment investigated entanglement unlocking. It did not run QKD.
 

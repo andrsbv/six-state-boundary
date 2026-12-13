@@ -2,7 +2,7 @@
 
 A fixed-table sensitivity analysis for three matched bases. The reference data are four-photon counts published by Lavoie, Kaltenbaek, Piani and Resch. This secondary analysis asks whether a sign survives changes in the assumed relative response of the four cells. **No strict sign survives both interval constructions under the balanced model at a common response bound.** The published experiment addressed a different question, entanglement unlocking.
 
-[Counts](../examples/lavoie-2010.csv) · [All numerical results](../experiments/lavoie-sensitivity.csv) · [Core](../sixstate/coincidences.py) · [Independent checks](../experiments/test_optical.py)
+[Open the audit](https://andrsbv.github.io/six-state-boundary/coincidences.html) · [Counts](../examples/lavoie-2010.csv) · [All numerical results](../experiments/lavoie-sensitivity.csv) · [Core](../sixstate/coincidences.py) · [Independent checks](../experiments/test_optical.py)
 
 ## Provenance and conventions
 
@@ -48,6 +48,8 @@ python -m unittest discover -s experiments -p 'test_optical.py'
 The first command needs Python 3.10+ and no additional packages. Use a fixed table with header `basis,n00,n01,n10,n11`, one row per X, Y and Z in any order. Use unsigned integers and between 1 and 10,000,000 detections per row. The four permitted frames `phi+`, `phi-`, `psi+`, `psi-` have ideal X,Y,Z parities 010, 100, 001, 111 respectively. Raw bit strings, identifying information and key material do not belong here. The CLI also reads `-` from standard input. Its JSON keeps the input, chosen assumptions, intermediate intervals, two physical witnesses when feasible, and search limit. `null` means a threshold was outside the search through 100. A decision of `incompatible` has no usable margin. `undecided` includes the numerical guard around equality.
 
 ### Recompute a comparison in another implementation
+
+Use **Open CSV** to load an unquoted comma-separated file (up to 4 KiB) or edit cells locally. Set the correct reference and response ratio explicitly. The example starts at 1.17 to show a disagreement. Those settings persist when loading a new file. The CSV download contains counts only. Use **Download JSON report** to keep all assumptions. The page works entirely offline with the adjacent JavaScript and CSS files. Keep the aggregate table private when needed.
 
 The JavaScript kernel sums binomial masses from the observed count into the decreasing tail. It uses a geometric remainder cutoff and bisection. Python uses SciPy's inverse beta distribution for Clopper–Pearson (CP). The core KL inversion needs neither. This gives two independent numerical paths to the CP bounds.
 

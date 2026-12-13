@@ -178,3 +178,8 @@ footer{font-size:12px;padding:25px 0 38px;color:var(--quiet)}
 .view{margin:2px 0 6px}.view button{font:13px var(--mono)}
 #sample .topline label{letter-spacing:.025em}
 @media(max-width:420px){#seed{width:95px}.tools{gap:9px}.textbutton{font-size:12px}}
+
+nav #audit{color:var(--blue);font-weight:650;text-decoration:underline}
+@media(max-width:890px){nav{gap:14px}}
+@media(max-width:700px){header{flex-wrap:wrap;gap:12px}nav{width:100%;justify-content:space-between;gap:8px;flex-wrap:wrap}}
+@media(max-width:415px){nav a:nth-child(5){display:none}}

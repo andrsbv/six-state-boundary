@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Reanalyse matched four-photon counts under bounded cell response. Compare binomial intervals and export a reproducible report locally.">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>Coincidence audit · Six-State Boundary</title>
+<link rel="stylesheet" href="optics.css?v=9a7b8945f2e3">
+<script defer src="optics.js?v=3591e41d4ac5"></script>
+<script defer src="audit.js?v=61c02998c3d0"></script>
+</head>
+<body>
+<header>
+<a class="brand" id="home" href="index.html"><svg aria-hidden="true" viewBox="0 0 42 36"><path fill="currentColor" d="M21 0 42 36H0Z"/><path fill="#faf8f1" d="M21 8 34 31H8Z"/><path fill="#ba4d15" d="M21 16 28 28H14Z"/></svg>Six-State Boundary</a>
+<nav><a id="atlas" href="index.html" data-es="Atlas">Atlas</a><a href="https://github.com/andrsbv/six-state-boundary/blob/main/docs/coincidences.md" data-es="Método ↗">Methods ↗</a><button id="lang" aria-label="Cambiar a español">ES</button></nav>
+</header>
+<main>
+<noscript>Enable JavaScript or use the Python CLI. Activa JavaScript o usa la versión en Python.</noscript>
+<div class="title"><h1 data-es="Análisis de coincidencias">Coincidence audit</h1>
+<p data-es="¿Cambia el signo del margen D si el equipo registra unos resultados mejor que otros? Compara dos métodos con los mismos conteos.">Does the sign of the margin D hold up if some outcomes register more efficiently than others? Compare two methods on the same counts.</p></div>
+<div class="bench">
+<section class="sheet">
+<div class="line"><h2 data-es="01 / Conteos por base">01 / Matched counts</h2>
+<label class="frame"><span data-es="Referencia">Reference</span>
+<select id="frame"><option value="phi+">Φ+</option><option value="phi-" selected>Φ−</option><option value="psi+">Ψ+</option><option value="psi-">Ψ−</option></select></label></div>
+<div class="source"><a id="paper" href="https://arxiv.org/pdf/1005.1258v2#page=9" data-es="Lavoie et al. · Tabla III ↗">Lavoie et al. · Table III ↗</a><span id="local" hidden data-es="Datos editados">Custom data</span><span id="total"></span></div>
+<table class="inputs"><thead><tr><th scope="col" data-es="Base">Axis</th><th scope="col">00</th><th scope="col">01</th><th scope="col">10</th><th scope="col">11</th></tr></thead>
+<tbody id="counts"></tbody></table>
+<p class="hint"><i></i><span data-es="Las celdas sombreadas cuentan como errores. Edita los valores o elige una base para ver sus dos celdas.">Shaded cells count as errors. Edit a count or choose a basis to inspect its two cells.</span></p>
+<div class="actions"><input hidden type="file" id="file" accept=".csv,text/csv"><button id="import" data-es="Abrir CSV">Open CSV</button><button id="csv" data-es="Guardar CSV ↓">Save CSV ↓</button><button id="restore" data-es="Restaurar ejemplo">Restore example</button></div>
+<p id="problem" role="alert" hidden></p>
+<div id="split">
+<div class="line"><h3 id="axisTitle"></h3><span id="balance" class="num"></span></div>
+<div class="bar" aria-hidden="true"><i></i></div>
+<div class="line" id="shares"><span></span><span></span></div>
+<p id="diagnosis"></p>
+</div>
+</section>
+<section class="plate">
+<div class="line"><h2 data-es="02 / Respuesta relativa">02 / Relative response</h2><label class="number">Γ <input type="number" id="gamma" value="1.17" min="1" max="100" step="any" aria-label="Gamma"></label></div>
+<p data-es="Γ limita el cociente entre la mayor y la menor respuesta de cada base. Es un supuesto de calibración.">Γ caps the ratio of the strongest to the weakest cell response in each basis. It is a calibration assumption.</p>
+<div id="plot">
+<div class="lanes"><div class="labels"><span data-es="Simétrico">Balanced</span><span data-es="Agrupado">Pooled</span></div>
+<div class="names"><span>KL</span><span>CP</span><span>KL</span><span>CP</span></div>
+<div class="field" id="field" aria-hidden="true"><div class="lane"></div><div class="lane"></div><div class="lane"></div><div class="lane"></div><div id="hair"></div></div>
+<div class="dial"><input type="range" id="slide" min="1" max="1.25" step="0.001" value="1.17" aria-label="Gamma"><div class="line" id="scale"></div></div></div>
+<div class="legend"><span><i class="incompatible"></i><span data-es="Incompatible">Incompatible</span></span><span><i class="negative"></i>D &lt; 0</span><span><i class="positive"></i>D &gt; 0</span><span><i class="undecided"></i><span data-es="Sin conclusión">Undecided</span></span></div>
+<div id="steps" class="actions"></div>
+<div id="result" aria-live="polite"><h3 id="headline"></h3><p id="why"></p></div>
+</div>
+</section>
+</div>
+<section class="report">
+<div class="line"><h2 data-es="03 / Resultados bajo cada supuesto">03 / Results under each assumption</h2><button id="save" data-es="Descargar informe JSON ↓">Download JSON report ↓</button></div>
+<p data-es="El modelo simétrico exige que los dos resultados ideales de cada paridad sean equiprobables. El agrupado solo usa los totales de paridad. Compara dónde aparece la primera solución física y cuándo el intervalo de D alcanza el cero.">The balanced model requires equally likely ideal outcomes within each parity. Pooling keeps only parity totals. Compare the first response bound that fits a physical channel with the first that allows D to reach zero.</p>
+<div id="results" role="table" aria-label="D">
+<div role="row" class="rhead"><span role="columnheader" data-es="Modelo">Model</span><span role="columnheader" data-es="Método">Method</span><span role="columnheader" data-es="Primer ajuste Γ">First fit Γ</span><span role="columnheader" data-es="Cero en Γ">Zero at Γ</span><span role="columnheader" data-es="Intervalo de D">D interval</span><span role="columnheader" data-es="Resultado">Decision</span></div>
+</div>
+<p id="sourceNote" data-es="El ejemplo usa 12 de los 36 ajustes de un estudio de entrelazamiento de cuatro fotones. El artículo original no estudió la distribución de claves.">The example uses 12 of 36 settings from a four-photon entanglement study. The original experiment did not distribute keys.</p>
+</section>
+<section class="notes">
+<div><h3 data-es="Cómo interpretar el resultado">Reading the result</h3>
+<p data-es="KL invierte cotas de Chernoff. CP usa intervalos binomiales de Clopper–Pearson. Cada construcción tiene cobertura nominal de al menos el 99 % para una tabla fijada de antemano bajo el modelo de muestreo. No elijas un método después de ver los resultados.">KL inverts Chernoff bounds. CP uses Clopper–Pearson binomial intervals. Each construction has at least 99% nominal coverage for one preselected table under the sampling model. Do not pick a method after seeing the results.</p>
+<p data-es="Un conjunto vacío indica un conflicto con los supuestos. Un intervalo que incluye cero deja el signo sin resolver. D es un margen asintótico del modelo de Pauli. Ningún resultado certifica una clave finita.">An empty set flags a conflict with the assumptions. An interval containing zero leaves the sign unresolved. D is an asymptotic Pauli-model margin. No result certifies a finite key.</p>
+</div>
+<div><h3 data-es="Verificar los cálculos">Check the arithmetic</h3>
+<p data-es="Usa solo conteos agregados autorizados. Fija la referencia antes de observarlos. Los datos se procesan en esta pestaña. El informe incluye la tabla completa.">Use authorized aggregate counts only. Fix the reference before observation. Data are processed in this tab. The exported report includes the entire table.</p>
+<p data-es="Desde el repositorio, instala las dependencias científicas y recalcula el informe con Python. Verifica por separado el origen de los datos.">From a checkout, install the research dependencies and recalculate the saved report with Python. Check the original data source separately.</p>
+<code>python -m pip install -r experiments/requirements.txt<br>python experiments/optical.py --verify comparison.json</code>
+<a href="https://github.com/andrsbv/six-state-boundary/blob/main/docs/coincidences.md" data-es="Leer la derivación y los supuestos ↗">Derivation and assumptions ↗</a>
+</div>
+</section>
+</main>
+<footer><span>Six-State Boundary / 0.4.0</span><a href="https://github.com/andrsbv/six-state-boundary">GitHub ↗</a></footer>
+</body>
+</html>
