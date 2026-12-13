@@ -1,13 +1,16 @@
 """Independent cell-level LP oracle, tail probabilities and method sensitivity."""
 import csv
 import itertools
+import json
+import subprocess
+import shutil
 import unittest
 
 import numpy as np
 from scipy.optimize import linprog
 from scipy.stats import binom
 
-from optical import SOURCE, exact, report
+from optical import SOURCE, exact, report, verify
 from sixstate.coincidences import _band, _prepare, _region, _summarize, read_table
 
 
@@ -100,6 +103,50 @@ class Optical(unittest.TestCase):
             v = np.array([1, 0, 0, s] if name == "phi" else [0, 1, s, 0])/np.sqrt(2)
             parity = [int(np.real(v @ np.kron(m, m) @ v) < 0) for m in (x, y, z)]
             self.assertEqual(tuple(parity), PARITY[name + ("+" if s == 1 else "-")])
+
+
+@unittest.skipUnless(shutil.which("node"), "Node required for cross-language checks")
+class BrowserMath(unittest.TestCase):
+    def run_node(self, script, data):
+        js = 'const o=require("./docs/optics.js"),d=JSON.parse(require("fs").readFileSync(0,"utf8"));'
+        return json.loads(subprocess.check_output(["node", "-e", js+script],
+                                                  cwd=SOURCE.parents[1], input=json.dumps(data),
+                                                  text=True))
+
+    def test_binomial_endpoints(self):
+        pairs = [[k, n] for n in (0, 1, 11, 27, 520, 10_000, 312_317, 10_000_000)
+                 for k in sorted({0, min(1,n), n//4, n//2, n*7//8, max(0,n-1), n})]
+        values = self.run_node("""
+        console.log(JSON.stringify(d.map(([k,n])=>[o.interval(k,n,"kl"),o.interval(k,n,"cp")])));
+        """, pairs)
+        for (k,n), (kl,cp) in zip(pairs, values):
+            np.testing.assert_allclose(kl, _band(k, n), atol=1e-10, rtol=0)
+            np.testing.assert_allclose(cp, exact(k, n), atol=1e-10, rtol=0)
+
+    def test_independent_report_and_tampering(self):
+        with SOURCE.open() as f:
+            table = read_table(f)
+        rng = np.random.default_rng(51030)
+        cases = [[table, "phi-", g] for g in [1, 1.17, 1.185, 1.2]]
+        for frame in ("phi+", "phi-", "psi+", "psi-"):
+            for n in (1, 20, 101, 7000, 10_000_000):
+                for g in (1, 1.4, 17):
+                    sample = [rng.multinomial(n, rng.dirichlet([3]*4)).tolist() for _ in "XYZ"]
+                    cases.append([sample, frame, g])
+        output = self.run_node("""
+          console.log(JSON.stringify(d.map(([rows,f,g])=>o.prepare(rows,f).report(g))));
+        """, cases)
+        for case, r in zip(cases, output):
+            self.assertEqual(case[1], r["frame"])
+            self.assertEqual(case[2], r["gamma"])
+            verify(r)
+        output[1]["methods"]["kl"]["balanced"]["decision"] = "positive"
+        output[3]["methods"]["cp"]["pooled"]["margin"][1] += .01
+        del output[0]["methods"]["cp"]
+        output[2]["gamma"] = 1
+        for r in output[:4]:
+            with self.assertRaises(ValueError):
+                verify(r)
 
 
 if __name__ == "__main__":

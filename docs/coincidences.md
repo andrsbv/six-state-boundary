@@ -47,6 +47,17 @@ python -m unittest discover -s experiments -p 'test_optical.py'
 
 The first command needs Python 3.10+ and no additional packages. Use a fixed table with header `basis,n00,n01,n10,n11`, one row per X, Y and Z in any order. Use unsigned integers and between 1 and 10,000,000 detections per row. The four permitted frames `phi+`, `phi-`, `psi+`, `psi-` have ideal X,Y,Z parities 010, 100, 001, 111 respectively. Raw bit strings, identifying information and key material do not belong here. The CLI also reads `-` from standard input. Its JSON keeps the input, chosen assumptions, intermediate intervals, two physical witnesses when feasible, and search limit. `null` means a threshold was outside the search through 100. A decision of `incompatible` has no usable margin. `undecided` includes the numerical guard around equality.
 
+### Recompute a comparison in another implementation
+
+The JavaScript kernel sums binomial masses from the observed count into the decreasing tail. It uses a geometric remainder cutoff and bisection. Python uses SciPy's inverse beta distribution for Clopper–Pearson (CP). The core KL inversion needs neither. This gives two independent numerical paths to the CP bounds.
+
+```sh
+python experiments/optical.py --file examples/lavoie-2010.csv --frame phi- --gamma 1.17 > comparison.json
+python experiments/optical.py --verify comparison.json
+```
+
+The verifier recomputes all four combinations using the embedded counts, frame and gain bound. It checks exact decisions and schema, with absolute and relative tolerances of $10^{-9}$ for floating results. Inputs extremely close to a threshold can cause a disagreement between implementations. Inspect such cases before using the report. This is a consistency check. Anyone can replace both the observations and results, so verify provenance independently against the source CSV. Keep exports local if the counts are sensitive.
+
 ## Conditional sampling model
 
 For each basis, assume the four counts are multinomial given their total. One sufficient mechanism is independent Poisson counts at fixed exposures, with mean intensity proportional to ideal probability times cell gain. Conditional on a class count, the count of its first cell is binomial. This follows by factoring the [multinomial likelihood](https://online.stat.psu.edu/stat504/Lesson02). The parity count and the two conditional splits therefore give three binomial bounds per basis. A class with no counts gives the entire interval $[0,1]$ for its split. Aggregates taken under changing conditions, additional filtering, backgrounds, double counting or dependence can invalidate this model. The table cannot rule these out.
