@@ -8,11 +8,11 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from experiments.integer_mass import Binomial, decimal_bounds  # noqa: E402
 from experiments.quantum_limit import accuracy_ceiling  # noqa: E402
 from sixstate import __version__, crosscheck  # noqa: E402
 from sixstate.crossbasis import read_settings  # noqa: E402
 
-SCALE = 10**32
 REFERENCE = ROOT/"experiments/detection-data/classification.csv"
 
 
@@ -22,38 +22,7 @@ def require(condition, message):
 
 
 def mass_bounds(n, h):
-    """Enclose a binomial PMF using integer arithmetic around a mode.
-
-    The values in cells are unnormalized intervals in integer units. Include
-    an upper bound on both omitted tails in the normalizer and in any event.
-    """
-    yes, no = 250000+h, 250000-h
-    mode = (n+1)*yes//(yes+no)
-    cells = {mode: (SCALE, SCALE)}
-    omitted = 0
-    for step, end in [(-1, -1), (1, n+1)]:
-        lo = hi = SCALE
-        for s in range(mode+step, end, step):
-            if step == 1:
-                top, bottom = (n-s+1)*yes, s*no
-            else:
-                top, bottom = (s+1)*no, (n-s)*yes
-            require(0 < top <= bottom, "mass increased away from the mode")
-            lo = lo*top//bottom
-            hi = (hi*top+bottom-1)//bottom
-            if lo == 0:
-                # Each further adjacent ratio is no larger than this one.
-                omitted += hi*abs(end-s)
-                break
-            cells[s] = (lo, hi)
-    total_lo = sum(l for l, _ in cells.values())
-    total_hi = sum(u for _, u in cells.values())+omitted
-
-    def probability(event):
-        lower = sum(l for i, (l, _) in cells.items() if event(i))
-        upper = sum(u for i, (_, u) in cells.items() if event(i))+omitted
-        return Fraction(lower, total_hi), min(Fraction(1), Fraction(upper, total_lo))
-    return probability
+    return Binomial(n, 250000+h, 250000-h).probability
 
 
 def accuracy_bounds(n, cutoff):
@@ -64,15 +33,6 @@ def accuracy_bounds(n, cutoff):
                 f"cannot establish likelihood ordering at {s}")
     left, right = a(lambda i: i < cutoff), b(lambda i: i >= cutoff)
     return tuple((x+y)/2 for x, y in zip(left, right))
-
-
-def decimal_bounds(lo, hi, digits=12):
-    scale = 10**digits
-
-    def render(units):
-        return f"{units//scale}.{units%scale:0{digits}d}"
-
-    return [render(lo*scale//1), render(-((-hi*scale)//1))]
 
 
 def review():
