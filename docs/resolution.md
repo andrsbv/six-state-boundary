@@ -66,6 +66,48 @@ At K = 1 the same phenomenon occurs near the other step. The rates are 49.9204% 
 
 The standard error is $\sqrt{\hat p(1-\hat p)/4096}$ per run. The uncertainty of the difference is about 1.10 percentage points, larger than the observed separation. The simulations have insufficient precision to rank A and B. [Seeds and outputs](../experiments/detection-data/random-margins.csv) follow the plan. They measure numerical sampling variation under the model. They contain no laboratory observations.
 
+## Would a different measurement help?
+
+**Exploratory extension, added after the planned study.** Keep the two equally likely states and the same total budget of $M=9000000$ independent two-qubit copies. Allow a single joint measurement on all copies, with no extra side information. Under these assumptions the optimal success probability is bracketed by
+
+$$
+50.239\% < P_{\rm optimal} < 50.338\%.
+$$
+
+The lower side is attainable by using all copies for XY and applying the previous rule at $n=M$ (50.239393% correct to the digits shown). This strategy sacrifices the other settings. It cannot simultaneously perform the nine-setting diagnostic. The upper side comes from a fidelity inequality and need not be tight. We do not know the exact collective optimum.
+
+### Derivation and rounding
+
+Use **root fidelity** $F=\|\sqrt{\rho_A}\sqrt{\rho_B}\|_1$. For direct sums in the same block decomposition, the trace norms add. For a pair of positive two-dimensional blocks $R,S$, the two singular values of $\sqrt R\sqrt S$ give
+
+$$
+F(R,S)^2=\operatorname{Tr}(RS)+2\sqrt{\det R\det S}.
+$$
+
+Reorder the computational basis into $(00,11)$ and $(01,10)$. In units of $1/1000000$, the two diagonal entries within each block are both $u$, and the upper off-diagonal entry is $v\mp ih$. Use $(u,v)=(365000,230000)$ in the even block and $(135000,0)$ in the odd block. The sign of the imaginary part reverses in the odd block. Set $d_h=u^2-v^2-h^2$. Summing the two block contributions for $a=3921,b=3922$ gives
+
+$$
+F=\frac{1}{1000000}\sum_{(u,v)}
+\sqrt{2\left(u^2+v^2+ab+\sqrt{d_a d_b}\right)}
+\approx0.99999999999746152.
+$$
+
+For equal priors, Holevo–Helstrom gives $(1+T)/2$ where $T$ is half the trace norm of the difference of the two product states. Root fidelity multiplies over copies. Fuchs–van de Graaf then gives $T\le\sqrt{1-F^{2M}}$. See [Watrous, *The Theory of Quantum Information*, Theorem 3.4, Proposition 3.16 and Theorem 3.33](https://johnwatrous.com/wp-content/uploads/TQI.pdf). These are standard inequalities. The calculation applies them to the specified pair.
+
+Since subtracting a rounded fidelity from one is delicate, [the bound](../experiments/quantum_limit.py) uses integer arithmetic at scale $10^{30}$. Round each inner and outer square root down, then round each multiplication down during exponentiation by squaring. This lower bound on $F^{2M}$ increases the resulting upper bound on T. Round the final square root up. The resulting rational ceiling for success is
+
+$$
+\frac{201351910760379884986601168363}{400000000000000000000000000000}
+<0.50338.
+$$
+
+[Tests](../experiments/test_quantum_limit.py) also evaluate full complex matrices with singular values, compute the optimal success directly for one through three copies, and compare the many-copy ceiling to a separate 75-digit calculation. The integer upper bound uses only the Python standard library.
+
+```sh
+python experiments/quantum_limit.py
+python -m unittest discover -s experiments -p 'test_quantum_limit.py' -v
+```
+
 ## Reproduce or change the pair
 
 Use Python 3.12 in a clean checkout. The first study command verifies all 122 rows in memory without rewriting them. The second prints JSON for a custom pair and the null boundary, without simulation.
