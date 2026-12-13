@@ -8,6 +8,12 @@ Two quantum channels can have **28% average error** and **0.58 Bell fidelity**, 
 
 [**Inspect the 36-channel cost map**](https://andrsbv.github.io/six-state-boundary/?method=projected#study) · Start at the largest cost overrun. Select any cell, open it in the atlas, then simulate a fresh trace. Switch between the mixture and the projected band with the same seed. The study uses a separate Clopper–Pearson baseline.
 
+## Two states. Identical matched counts. What changes?
+
+In a [controlled example](docs/hidden-xy.md) the three matched tables stay fixed at 27% error and the single-qubit outcomes remain balanced. Change only the XY correlation from 0 to 0.02. The gain tolerance needed to explain that control rises beyond the point where the matched data admit zero. **Every compatible fit now leaves the sign unresolved.** A different source with a different response can produce exactly the same nine distributions.
+
+[Baseline counts](examples/xy-0.csv) · [Perturbed counts](examples/xy-5000.csv) · [Integer thresholds](experiments/xy-thresholds.csv) · [Matrix and probability checks](experiments/test_xy_study.py)
+
 ## Can the other six settings overturn the conclusion?
 
 [**Inspect the six controls**](https://andrsbv.github.io/six-state-boundary/crossbasis.html) · [Abrir en español](https://andrsbv.github.io/six-state-boundary/crossbasis.html?lang=es) · [Technical note · PDF](docs/basis-checks.pdf) · [Methods](docs/crossbasis.md) · [Analysis plan](docs/basis-plan.md) · [Conditional intervals](experiments/cross-basis/settings.csv) · [Sensitivity table](experiments/cross-basis/decisions.csv)

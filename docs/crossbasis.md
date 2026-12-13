@@ -114,6 +114,8 @@ The `sensitivity` block checks the full supported range $1\le K\le100$, independ
 
 Each numerical search retains the feasible side after 52 bisections. A threshold is approximate. Near a reported endpoint re-evaluate the unrounded K. This diagnostic cannot calibrate a device or authorize changing a prespecified K.
 
+The [controlled XY example](hidden-xy.md) gives two physical states with identical matched counts and shows where every compatible fit loses its sign.
+
 ### Verify a saved result
 
 ```sh
