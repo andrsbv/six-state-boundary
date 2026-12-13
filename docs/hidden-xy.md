@@ -6,6 +6,8 @@ Can a single extra measurement invalidate a positive six-state inference even if
 
 [Move the XY slider](https://andrsbv.github.io/six-state-boundary/crossbasis.html?source=xy) · [Baseline CSV](../examples/xy-0.csv) · [Perturbed CSV](../examples/xy-5000.csv) · [Threshold table](../experiments/xy-thresholds.csv) · [Independent checks](../experiments/test_xy_study.py)
 
+**Reading the transition.** The one-step change is a property of the expected tables. In a fresh run with a million events per setting and equally likely states, the best rule distinguishes 3921 from 3922 with only 50.0798% accuracy. [See the sampling calculation](resolution.md).
+
 ## The physical example
 
 Kaufmann, Quadeer and Elkouss [discuss after Eq. (30)](https://arxiv.org/pdf/2503.11454#page=9) why mismatched Pauli measurements carry no information about which Bell-diagonal state is present. Here we ask what those measurements reveal about **membership in that model**. This example is an independent illustration. Its counts are exact expected values from constructed states, without laboratory data or sampling noise.
