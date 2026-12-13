@@ -50,6 +50,26 @@ console.log(JSON.stringify(out));
             self.assertEqual(verdict["decision"], row["joint"])
         self.assertFalse(frozen)
 
+    def test_first_accepted_k_in_both_directions(self):
+        results = javascript("""
+const out=[];
+for (const [table,frame,key] of [[c.parse(data),"phi-","YZ"],[c.synthetic(3921),"phi+","XY"]]) {
+  for (let i=0;i<2;i++) {
+    const engine=c.prepare(table,frame);
+    const k=engine.report().settings[key].min_k;
+    for (const v of [k-Number.EPSILON,k,k+Number.EPSILON]) {
+      const r=engine.report(v);
+      out.push([r.conflicts.includes(key),r.settings[key].fixed_margins.shift_n00]);
+    }
+    const [a,b,d,e]=table[key];
+    table[key]=[b,a,e,d];
+  }
+}
+console.log(JSON.stringify(out));
+""", (ROOT/"examples/waterloo.csv").read_text())
+        self.assertEqual(results, [[True, -1], [False, 0], [False, 0],
+                                   [True, 1], [False, 0], [False, 0]]*2)
+
     def test_paired_states_at_both_breaks(self):
         rows = javascript("""
 const out=[];

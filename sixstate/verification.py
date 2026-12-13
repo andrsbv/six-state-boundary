@@ -73,6 +73,9 @@ def verify_crosscheck(stream, *, table=None, frame=None, family=None, k=None):
     if record.get("schema") == "sixstate.crossbasis.v1" and record.get("version") == "0.5.0":
         expected.update(schema="sixstate.crossbasis.v1", version="0.5.0")
         expected.pop("sensitivity")
+    elif record.get("version") == "0.6.0":
+        # Require legacy reports to agree with the corrected integer windows.
+        expected["version"] = "0.6.0"
     _compare(expected, record)
     return {"consistent": True, "external_counts_checked": table is not None,
             "frame": expected["frame"], "family": expected["family"], "k": expected["k"],

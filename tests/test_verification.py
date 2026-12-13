@@ -1,6 +1,7 @@
 """End-to-end report checks and interaction thresholds."""
 from io import StringIO
 import json
+import math
 from pathlib import Path
 import subprocess
 import sys
@@ -32,6 +33,8 @@ class TestReport(unittest.TestCase):
                      {"table": {**sample(), "XY": (51, 50, 50, 49)}}):
             with self.assertRaises(ValueError):
                 run(r, **pins)
+        r["version"] = "0.6.0"
+        self.assertTrue(run(r)["consistent"])
         r.update(schema="sixstate.crossbasis.v1", version="0.5.0")
         r.pop("sensitivity")
         self.assertTrue(run(r)["consistent"])
@@ -75,6 +78,25 @@ class TestReport(unittest.TestCase):
                 self.assertEqual(json.loads(p.stdout)["decision"], "incompatible")
             else:
                 self.assertIn("unexpected frame", p.stderr)
+
+    def test_first_admissible_k_is_inside_its_own_window(self):
+        with (ROOT/"examples/waterloo.csv").open() as stream:
+            data = read_settings(stream)
+        a, b, c, d = data["YZ"]
+        for row, step in [((a, b, c, d), -1), ((b, a, d, c), 1)]:
+            data["YZ"] = row
+            k = crosscheck(data, frame="phi-")["settings"]["YZ"]["min_k"]
+            for value, shift in [(math.nextafter(k, 1.), step), (k, 0), (math.nextafter(k, 2.), 0)]:
+                report = crosscheck(data, frame="phi-", k=value)
+                window = report["settings"]["YZ"]["fixed_margins"]
+                self.assertEqual("YZ" in report["conflicts"], bool(shift))
+                self.assertEqual(window["shift_n00"], shift)
+                self.assertEqual(window["nearest_counts"][0], row[0]+shift)
+                if value == k:
+                    report["version"] = "0.6.0"
+                    window["shift_n00"] = step
+                    with self.assertRaisesRegex(ValueError, "shift_n00"):
+                        run(report)
 
     def test_first_joint_fit(self):
         with (ROOT/"examples/waterloo.csv").open() as stream:

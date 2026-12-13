@@ -91,11 +91,18 @@ const Conditional = (() => {
     return exp(lo-1e-12);
   }
 
+  // Match the outward bracket at the first admissible K. Over one bracket
+  // the log tail changes by at most 1.1e-5 (see sixstate/crossbasis.py).
+  function acceptsRight(row,k,tail) {
+    const p=right(row,k);
+    return Math.abs(p-tail)<=2e-5*tail ? lower(row,tail)<=k : p>=tail;
+  }
+
   function lastAccepted([a,b,c,d], k, tail) {
     let lo=max(0,a-d), hi=min(a+b,a+c);
     while (lo<hi) {
       const x=Math.ceil((lo+hi)/2);
-      if (right([x,a+b-x,a+c-x,x+d-a],k)>=tail) lo=x;
+      if (acceptsRight([x,a+b-x,a+c-x,x+d-a],k,tail)) lo=x;
       else hi=x-1;
     }
     return lo;
@@ -161,13 +168,13 @@ const Conditional = (() => {
       const token=cells.join(",");
       if (!cache.has(token)) {
         const inv=lower(swap(cells),tail);
-        cache.set(token,[lower(cells,tail),inv?1/inv:null]);
+        cache.set(token,[lower(cells,tail),inv]);
       }
-      const [low,high]=cache.get(token), informative=low!==0 || high!==null;
+      const [low,inv]=cache.get(token), high=inv?1/inv:null, informative=low!==0 || inv!==0;
       rows[key]={counts,flip,odds:[low,high],informative};
       if (!informative) uninformative.push(key);
       if (i===-1) {
-        rows[key].min_k=max(1,low,high===null?0:1/high);
+        rows[key].min_k=max(1,low,inv);
         controls.push(key);
       }
     }
@@ -194,7 +201,7 @@ const Conditional = (() => {
         settings[key]={...row,counts:[...row.counts],odds:[...row.odds]};
         if (controls.includes(key)) settings[key].fixed_margins=windowAt(row.counts,k,tail);
       }
-      return {schema:"sixstate.crossbasis.v2",version:"0.6.0",frame,family,risk,tail,search_limit:limit,
+      return {schema:"sixstate.crossbasis.v2",version:"0.6.1",frame,family,risk,tail,search_limit:limit,
         scope:"One fixed table under the stated model. No finite-key claim.",
         settings,k,decision,matched:regional,conflicts,missing:[...missing],
         uninformative:[...uninformative],min_k_observed_controls:need,

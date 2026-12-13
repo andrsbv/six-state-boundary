@@ -94,19 +94,36 @@ def _lower(a, b, c, d, tail):
     return exp(lo-1e-12)
 
 
-def _interval(a, b, c, d, tail=TAIL):
+def _limits(a, b, c, d, tail):
     """Column exchange turns the other tail into a lower limit on 1/odds."""
     inverse = _lower(b, a, d, c, tail)
-    return _lower(a, b, c, d, tail), 1/inverse if inverse else None
+    low = _lower(a, b, c, d, tail)
+    # Keep the unrounded inverse limit for the control, avoiding 1/(1/inverse).
+    return (low, 1/inverse if inverse else None), max(1., low, inverse)
+
+
+def _interval(a, b, c, d, tail=TAIL):
+    return _limits(a, b, c, d, tail)[0]
+
+
+def _accepts_right(a, b, c, d, k, tail):
+    """Use the very same outward bracket as min_k for borderline counts."""
+    prob = _right_tail(a, b, c, d, k)
+    # The derivative of log P(X >= a) in log odds is a difference of
+    # expectations, bounded by MAX_N. Padding plus a bisection cell moves
+    # this log probability by < 1.1e-5. Re-invert within a wider band.
+    if abs(prob-tail) <= 2e-5*tail:
+        return _lower(a, b, c, d, tail) <= k
+    return prob >= tail
 
 
 def _last_accepted(a, b, c, d, k, tail):
-    """Largest integer X whose inclusive right tail at odds K reaches tail."""
+    """Largest integer X whose padded lower odds limit admits K."""
     r, s, offset = a+b, a+c, d-a
     lo, hi = max(0, -offset), min(r, s)
     while lo < hi:
         x = (lo+hi+1)//2
-        if _right_tail(x, r-x, s-x, x+offset, k) >= tail:
+        if _accepts_right(x, r-x, s-x, x+offset, k, tail):
             lo = x
         else:
             hi = x-1
@@ -138,12 +155,12 @@ def _intervals(table, frame, family=9):
         flip = key in MATCHED and bool(PARITY[frame][MATCHED.index(key)])
         oriented = (b, a, d, c) if flip else (a, b, c, d)
         if oriented not in cache:
-            cache[oriented] = _interval(*oriented, tail)
-        low, high = cache[oriented]
+            cache[oriented] = _limits(*oriented, tail)
+        (low, high), needed = cache[oriented]
         rows[key] = {"counts": (a, b, c, d), "flip": flip, "odds": (low, high),
                      "informative": not (low == 0 and high is None)}
         if key not in MATCHED:
-            rows[key]["min_k"] = max(1., low, 1/high if high is not None else 0.)
+            rows[key]["min_k"] = needed
     return rows
 
 
