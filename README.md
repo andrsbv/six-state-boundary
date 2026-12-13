@@ -10,7 +10,7 @@ Two quantum channels can have **28% average error** and **0.58 Bell fidelity**, 
 
 ## Can the other six settings overturn the conclusion?
 
-[**Inspect the six controls**](https://andrsbv.github.io/six-state-boundary/crossbasis.html) · [Abrir en español](https://andrsbv.github.io/six-state-boundary/crossbasis.html?lang=es) · [Methods](docs/crossbasis.md) · [Analysis plan](docs/basis-plan.md) · [Conditional intervals](experiments/cross-basis/settings.csv) · [Sensitivity table](experiments/cross-basis/decisions.csv)
+[**Inspect the six controls**](https://andrsbv.github.io/six-state-boundary/crossbasis.html) · [Abrir en español](https://andrsbv.github.io/six-state-boundary/crossbasis.html?lang=es) · [Technical note · PDF](docs/basis-checks.pdf) · [Methods](docs/crossbasis.md) · [Analysis plan](docs/basis-plan.md) · [Conditional intervals](experiments/cross-basis/settings.csv) · [Sensitivity table](experiments/cross-basis/decisions.csv)
 
 In the Toronto data, three matched bases give a positive six-state margin. **All five readable mismatched pairs contradict a prediction of the same model.** A sixth pair has ambiguous labels. At Waterloo one of six conflicts, and that signal disappears when we reserve the statistical error budget across both tables.
 

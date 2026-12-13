@@ -4,7 +4,7 @@ Consider nine pairs of Pauli measurements. Three matched settings estimate a six
 
 **Both source tables flag a conflict at the planned setting.** Waterloo has a negative matched margin but one of six controls conflicts. Toronto gives a positive matched margin but all five readable controls conflict. One more control has ambiguous labels. Neither table receives a joint sign at the primary setting. The Waterloo result is sensitive to multiplicity.
 
-[Interactive figure](https://andrsbv.github.io/six-state-boundary/crossbasis.html) · [Plan and inputs at commit 71f0510](https://github.com/andrsbv/six-state-boundary/blob/71f05102dbc7f568b9bdb644c7a68d81f5127058/docs/basis-plan.md) · [All intervals](../experiments/cross-basis/settings.csv) · [Decisions](../experiments/cross-basis/decisions.csv) · [Matched comparison](../experiments/cross-basis/matched.csv)
+[Three-page technical note (PDF)](basis-checks.pdf) · [Interactive figure](https://andrsbv.github.io/six-state-boundary/crossbasis.html) · [Plan and inputs at commit 71f0510](https://github.com/andrsbv/six-state-boundary/blob/71f05102dbc7f568b9bdb644c7a68d81f5127058/docs/basis-plan.md) · [All intervals](../experiments/cross-basis/settings.csv) · [Decisions](../experiments/cross-basis/decisions.csv) · [Matched comparison](../experiments/cross-basis/matched.csv)
 
 ## Two different questions
 
@@ -102,5 +102,16 @@ python -m unittest discover -s experiments -p 'test_basis_study.py'
 The first commands use only Python 3.10+ and the checkout. Supply one aggregate CSV or standard input (`-`), preselect the reference and specify the interaction assumption. Required header is `setting,n00,n01,n10,n11`. Each ordered axis pair occurs at most once. XX, YY, ZZ are mandatory. Each supplied row needs 1 to 10,000,000 events in total. Missing controls remain missing. Never supply raw bits, keys or identifiers.
 
 Read the top-level `decision` first. A conflicting control or impossible physical fit yields `incompatible`. Missing settings or fixed margins with no variation yield `incomplete` if there is no conflict. Otherwise the matched decision propagates, including `undecided`. The separate `matched.decision` always ignores control failures. An unbounded upper odds limit is encoded as `null`. Thresholds outside the search through 100 are also `null`. The study command checks its four tables by default. To write fresh copies, pass `--out PATH`.
+
+### Rebuild the figure and technical note
+
+The [offline figure](crossbasis.html) reads a local bundle created from the four CSV tables and the exact input files. The PDF is vector text and line art generated from the checked study tables. From the repository root, check the figure with `python scripts/assets.py --check`. To rebuild it run the same command without `--check`.
+
+```sh
+python -m pip install reportlab==4.4.9
+python scripts/paper.py --check
+```
+
+Omit `--check` to regenerate the PDF. The versioned [analysis code and data](https://github.com/andrsbv/six-state-boundary/tree/bd1ac12c0e3103d62d385190e4969e6af7dc3fc4) are linked in the PDF footer.
 
 Independent retrospective analysis without peer review. Every sign concerns an asymptotic model. No result certifies a finite key.
