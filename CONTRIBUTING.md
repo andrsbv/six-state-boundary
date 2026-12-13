@@ -2,6 +2,8 @@
 
 A useful issue can be as small as one physical channel, the command that produced an unexpected result, and the assumption you think it violates. Use synthetic examples. Keep credentials, raw measurements, keys and personal data out of issues and test fixtures.
 
+To check a research result, start with [the review guide](REVIEW.md). Include the revision and a minimal, reproducible example or derivation. The [scientific check form](https://github.com/andrsbv/six-state-boundary/issues/new?template=scientific-check.yml) accepts replications and counterexamples.
+
 ## Before opening a pull request
 
 - Run `python -m unittest discover -s tests -v` from the project root. Install Node.js 18 or later to run the browser math comparisons rather than skipping them.

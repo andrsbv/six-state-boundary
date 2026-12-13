@@ -1,0 +1,47 @@
+name: Scientific check
+description: Report a reproduction, counterexample, assumption or numerical discrepancy.
+title: "[Scientific check] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        See the [review guide](https://github.com/andrsbv/six-state-boundary/blob/main/REVIEW.md).
+        Use synthetic or already published aggregates. Keep private observations, keys and personal data out of issues.
+  - type: input
+    id: revision
+    attributes:
+      label: Revision and claim
+      description: Include the commit ID or version and the precise claim, figure or row.
+    validations:
+      required: true
+  - type: dropdown
+    id: scope
+    attributes:
+      label: What did you check?
+      options:
+        - Physical state or measurement assumptions
+        - Statistical rule or error allocation
+        - Numerical accuracy or reproducibility
+        - Literature or interpretation
+        - Browser or report consistency
+    validations:
+      required: true
+  - type: textarea
+    id: method
+    attributes:
+      label: Method and assumptions
+      description: Give a derivation or a minimal command and environment. Note any change of assumptions.
+    validations:
+      required: true
+  - type: textarea
+    id: findings
+    attributes:
+      label: Expected and observed results
+      description: Include uncertainty or tolerance when relevant. Explain which conclusions would change.
+    validations:
+      required: true
+  - type: textarea
+    id: limits
+    attributes:
+      label: Limits and suggested correction
+      description: Mention what remains unchecked or point to a relevant reference.

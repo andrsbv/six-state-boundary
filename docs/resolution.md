@@ -110,6 +110,8 @@ python -m unittest discover -s experiments -p 'test_quantum_limit.py' -v
 
 ## Reproduce or change the pair
 
+For a separate arithmetic check, run `python scripts/review.py` with Python 3.10+ and no installed dependencies. Its [integer calculation](../REVIEW.md#why-the-quick-check-is-different) brackets the optimum more tightly than the rounded CSV. At the primary exposure the SciPy and integer calculations differ by less than $2\times10^{-14}$ in absolute probability on the development machine.
+
 Use Python 3.12 in a clean checkout. The first study command verifies all 122 rows in memory without rewriting them. The second prints JSON for a custom pair and the null boundary, without simulation.
 
 ```sh

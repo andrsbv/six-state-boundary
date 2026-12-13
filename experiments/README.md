@@ -2,6 +2,8 @@
 
 **Can calibration data settle the sign of a six-state distillation criterion before a measurement budget runs out?** This is an exploratory experiment on synthetic Pauli channels. It generates no secret keys, uses no hardware and gives no finite-key security guarantee. The mathematical criterion comes from a recent preprint. Check its assumptions and current version before building on it.
 
+For the XY discrimination study use [the sampling note](../docs/resolution.md) and [the review guide](../REVIEW.md). Run `python detection.py` here to check all 122 rows in `detection-data/`.
+
 ## Reproduce from this directory
 
 Run these commands from the experiments directory with Python 3.12. The browser and core CLI do not require these packages.
@@ -22,7 +24,7 @@ python lower_bound.py > first/lower_bound.csv
 python study.py --seed 8459317 --out second
 ```
 
-Compare the generated tables to their namesakes in `pilot-data` and `validation-data`. The other tables are from the [matched](../docs/matched.md) and [projected](../docs/projection.md) studies. Run `python scripts/reproduce.py` from the repository root to verify everything. Random streams use NumPy PCG64 keyed by seed, case index and policy index. Different policies use independent streams. Vectorization removes stopped paths and affects the stream as batch sizes change. Exact binary reproducibility can depend on library versions and platform. The second run changes the seed, keeping the model and cases fixed. It is a replication check, not external validation.
+Compare the generated tables to their namesakes in `pilot-data` and `validation-data`. The other tables are from the [matched](../docs/matched.md) and [projected](../docs/projection.md) studies. Run `python scripts/reproduce.py` from the repository root to verify the sixteen pilot and validation tables. Random streams use NumPy PCG64 keyed by seed, case index and policy index. Different policies use independent streams. Vectorization removes stopped paths and affects the stream as batch sizes change. Exact binary reproducibility can depend on library versions and platform. The second run changes the seed, keeping the model and cases fixed. It is a replication check, not external validation.
 
 - `summary.csv` contains 15 rows, one per case and policy. The first-look plug-in columns count raw positive signs and physically inconsistent reconstructions. The final columns give controlled calls, wrong signs, unresolved paths, median/mean capped cost and Monte Carlo standard error of the capped mean.
 - `checkpoints.csv` holds cumulative decisions and abstentions at every scheduled total.

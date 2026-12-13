@@ -18,6 +18,14 @@ In a [controlled example](docs/hidden-xy.md) the three matched tables stay fixed
 
 [Baseline counts](examples/xy-0.csv) · [Perturbed counts](examples/xy-5000.csv) · [Integer thresholds](experiments/xy-thresholds.csv) · [Matrix and probability checks](experiments/test_xy_study.py)
 
+## Can a fresh run tell the states apart?
+
+The expected XY agreement counts differ by **two**. The standard deviation is about **500**. With one million copies per setting and equal priors, the best rule identifies the state **50.0798%** of the time. Allowing an arbitrary joint measurement on all nine million independent copies still puts the optimum below **50.338%** for this pair. The second result is an exploratory upper bound.
+
+[**Check the argument**](REVIEW.md) · [Sampling study and quantum bound](docs/resolution.md) · [Plan](docs/detection-plan.md) · [Machine-readable results](experiments/detection-data)
+
+From a checkout, run `python scripts/review.py`. It uses only Python 3.10+ and checks the probability bounds with integer arithmetic.
+
 ## Bring your own measurements
 
 [**Open a CSV**](https://andrsbv.github.io/six-state-boundary/crossbasis.html?source=local) · [Analizar mis datos](https://andrsbv.github.io/six-state-boundary/crossbasis.html?lang=es&source=local) · [Input format and assumptions](docs/crossbasis.md#reproduction)
@@ -155,6 +163,7 @@ python -m pip install -r experiments/requirements.txt
 python -m unittest discover -s experiments -v
 python experiments/basis_study.py
 python experiments/xy_study.py
+python scripts/review.py
 python scripts/reproduce.py
 ```
 
@@ -162,7 +171,7 @@ The last command regenerates both seeds and checks all sixteen CSV files without
 
 ### Reading
 
-- [Kaufmann, Quadeer and Elkouss](https://arxiv.org/abs/2503.11454) on estimating Bell-diagonal states with separable measurements.
+- [Kaufmann, Quadeer and Elkouss](https://doi.org/10.1103/5f1m-p865) on estimating Bell-diagonal states with separable measurements.
 - [Sun, Bhatti and Elkouss](https://arxiv.org/abs/2611.37185v2) on limits of classical postprocessing in six-state QKD.
 - [Mishra and Senthilkumar](https://arxiv.org/abs/2612.06566) on the Pauli-channel criterion implemented here.
 - [Kaufmann, Cappé and Garivier](https://jmlr.org/papers/volume17/kaufman16a/kaufman16a.pdf#page=7) on information lower bounds for adaptive sampling.
