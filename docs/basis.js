@@ -108,6 +108,7 @@
     $("margin").textContent=tr("Matched only","Solo coincidentes")+"    D ∈ ["+
       sign(margin[0],5)+", "+sign(margin[1],5)+"]";
     $("summary").textContent=conflicts.length+" / "+total+tr(" in conflict"," en conflicto");
+    $("allowed").classList.toggle("point",k===1);
     $("allowed").textContent=k===1?tr("Allowed 1","Permitido 1"):
       tr("Allowed ","Permitido ")+number(1/k,3)+" – "+number(k,3);
     for (const el of $("ticks").children) {
@@ -131,13 +132,24 @@
       el.querySelector(".flag").textContent=!present?tr("Missing","Ausente"):
         conflict?tr("Conflict","Conflicto"):tr("Fits","Encaja");
     }
+    // At full scale the Waterloo YZ lower endpoint is under one pixel from 1.
+    // Use a separate linear axis for the two limits, keeping the main plot fixed.
+    $("magnifier").hidden=!(isW && pair==="YZ" && k===1);
+    if (!$("magnifier").hidden) {
+      for (const [size,id] of [["9","nine"],["18","eighteen"]]) {
+        const val=data[size].bands.YZ[0];
+        $(id).classList.toggle("chosen",size===family);
+        $(id).textContent=size+" · "+number(val,6);
+        $(id).style[size==="9"?"left":"right"]=(50+Math.abs(val-1)*5000)+"%";
+      }
+    }
     $("sensitivity").textContent=(family==="9"?
       tr("Planned analysis. The budget covers all nine pairs in this source.",
          "Análisis previsto. El riesgo se reparte entre nueve pares de esta fuente."):
       tr("Post hoc check. Reserving 18 positions across both sources widens the intervals.",
          "Análisis posterior. Al reservar 18 posiciones para ambas fuentes se amplían los intervalos."))+
-      (isW?tr(" At K = 1, YZ changes status when you switch budgets.",
-              " Con K = 1 cambia el estado de YZ al cambiar el reparto."):
+      (isW?tr(" At K = 1, only the nine-comparison interval for YZ excludes one.",
+              " Con K = 1, solo el intervalo para nueve comparaciones excluye el valor 1 en YZ."):
        tr(" The repeated LH label keeps YZ out of the analysis.",
           " La etiqueta LH repetida deja YZ fuera del análisis."));
     detail(windows[pair],bands[pair],counts[pair]);

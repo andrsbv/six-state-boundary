@@ -42,8 +42,7 @@ fieldset button[aria-pressed=true]{background:var(--ink);color:white;border-colo
 #rows{margin-top:5px;border-bottom:1px solid var(--line)}
 #rows button{border:0;border-top:1px solid var(--line);min-height:46px;position:relative}
 #rows button[aria-pressed=true]{background:#e6eeeb;box-shadow:inset 3px 0 var(--blue)}
-#rows b{text-align:left;font:bold 16px var(--mono);padding-left:4px}
-#rows button[aria-pressed=true] b::after{content:" ›"}
+#rows b{text-align:left;font:bold 16px var(--mono);padding-left:4px;white-space:nowrap}
 .plot{background:linear-gradient(90deg,transparent var(--left),#b7d9d28c var(--left) var(--right),transparent var(--right))}
 .plot::before{content:"";position:absolute;top:0;bottom:0;left:50%;border-left:1px solid var(--ink)}
 .plot i{position:absolute;top:50%;border-top:3px solid var(--blue);color:var(--blue);transform:translateY(-50%)}
@@ -54,6 +53,17 @@ fieldset button[aria-pressed=true]{background:var(--ink);color:white;border-colo
 .flag{font-size:13px}
 .key{flex-wrap:wrap;gap:3px;margin:10px 0 15px;font-size:12px}
 .key span+span::before{content:"";display:inline-block;width:14px;height:9px;background:#b7d9d2;margin-right:7px}
+#allowed.point::before{width:1px;background:var(--ink);height:12px}
+#magnifier{margin:16px 0 10px;border-top:1px solid var(--line);padding-top:10px}
+figcaption{font-size:14px;font-weight:bold}
+#inset{margin:10px 0 0;position:relative;height:31px;border-bottom:1px solid var(--line)}
+#inset::before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:1px solid var(--ink)}
+#inset span{position:absolute;bottom:0;white-space:nowrap;padding:0 7px 8px;font:13px var(--mono)}
+#nine{color:var(--rust);border-left:2px solid}
+#eighteen{color:var(--blue);border-right:2px solid}
+#inset span.chosen{font-weight:bold;background:#e6eeeb}
+.ends{display:flex;justify-content:space-between;font:12px var(--mono);color:var(--soft);padding-top:5px}
+@media(max-width:380px){#inset span{font-size:11px;padding-inline:4px}}
 #sensitivity,#countPanel .note{font-size:14px}
 #finding{color:var(--ink);font-family:Georgia,serif;font-size:19px;line-height:1.45}
 table{width:100%;border-collapse:collapse;font-size:15px;text-align:right}

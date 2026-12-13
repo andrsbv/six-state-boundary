@@ -7,9 +7,9 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>The other six settings · Six-State Boundary</title>
-<link rel="stylesheet" href="basis.css?v=03dd60daa699">
+<link rel="stylesheet" href="basis.css?v=26b2fcaee6ed">
 <script defer src="basis-data.js?v=efeec67d3ece"></script>
-<script defer src="basis.js?v=77e3a5589ffc"></script>
+<script defer src="basis.js?v=ddedfa63a911"></script>
 </head>
 <body>
 <header>
@@ -20,7 +20,7 @@
 <noscript>Enable JavaScript to explore the data. Activa JavaScript para explorar los datos.</noscript>
 <section class="title">
 <h1 data-es="Las otras seis mediciones">The other six settings</h1>
-<p data-es="Tres pares de bases dan un signo para el margen D. Los otros seis permiten comprobar un supuesto del cálculo. ¿Se sostiene la conclusión?">Three pairs of axes give a sign for the margin D. The six remaining pairs let us test an assumption behind it. Does the conclusion hold up?</p>
+<p data-es="Cuando ambos lados miden en la misma base, estimamos el signo del margen D. ¿Qué pasa si usamos las demás mediciones para comprobar el modelo?">Three pairs of axes give a sign for the margin D. The six remaining pairs let us test an assumption behind it. Does the conclusion hold up?</p>
 </section>
 <div class="settings">
 <fieldset id="source"><legend data-es="Tabla publicada">Published table</legend>
@@ -29,7 +29,7 @@
 <button data-k="1.00">1</button><button data-k="1.10">1.10</button><button data-k="1.25">1.25</button><button data-k="1.50">1.50</button><button data-k="2.00">2</button>
 </fieldset>
 <fieldset id="budget"><legend data-es="Riesgo del 1 % repartido entre">Split 1% risk across</legend>
-<button data-family="9" data-es="9 · plan">9 · planned</button><button data-family="18" data-es="18 · posterior">18 · post hoc</button></fieldset>
+<button data-family="9" data-es="9 · una tabla">9 · one table</button><button data-family="18" data-es="18 · ambas">18 · both</button></fieldset>
 </div>
 <div id="joint" role="status"><strong id="verdict"></strong><span id="reason"></span><span id="margin"></span></div>
 <div class="spread">
@@ -38,7 +38,12 @@
 <p id="guide" data-es="Elige una fila para ver los conteos. La línea vertical indica independencia. Hay conflicto si el intervalo no toca la zona permitida.">Pick a row to inspect its counts. The vertical line marks independence. A conflict means the interval misses the allowed region.</p>
 <div class="axis" aria-hidden="true"><span></span><div id="ticks"></div><span data-es="Intervalo">Interval</span><span data-es="Estado">Check</span></div>
 <div id="rows" role="group" aria-describedby="guide"></div>
-<div class="key"><span data-es="Razón de momios · escala logarítmica">Odds ratio · log scale</span><span id="allowed"></span></div>
+<div class="key"><span data-es="Razón de productos cruzados · escala logarítmica">Odds ratio · log scale</span><span id="allowed"></span></div>
+<figure id="magnifier" hidden>
+<figcaption data-es="YZ cerca de 1 · límite inferior del intervalo">YZ near 1 · lower limit of the interval</figcaption>
+<div id="inset"><span id="nine"></span><span id="eighteen"></span></div>
+<div class="ends"><span data-es="0,99">0.99</span><span>1</span><span data-es="1,01">1.01</span></div>
+</figure>
 <p id="sensitivity"></p>
 </section>
 <section class="detail" aria-live="polite">
@@ -56,8 +61,8 @@
 </div>
 <section class="notes">
 <div><h2 data-es="Qué se comprueba">What this tests</h2>
-<p data-es="Un estado diagonal en la base de Bell, con ejes alineados y ganancias que se separan por fila y columna, predice una razón de momios de 1 en cada control. K permite desviaciones entre 1/K y K. Elige K con información de calibración independiente.">For a Bell-diagonal state with aligned axes, gains that factor by row and column predict odds of 1 for each control. K allows departures between 1/K and K. Justify K with independent calibration.</p>
-<p data-es="Los dos trabajos originales estudiaron estados fotónicos. El análisis supone muestreo multinomial por ajuste. Un conflicto no identifica su causa. Ninguna conclusión certifica una clave finita.">The two original studies investigated photonic states. This analysis assumes multinomial sampling per setting. A conflict cannot identify its cause. No decision certifies a finite key.</p>
+<p data-es="Un estado diagonal en la base de Bell, con ejes alineados y ganancias que se separan por fila y columna, predice que el producto de las probabilidades de 00 y 11 será igual al de 01 y 10. Su cociente vale 1. K permite desviaciones entre 1/K y K. Elige K con información de calibración independiente.">For a Bell-diagonal state with aligned axes, gains that factor by row and column predict an odds ratio of 1 for each control. The diagonal and off-diagonal probability products are equal. K allows departures between 1/K and K. Justify K with independent calibration.</p>
+<p data-es="Los dos trabajos originales estudiaron estados fotónicos. Para cada par de bases se supone un muestreo multinomial. Un conflicto no identifica su causa. Ninguna conclusión certifica una clave finita.">The two original studies investigated photonic states. This analysis assumes multinomial sampling per setting. A conflict cannot identify its cause. No decision certifies a finite key.</p>
 <a id="paper" href="https://arxiv.org/pdf/1005.1258#page=9"></a>
 </div>
 <div><h2 data-es="Reproducir la vista">Reproduce this view</h2>

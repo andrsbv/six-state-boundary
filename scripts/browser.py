@@ -181,10 +181,20 @@ def check(browser, width):
     expect(page.locator("#verdict")).to_have_text("Incompatible")
     expect(page.locator("#summary")).to_contain_text("1 / 6")
     expect(page.locator("#finding")).to_contain_text("4 steps")
+    expect(page.locator("#nine")).to_contain_text("1.003618")
+    expect(page.locator("#eighteen")).to_contain_text("0.996976")
+    scale = page.locator("#inset").bounding_box()
+    for selector, expected in [("#nine", 1.003617931), ("#eighteen", .996976098)]:
+        item = page.locator(selector).bounding_box()
+        position = item["x"] + (item["width"] if expected < 1 else 0)
+        assert abs(position-scale["x"]-scale["width"]*(expected-.99)/.02) < 1
+        assert item["x"] >= scale["x"]-1
+        assert item["x"]+item["width"] <= scale["x"]+scale["width"]+1
     expect(page.locator("#counts tr").first).to_contain_text("3,556")
     expect(page.locator("#rows button.out")).to_have_count(1)
     fits()
     page.click("[data-family='18']")
+    expect(page.locator("#eighteen")).to_have_class("chosen")
     expect(page.locator("#verdict")).to_have_text("Negative")
     expect(page.locator("#finding")).to_contain_text("observed table fits")
     page.click("[data-k='1.50']")
@@ -193,6 +203,7 @@ def check(browser, width):
     page.click("[data-k='1.00']")
     page.click("#lang")
     page.click("[data-source='toronto']")
+    expect(page.locator("#magnifier")).to_be_hidden()
     expect(page.locator("#summary")).to_contain_text("5 / 5")
     expect(page.locator("#rowZX")).to_have_attribute("aria-pressed", "true")
     expect(page.locator("#finding")).to_contain_text(re.compile(r"5\D?813 pasos"))
