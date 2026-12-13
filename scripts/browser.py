@@ -128,6 +128,13 @@ def check(browser, width):
     expect(page.locator("#headline")).to_have_text("Neither method finds a fit.")
     page.locator("#steps button").last.click()
     expect(page.locator("#headline")).to_have_text("The sign is unresolved.")
+    expect(page.locator("#slide")).to_have_attribute("max", "1.25")
+    # Interior tick labels must align with the response scale.
+    tick = page.locator("#scale span").nth(2)
+    if tick.is_visible():
+        marker = tick.bounding_box()
+        field = page.locator("#field").bounding_box()
+        assert abs(marker["x"]+marker["width"]/2-field["x"]-.4*field["width"]) < 1
     expect(page.locator("#results [data-decision=undecided]")).to_have_count(4)
     page.locator("#steps button").nth(1).click()
     with page.expect_download() as saved:
@@ -151,6 +158,9 @@ def check(browser, width):
     cell = page.locator("#counts input").first
     cell.fill("")
     expect(page.locator("#problem")).to_be_visible()
+    expect(page.locator("#save")).to_be_disabled()
+    cell.fill("100000000")
+    expect(cell).to_have_value("100000000")
     expect(page.locator("#save")).to_be_disabled()
     cell.fill("1234")
     expect(page.locator("#paper")).to_be_hidden()

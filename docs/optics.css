@@ -80,7 +80,13 @@ select{border-color:var(--faint);padding:4px;font-size:16px}
 #hair:before{content:"";position:absolute;top:-4px;left:-4px;border-top:6px solid #fff6a6;border-left:5px solid transparent;border-right:5px solid transparent}
 .dial{grid-column:3;min-width:0}
 #slide{width:calc(100% + 16px);margin:7px -8px 0;padding:0;accent-color:#fee39d;display:block;height:22px}
-#scale{font-size:12px;gap:2px;color:#c7dbd5}
+#scale{font-size:12px;height:20px;position:relative;color:#c7dbd5}
+#scale span{position:absolute;transform:translateX(-50%)}
+#scale span:first-child{transform:none}
+#scale span:last-child{transform:translateX(-100%)}
+#scale span:before{content:"";position:absolute;left:50%;top:-3px;height:3px;border-left:1px solid}
+#scale span:first-child:before{left:0}
+#scale span:last-child:before{left:100%}
 .legend{flex-wrap:wrap;gap:8px 18px;margin:21px 0 14px;font-size:12px}
 .legend>span{display:inline-flex;align-items:center;gap:6px}
 .legend i{width:13px;height:13px;border:1px solid #a4b5af}
@@ -127,15 +133,11 @@ footer{border-top:1px solid var(--ink);padding:18px 0 32px}
  .lanes{--h:29px;column-gap:7px}.labels,.names{font-size:12px}#scale{font-size:11px}
  .number{font-size:18px}.number input{width:80px}.legend{gap:7px 11px}
  #results>div:not(.rhead){grid-template-columns:1fr 1fr;gap:10px}
- #results [role=cell]:nth-child(5){grid-column:span 1}
- #results [role=cell]:last-child{justify-self:end}
+ #results [role=cell]:last-child{justify-self:start;grid-column:span 2}
  .notes{margin-top:25px}footer{font-size:11px}
 }
 @media(max-width:400px){
  #atlas{display:none}.frame{gap:4px;font-size:12px}
- #scale span:nth-child(even):not(:last-child){display:none}
- #results [role=cell]:nth-child(5){grid-column:span 2}
- #results [role=cell]:last-child{justify-self:start;grid-column:span 2}
 }
 @media print{
  nav,button:not(.inputs button),.dial,.actions,.notes{display:none}
@@ -146,4 +148,7 @@ footer{border-top:1px solid var(--ink);padding:18px 0 32px}
 #results [role=cell]{overflow-wrap:anywhere}
 #results [role=cell]:nth-child(5){font-size:.95em}
 #gamma[aria-invalid=true]{border-color:#ff967a}
-@media(max-width:540px){#results [role=cell]:nth-child(5){grid-column:span 2}#results [role=cell]:last-child{justify-self:start;grid-column:span 2}}
+
+.inputs input.long{font-size:clamp(10px,1.3vw,15px);letter-spacing:-.035em}
+@media(max-width:480px){#scale span:not(:first-child):not(:last-child){display:none}.inputs input.long{font-size:clamp(10px,2.9vw,14px)}}
+@media(max-width:340px){.inputs input.long{letter-spacing:-.08em}}

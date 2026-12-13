@@ -7,14 +7,14 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
 <title>Coincidence audit · Six-State Boundary</title>
-<link rel="stylesheet" href="optics.css?v=9a7b8945f2e3">
+<link rel="stylesheet" href="optics.css?v=0380b33230af">
 <script defer src="optics.js?v=3591e41d4ac5"></script>
-<script defer src="audit.js?v=61c02998c3d0"></script>
+<script defer src="audit.js?v=221acbcf917d"></script>
 </head>
 <body>
 <header>
 <a class="brand" id="home" href="index.html"><svg aria-hidden="true" viewBox="0 0 42 36"><path fill="currentColor" d="M21 0 42 36H0Z"/><path fill="#faf8f1" d="M21 8 34 31H8Z"/><path fill="#ba4d15" d="M21 16 28 28H14Z"/></svg>Six-State Boundary</a>
-<nav><a id="atlas" href="index.html" data-es="Atlas">Atlas</a><a href="https://github.com/andrsbv/six-state-boundary/blob/main/docs/coincidences.md" data-es="Método ↗">Methods ↗</a><button id="lang" aria-label="Cambiar a español">ES</button></nav>
+<nav><a id="atlas" href="index.html" data-es="Atlas">Atlas</a><a href="https://github.com/andrsbv/six-state-boundary/blob/main/docs/coincidences.md" data-es="Método">Methods</a><button id="lang" aria-label="Cambiar a español">ES</button></nav>
 </header>
 <main>
 <noscript>Enable JavaScript or use the Python CLI. Activa JavaScript o usa la versión en Python.</noscript>
@@ -25,7 +25,7 @@
 <div class="line"><h2 data-es="01 / Conteos por base">01 / Matched counts</h2>
 <label class="frame"><span data-es="Referencia">Reference</span>
 <select id="frame"><option value="phi+">Φ+</option><option value="phi-" selected>Φ−</option><option value="psi+">Ψ+</option><option value="psi-">Ψ−</option></select></label></div>
-<div class="source"><a id="paper" href="https://arxiv.org/pdf/1005.1258v2#page=9" data-es="Lavoie et al. · Tabla III ↗">Lavoie et al. · Table III ↗</a><span id="local" hidden data-es="Datos editados">Custom data</span><span id="total"></span></div>
+<div class="source"><a id="paper" href="https://arxiv.org/pdf/1005.1258v2#page=9" data-es="Lavoie et al. · Tabla III">Lavoie et al. · Table III</a><span id="local" hidden data-es="Datos editados">Custom data</span><span id="total"></span></div>
 <table class="inputs"><thead><tr><th scope="col" data-es="Base">Axis</th><th scope="col">00</th><th scope="col">01</th><th scope="col">10</th><th scope="col">11</th></tr></thead>
 <tbody id="counts"></tbody></table>
 <p class="hint"><i></i><span data-es="Las celdas sombreadas cuentan como errores. Edita los valores o elige una base para ver sus dos celdas.">Shaded cells count as errors. Edit a count or choose a basis to inspect its two cells.</span></p>
@@ -40,7 +40,7 @@
 </section>
 <section class="plate">
 <div class="line"><h2 data-es="02 / Respuesta relativa">02 / Relative response</h2><label class="number">Γ <input type="number" id="gamma" value="1.17" min="1" max="100" step="any" aria-label="Gamma"></label></div>
-<p data-es="Γ limita el cociente entre la mayor y la menor respuesta de cada base. Es un supuesto de calibración.">Γ caps the ratio of the strongest to the weakest cell response in each basis. It is a calibration assumption.</p>
+<p data-es="Γ limita la diferencia de respuesta dentro de cada base. Por ejemplo, 1,20 permite que una celda responda hasta un 20 % más que otra.">Γ limits the response ratio within a basis. For example, 1.20 allows one cell to respond up to 20% more than another.</p>
 <div id="plot">
 <div class="lanes"><div class="labels"><span data-es="Simétrico">Balanced</span><span data-es="Agrupado">Pooled</span></div>
 <div class="names"><span>KL</span><span>CP</span><span>KL</span><span>CP</span></div>
@@ -66,13 +66,13 @@
 <p data-es="Un conjunto vacío indica un conflicto con los supuestos. Un intervalo que incluye cero deja el signo sin resolver. D es un margen asintótico del modelo de Pauli. Ningún resultado certifica una clave finita.">An empty set flags a conflict with the assumptions. An interval containing zero leaves the sign unresolved. D is an asymptotic Pauli-model margin. No result certifies a finite key.</p>
 </div>
 <div><h3 data-es="Verificar los cálculos">Check the arithmetic</h3>
-<p data-es="Usa solo conteos agregados autorizados. Fija la referencia antes de observarlos. Los datos se procesan en esta pestaña. El informe incluye la tabla completa.">Use authorized aggregate counts only. Fix the reference before observation. Data are processed in this tab. The exported report includes the entire table.</p>
+<p data-es="Usa solo conteos agregados autorizados. Fija la referencia antes de observarlos. Γ es un supuesto de calibración. Los datos se procesan en esta pestaña. El informe incluye la tabla completa.">Use authorized aggregate counts only. Fix the reference before observation. Γ is a calibration assumption. Data are processed in this tab. The exported report includes the entire table.</p>
 <p data-es="Desde el repositorio, instala las dependencias científicas y recalcula el informe con Python. Verifica por separado el origen de los datos.">From a checkout, install the research dependencies and recalculate the saved report with Python. Check the original data source separately.</p>
 <code>python -m pip install -r experiments/requirements.txt<br>python experiments/optical.py --verify comparison.json</code>
-<a href="https://github.com/andrsbv/six-state-boundary/blob/main/docs/coincidences.md" data-es="Leer la derivación y los supuestos ↗">Derivation and assumptions ↗</a>
+<a href="https://github.com/andrsbv/six-state-boundary/blob/main/docs/coincidences.md" data-es="Leer la derivación y los supuestos">Derivation and assumptions</a>
 </div>
 </section>
 </main>
-<footer><span>Six-State Boundary / 0.4.0</span><a href="https://github.com/andrsbv/six-state-boundary">GitHub ↗</a></footer>
+<footer><span>Six-State Boundary / 0.4.0</span><a href="https://github.com/andrsbv/six-state-boundary">GitHub</a></footer>
 </body>
 </html>

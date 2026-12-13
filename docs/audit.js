@@ -29,7 +29,6 @@
       inputs.push(labels.map((label,j)=>{
         const cell=el("td"), x=el("input");
         x.inputMode="numeric";
-        x.maxLength=8;
         x.autocomplete="off";
         x.setAttribute("aria-label",basis+" "+label);
         x.oninput=()=>{selected=i; calculate();};
@@ -48,7 +47,7 @@
   }
 
   function setGamma(v,resize=false) {
-    if(resize) maxGamma=Math.min(100, Math.max(1.25, Math.ceil(v*2)/2));
+    if(resize) maxGamma=v<=1.25 ? 1.25 : Math.min(100,Math.ceil(v*2)/2);
     $("gamma").value=v.toFixed(3);
     refresh();
   }
@@ -75,7 +74,7 @@
     const name=labels[group.pair[0]];
     const [lo,hi]=group.bounds.map(x=>number(100*x,2)+"%");
     const fact=group.need>1
-      ? tr("This split alone requires Γ ≥ ","Solo esta división exige Γ ≥ ")+number(group.need,5)+"."
+      ? tr("For this split, the minimum Γ is about ","Para este reparto, el mínimo de Γ es aproximadamente ")+number(group.need,5)+"."
       : tr("This split allows equal response.","Esta división admite respuestas iguales.");
     $("diagnosis").textContent=total ?
       tr("The KL interval for the share of "+name+" among errors is ",
@@ -98,7 +97,11 @@
     $("slide").max=maxGamma;
     $("slide").value=g;
     const scale=maxGamma===1.25 ? [1,1.05,1.10,1.15,1.20,1.25] : [1,(1+maxGamma)/2,maxGamma];
-    $("scale").replaceChildren(...scale.map(v=>el("span","",number(v,2))));
+    $("scale").replaceChildren(...scale.map(v=>{
+      const tick=el("span","",number(v,2));
+      tick.style.left=pct(v)+"%";
+      return tick;
+    }));
     [...$("steps").children].forEach((button,i)=>{
       button.textContent=number(examples[i],3);
       button.setAttribute("aria-pressed",examples[i]===g);
@@ -139,16 +142,17 @@
       a==="undecided"?tr("The sign is unresolved.","El signo queda sin resolver.") :
       tr("Both methods give ","Ambos métodos dan ")+conditions()[a]+".";
     $("headline").textContent=summary;
-    const desc=code=>({
-      incompatible:tr("no fit","sin ajuste"),
-      undecided:tr("inconclusive","sin conclusión"),
-      negative:"D < 0",positive:"D > 0"
+    const sentence=(name,code)=>name+({
+      incompatible:tr(" finds no compatible channel."," no encuentra un canal compatible."),
+      undecided:tr(" cannot resolve the sign."," deja el signo sin resolver."),
+      negative:tr(" gives a negative margin."," da un margen negativo."),
+      positive:tr(" gives a positive margin."," da un margen positivo.")
     })[code];
     const comment=original()?tr("The two negative ranges do not overlap.",
       "Los dos tramos negativos no se superponen."):tr("Check all four intervals below.","Revisa los cuatro intervalos abajo.");
     $("why").textContent=tr("Balanced model at Γ = ","Modelo simétrico con Γ = ")+
       g.toLocaleString(es?"es-EC":"en-US",{minimumFractionDigits:3,maximumFractionDigits:12})+
-      ". KL "+desc(a)+" · CP "+desc(b)+". "+comment;
+      ". "+sentence("KL",a)+" "+sentence("CP",b)+" "+comment;
   }
 
   function refresh(){
@@ -183,8 +187,10 @@
     $("split").hidden=!analysis;
     $("total").textContent=analysis ? number(table.flat().reduce((a,b)=>a+b,0))+
       tr(" events"," eventos") : "—";
-    inputs.forEach((row,i)=>row.forEach((x,j)=>
-      x.classList.toggle("error",Boolean(analysis&&analysis.series[0].axes[i].error.pair.includes(j)))));
+    inputs.forEach((row,i)=>row.forEach((x,j)=>{
+      x.classList.toggle("error",Boolean(analysis&&analysis.series[0].axes[i].error.pair.includes(j)));
+      x.classList.toggle("long",x.value.length>5);
+    }));
     showSplit();
     refresh();
   }
