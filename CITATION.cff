@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "Cite the software version used in your experiment and the original papers behind its mathematical criteria."
 type: software
 title: "Six-State Boundary"
-version: "0.5.0"
+version: "0.6.0"
 authors:
   - given-names: Andrés
     family-names: Bohórquez

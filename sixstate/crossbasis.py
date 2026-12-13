@@ -130,13 +130,16 @@ def _intervals(table, frame, family=9):
     tail = RISK/(2*family)
     if frame not in PARITY:
         raise ValueError("unknown Bell frame")
-    rows = {}
+    rows, cache = {}, {}
     for key in SETTINGS:
         if key not in table:
             continue
         a, b, c, d = table[key]
         flip = key in MATCHED and bool(PARITY[frame][MATCHED.index(key)])
-        low, high = _interval(b, a, d, c, tail) if flip else _interval(a, b, c, d, tail)
+        oriented = (b, a, d, c) if flip else (a, b, c, d)
+        if oriented not in cache:
+            cache[oriented] = _interval(*oriented, tail)
+        low, high = cache[oriented]
         rows[key] = {"counts": (a, b, c, d), "flip": flip, "odds": (low, high),
                      "informative": not (low == 0 and high is None)}
         if key not in MATCHED:
@@ -161,11 +164,8 @@ def _matched(rows, k):
             "margin": (lo, hi), "at_min_margin": large, "at_max_margin": small}
 
 
-def _zero(rows):
-    def hits(k):
-        band = _matched(rows, k).get("margin")
-        return bool(band and band[0] <= 0 <= band[1])
-
+def _first(hits):
+    """Upper bracket for a monotone predicate on the supported K range."""
     if hits(1):
         return 1.
     if not hits(LIMIT):
@@ -180,9 +180,37 @@ def _zero(rows):
     return hi
 
 
-def _evaluate(rows, k):
+def _zero(rows):
+    def hits(k):
+        band = _matched(rows, k).get("margin")
+        return bool(band and band[0] <= 0 <= band[1])
+
+    return _first(hits)
+
+
+def _sensitivity(rows, result):
+    """Find where a complete sign can survive, without selecting K from data."""
+    fit = _first(lambda k: _matched(rows, k)["box"] is not None)
+    unresolved = _first(lambda k: _matched(rows, k)["decision"] == "undecided")
+    start = None
+    if result["missing"] or result["uninformative"]:
+        state = "incomplete"
+    elif fit is None or result["min_k_observed_controls"] > LIMIT:
+        state = "outside_search"
+    else:
+        start = max(fit, result["min_k_observed_controls"])
+        state = _matched(rows, start)["decision"]
+    return {"first_physical_match": fit, "first_joint_fit": start,
+            "first_undecided_matched": unresolved, "at_joint_fit": state}
+
+
+def _check_k(k):
     if type(k) not in (int, float) or not 1 <= k <= LIMIT:
         raise ValueError(f"interaction bound must be in [1, {LIMIT}]")
+
+
+def _evaluate(rows, k):
+    _check_k(k)
     matched = _matched(rows, k)
     controls = {s: v["min_k"] for s, v in rows.items() if s not in MATCHED}
     missing = [s for s in SETTINGS if s not in rows]
@@ -202,13 +230,18 @@ def _evaluate(rows, k):
 def crosscheck(table, *, frame, k=1., family=9):
     """Assess one preselected set of counts. Only 'decision' includes controls."""
     from . import __version__
+    _check_k(k)
     rows = _intervals(table, frame, family)
     result = _evaluate(rows, k)
+    windows = {}
     for key, row in rows.items():
         if key not in MATCHED:
-            row["fixed_margins"] = _window(row["counts"], k, RISK/(2*family))
-    return {"schema": "sixstate.crossbasis.v1", "version": __version__,
+            counts = row["counts"]
+            if counts not in windows:
+                windows[counts] = _window(counts, k, RISK/(2*family))
+            row["fixed_margins"] = windows[counts].copy()
+    return {"schema": "sixstate.crossbasis.v2", "version": __version__,
             "frame": frame, "family": family, "risk": RISK, "tail": RISK/(2*family),
             "search_limit": LIMIT,
             "scope": "One fixed table under the stated model. No finite-key claim.",
-            "settings": rows, **result}
+            "settings": rows, "sensitivity": _sensitivity(rows, result), **result}

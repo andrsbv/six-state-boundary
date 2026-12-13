@@ -103,6 +103,26 @@ The first commands use only Python 3.10+ and the checkout. Supply one aggregate 
 
 Read the top-level `decision` first. A conflicting control or impossible physical fit yields `incompatible`. Missing settings or fixed margins with no variation yield `incomplete` if there is no conflict. Otherwise the matched decision propagates, including `undecided`. The separate `matched.decision` always ignores control failures. An unbounded upper odds limit is encoded as `null`. Thresholds outside the search through 100 are also `null`. The study command checks its four tables by default. To write fresh copies, pass `--out PATH`.
 
+### Is there a K that allows a conclusion?
+
+The `sensitivity` block checks the full supported range $1\le K\le100$, independently of the chosen K. Increasing K expands every matched interval, leaves the Pauli constraints fixed and relaxes each control. A physical intersection, once nonempty, stays nonempty. Its continuous margin image is an interval because the feasible region is convex. That image can only expand. A strict sign can therefore disappear, but it cannot change directly into the opposite strict sign.
+
+- `first_physical_match` is the first K at which a physical matched triple exists.
+- `first_joint_fit` is the maximum of that threshold and all control requirements. Missing or uninformative rows suppress it. A value outside the search also yields `null`.
+- `first_undecided_matched` is the first K at which the matched interval reaches the numerical guard around zero. The separate `first_zero_matched` ignores the guard.
+- `at_joint_fit` gives the sign at the first joint fit. If this is `undecided` then every complete compatible fit in the search is also undecided. Otherwise the strict sign lasts until the guard is reached. `incomplete` and `outside_search` describe unavailable fits.
+
+Each numerical search retains the feasible side after 52 bisections. A threshold is approximate. Near a reported endpoint re-evaluate the unrounded K. This diagnostic cannot calibrate a device or authorize changing a prespecified K.
+
+### Verify a saved result
+
+```sh
+python -m sixstate crosscheck examples/waterloo.csv --frame phi- > report.json
+python -m sixstate verify-crosscheck report.json --input examples/waterloo.csv --frame phi- --k 1 --family 9
+```
+
+The verifier recomputes the result from embedded counts. With `--input` it also compares every count against a separate CSV, independent of row order. Supply the three optional parameters to require the intended assumptions. It rejects duplicate JSON keys, additional or missing fields, changes in discrete values and floating differences beyond relative tolerance $10^{-10}$ and absolute tolerance $10^{-12}$. Reports are limited to 65,536 characters. The previous 0.5.0 layout can be checked without the new sensitivity block. A consistent report can describe incompatible data. Keep the original source separately. Recalculation alone cannot authenticate it.
+
 ### Rebuild the figure and technical note
 
 The [offline figure](crossbasis.html) reads a local bundle created from the four CSV tables and the exact input files. The PDF is vector text and line art generated from the checked study tables. From the repository root, check the figure with `python scripts/assets.py --check`. To rebuild it run the same command without `--check`.

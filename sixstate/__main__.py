@@ -7,6 +7,7 @@ import sys
 from . import __version__, assess, channel, envelope, replay, projected, sensitivity, coincidences
 from .crossbasis import crosscheck, read_settings
 from .coincidences import PARITY, read_table
+from .verification import verify_crosscheck
 
 
 def main(argv=None):
@@ -41,6 +42,12 @@ def main(argv=None):
                        help="maximum response cross-product imbalance [1, 100], default 1")
     cross.add_argument("--family", type=int, choices=(9, 18), default=9,
                        help="reserve risk for one or two nine-setting tables")
+    verify = sub.add_parser("verify-crosscheck", help="recompute a crosscheck JSON from its counts")
+    verify.add_argument("file", help="JSON report or - for stdin")
+    verify.add_argument("--input", help="also compare the settings against an independent CSV")
+    verify.add_argument("--frame", choices=PARITY, help="require this reference frame")
+    verify.add_argument("--family", type=int, choices=(9, 18), help="require this family size")
+    verify.add_argument("--k", type=float, help="require this interaction bound")
     a = parser.parse_args(argv)
     try:
         if a.task == "channel":
@@ -53,6 +60,13 @@ def main(argv=None):
             result = (projected if a.method == "projected" else assess)(a.totals, a.errors)
         else:
             def analyze(stream):
+                if a.task == "verify-crosscheck":
+                    table = None
+                    if a.input:
+                        with open(a.input, encoding="utf-8-sig", newline="") as csv_file:
+                            table = read_settings(csv_file)
+                    return verify_crosscheck(stream, table=table, frame=a.frame,
+                                             k=a.k, family=a.family)
                 if a.task == "crosscheck":
                     return crosscheck(read_settings(stream), frame=a.frame, k=a.k, family=a.family)
                 if a.task == "coincidences":

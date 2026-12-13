@@ -72,8 +72,8 @@ def verify(record):
 
     expected = compare(record["table"], record["frame"], record.get("gamma"))
     # The v1 matched analysis is unchanged. Keep earlier reports replayable.
-    if record.get("version") == "0.4.0":
-        expected["version"] = "0.4.0"
+    if record.get("version") in ("0.4.0", "0.5.0"):
+        expected["version"] = record["version"]
     check(expected, record, "report")
 
 
