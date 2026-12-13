@@ -66,6 +66,26 @@ def discriminate(n, a, b):
                 necessary_n_xy_95=necessary)
 
 
+def observation(pair, s):
+    """Equal-prior posterior at one agreement count, separate from average accuracy."""
+    n, a, b = (pair[key] for key in ("n_xy", "a", "b"))
+    if type(s) is not int or not 0 <= s <= n:
+        raise ValueError("agreements must be an integer between zero and events")
+    with localcontext() as ctx:
+        ctx.prec = 60
+        gain = (Decimal(BASE+b)/(BASE+a)).ln()
+        loss = (Decimal(BASE-a)/(BASE-b)).ln()
+        log_ratio = s*gain-(n-s)*loss
+        small = (-abs(log_ratio)).exp()
+        best = 1/(1+small)
+        other = small/(1+small)
+    choose_b = s >= pair["first_b"]
+    return dict(agreements=s, decision="B" if choose_b else "A",
+                log_likelihood_b_over_a=float(log_ratio),
+                posterior_a=float(other if choose_b else best),
+                posterior_b=float(best if choose_b else other))
+
+
 def odds(h):
     return ((BASE+h)/(BASE-h))**2
 
@@ -188,7 +208,9 @@ def main():
     action.add_argument("--write", action="store_true", help="replace study tables")
     action.add_argument("--pair", nargs=2, type=int, metavar=("A", "B"),
                         help="evaluate two state indices in [0, 5000] without simulation")
-    parser.add_argument("--events", type=int, help="even exposure per setting")
+    parser.add_argument("--events", type=int, help="copies per setting, even for balanced margins")
+    parser.add_argument("--agreements", type=int,
+                        help="replay the plot at this XY count instead of conditioning on margins")
     parser.add_argument("--k", type=float, help="interaction bound")
     parser.add_argument("--family", type=int, choices=(9, 18), help="number of slots")
     args = parser.parse_args()
@@ -197,6 +219,12 @@ def main():
         k = K if args.k is None else args.k
         try:
             pair = discriminate(n, *args.pair)
+            if args.agreements is not None:
+                if args.k is not None or args.family is not None:
+                    parser.error("--agreements does not use --k or --family")
+                result = dict(classification=pair, observation=observation(pair, args.agreements))
+                print(json.dumps(result, allow_nan=False, indent=2))
+                return
             checks = list(conditional_rows(n, args.pair, (k,), (args.family or 9,)))
         except ValueError as exc:
             parser.error(str(exc))
@@ -207,7 +235,7 @@ def main():
         print(json.dumps(dict(classification=pair, balanced_margins=checks),
                          allow_nan=False, indent=2))
         return
-    if any(v is not None for v in (args.k, args.events, args.family)):
+    if any(v is not None for v in (args.k, args.events, args.family, args.agreements)):
         parser.error("custom settings require --pair A B")
     if args.write:
         OUTPUT.mkdir(exist_ok=True)

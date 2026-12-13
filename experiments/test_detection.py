@@ -89,6 +89,29 @@ class TestDetection(unittest.TestCase):
                 self.assertEqual(d.flagged(row), bool(report["settings"]["XY"]
                                                       ["fixed_margins"]["shift_n00"]))
 
+    def test_posterior_replay(self):
+        for n in (5, 18, 75):
+            for a, b in (d.PAIR, (0, 5000)):
+                pair = d.discriminate(n, a, b)
+                for s in range(n+1):
+                    x, y = [(250000+h)**s*(250000-h)**(n-s) for h in (a, b)]
+                    point = d.observation(pair, s)
+                    self.assertEqual(point["decision"], "B" if y >= x else "A")
+                    self.assertAlmostEqual(point["posterior_b"], y/(x+y), places=15)
+                    self.assertAlmostEqual(point["posterior_a"], x/(x+y), places=15)
+        for invalid in (-1, n+1, False, 1.2):
+            with self.assertRaises(ValueError):
+                d.observation(pair, invalid)
+        out = subprocess.check_output([sys.executable, d.__file__, "--pair", "3921", "3922",
+                                       "--events", "1000000", "--agreements", "507844"])
+        point = json.loads(out)["observation"]
+        self.assertEqual(point["decision"], "B")
+        self.assertAlmostEqual(point["posterior_b"], .50000200049218, places=13)
+        for s in (0, 10_000_000):
+            point = d.observation(d.discriminate(10_000_000, 0, 5000), s)
+            self.assertTrue(abs(point["log_likelihood_b_over_a"]) > 10000)
+            json.dumps(point, allow_nan=False)
+
     def test_edge_inputs_and_cli(self):
         for args in [(0, 0, 1), (10, 1, 1), (10, -1, 2), (10, 1, 5001), (2, 2, 1)]:
             with self.assertRaises(ValueError):

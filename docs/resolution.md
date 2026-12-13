@@ -114,16 +114,19 @@ python -m unittest discover -s experiments -p 'test_quantum_limit.py' -v
 
 For a separate arithmetic check, run `python scripts/review.py` with Python 3.10+ and no installed dependencies. Its [integer calculation](../REVIEW.md#why-the-quick-check-is-different) brackets the optimum more tightly than the rounded CSV. At the primary exposure the SciPy and integer calculations differ by less than $2\times10^{-14}$ in absolute probability on the development machine.
 
-Use Python 3.12 in a clean checkout. The first study command verifies all 122 rows in memory without rewriting them. The second prints JSON for a custom pair and the null boundary, without simulation.
+Use Python 3.12 in a clean checkout. The first study command verifies all 122 rows in memory without rewriting them. The second prints JSON for a custom pair and the null boundary, without simulation. The third replays the probability at the selected count in the plot.
 
 ```sh
 python -m pip install -r experiments/requirements.txt
 python experiments/detection.py
 python experiments/detection.py --pair 3921 3922 --events 1000000 --k 1.05095 --family 9
+python experiments/detection.py --pair 3921 3922 --events 1000000 --agreements 507844
 python -m unittest discover -s experiments -p 'test_detection.py' -v
 ```
 
 Use two increasing integer state indices in 0–5000, even exposure 2–10000000 per setting, K in 1–100 and 9 or 18 slots. Empty tails have undefined logarithms and appear as `null` in JSON. Only `--write` replaces the published CSVs.
+
+With `--agreements S` the tool reports the decision, natural log likelihood ratio and two posterior probabilities at the chosen count. It uses $P(B\mid S)=1/(1+\exp(-\ell))$, with $\ell=S\log(p_B/p_A)+(n-S)\log[(1-p_B)/(1-p_A)]$. At 507844 agreements the probability for B is about 50.0002%. This differs from the average accuracy of 50.0798%. The log ratio remains usable at extreme counts where a posterior rounds to zero or one. Point replay permits odd exposures, omits the balanced-margin analysis and takes neither `--k` nor `--family`.
 
 The likelihood threshold and affinity use 60-digit decimal arithmetic. Binomial tails are floating-point evaluations of finite sums. Separate checks compare rational enumeration on small supports and all 1,000,001 agreement counts at the primary exposure. For conditional probabilities the implementation sums log mass ratios from a mode. Tests use log factorials to recover the integer windows on the full grid. Sampled flags are checked against complete reports on the first three draws per state.
 

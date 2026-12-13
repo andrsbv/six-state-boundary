@@ -209,6 +209,8 @@
     observed=Math.min(upper,Math.max(lower,s));
     $("agreements").value=observed;
     $("observedS").textContent=number(observed);
+    $("pointCommand").textContent="python experiments/detection.py --pair "+design.a+" "+design.b+
+      " --events "+design.n+" --agreements "+observed;
     $("minusOne").disabled=observed===lower;
     $("plusOne").disabled=observed===upper;
     const x=600*(observed-lower)/(upper-lower);

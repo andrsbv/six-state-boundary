@@ -241,7 +241,11 @@ def check_crosscheck(page, width, fits):
     expect(page.locator("#resolution")).to_be_visible()
     expect(page.locator("#accuracy")).to_have_text("50,0798 %")
     expect(page.locator("#observedS")).to_have_text("507.844")
+    page.click("#pointReplay summary")
+    expect(page.locator("#pointCommand")).to_have_text(
+        "python experiments/detection.py --pair 3921 3922 --events 1000000 --agreements 507844")
     page.click("#minusOne")
+    expect(page.locator("#pointCommand")).to_contain_text("--agreements 507843")
     expect(page.locator("#inference")).to_contain_text("elige A")
     page.press("#agreements", "ArrowRight")
     expect(page.locator("#inference")).to_contain_text("elige B")
@@ -250,6 +254,9 @@ def check_crosscheck(page, width, fits):
     expect(page.locator("#accuracy")).to_have_text("84,1357 %")
     page.click("#plusOne")
     expect(page.locator("#agreements")).to_have_value("5052")
+    expect(page.locator("#pointCommand")).to_have_text(
+        "python experiments/detection.py --pair 0 5000 --events 10000 --agreements 5052")
+    fits()
     page.goto(page.locator("#share").get_attribute("href")+"#resolution")
     expect(page.locator("#contrast")).to_have_value("wide")
     expect(page.locator("#exposure")).to_have_value("10000")

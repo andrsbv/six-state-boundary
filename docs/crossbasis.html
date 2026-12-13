@@ -7,11 +7,11 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>The other six settings · Six-State Boundary</title>
-<link rel="stylesheet" href="basis.css?v=990b431242d2">
+<link rel="stylesheet" href="basis.css?v=79e8c8502590">
 <script defer src="basis-data.js?v=efeec67d3ece"></script>
 <script defer src="conditional.js?v=a9b15f6349bf"></script>
 <script defer src="resolution.js?v=740ab8483109"></script>
-<script defer src="basis.js?v=e4cddbb8a338"></script>
+<script defer src="basis.js?v=ebc4426de63f"></script>
 </head>
 <body>
 <header>
@@ -121,6 +121,11 @@
 <p class="note" data-es="La probabilidad para este conteo supone que cada estado tenía un 50 % de probabilidad inicial y que los detectores responden por igual. El acierto promedio considera todos los conteos posibles.">The probability for this count assumes equal prior odds and equal detector response. Average accuracy includes every possible count.</p>
 </div>
 </div>
+<details id="pointReplay">
+<summary data-es="Comprobar este punto en Python">Check this point in Python</summary>
+<p class="note" data-es="Desde el repositorio, con Python 3.12 y los paquetes de experiments/requirements.txt. El comando se actualiza al mover el marcador.">Run from the checkout with Python 3.12 and the packages in experiments/requirements.txt. The command follows the marker.</p>
+<code id="pointCommand"></code>
+</details>
 </section>
 <section class="notes">
 <div><h2 data-es="Qué se comprueba">What this tests</h2>
@@ -128,7 +133,7 @@
 <p data-es="El análisis supone muestreo multinomial para cada par de bases. Un conflicto no identifica su causa. Ninguna conclusión certifica una clave finita.">This analysis assumes multinomial sampling per setting. A conflict cannot identify its cause. No decision certifies a finite key.</p>
 <a id="paper" href="https://arxiv.org/pdf/1005.1258#page=9"></a>
 </div>
-<div><h2 data-es="Reproducir la vista">Reproduce this view</h2>
+<div><h2 data-es="Reproducir el análisis de la tabla">Reproduce the table analysis</h2>
 <p data-es="El cálculo ocurre en esta pestaña. Guarda el CSV y el informe JSON en una misma carpeta. Este comando comprueba los conteos, los parámetros y los resultados con Python.">All calculations run in this tab. Save the CSV and JSON together. This command checks the counts, assumptions and results with Python.</p>
 <code id="cmd"></code><code id="replay"></code>
 <div class="links"><button id="save" data-es="Guardar CSV ↓">Save input CSV ↓</button><button id="report" data-es="Informe JSON ↓">Report JSON ↓</button><a id="pdf" href="basis-checks.pdf" data-es="Nota técnica · PDF">Note · PDF</a><a id="share" href="crossbasis.html" data-es="Enlace a esta vista">Link to this view</a></div>

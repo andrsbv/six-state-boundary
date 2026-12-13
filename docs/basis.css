@@ -260,3 +260,7 @@ dialog .links{margin:0}
  .counter{gap:6px}
  #atCut{flex-grow:1}
 }
+#pointReplay{margin-top:12px}
+#pointReplay summary{font-size:14px;color:var(--blue);cursor:pointer}
+#pointReplay p{margin:8px 0;overflow-wrap:anywhere}
+#pointCommand{white-space:pre-wrap}
