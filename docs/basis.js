@@ -14,6 +14,10 @@
   let family=Number(read("family",["9","18"],"9"));
   let h=/^\d{1,4}$/.test(params.get("h")) && Number(params.get("h"))<=5000?Number(params.get("h")):5000;
   let custom=null, report=null, engine=null, engineKey="", currentKey="", filename="";
+  let contrast=read("contrast",["near","wide"],"near");
+  let exposure=Number(read("n",XYResolution.sizes.map(String),"1000000"));
+  let observed=/^\d{1,7}$/.test(params.get("s"))?Number(params.get("s")):null;
+  let design=null;
   const tr=(en,spa)=>es?spa:en;
   const number=(v,d=0)=>v.toLocaleString(es?"es-EC":"en-US",
     {minimumFractionDigits:d,maximumFractionDigits:d}).replace("-","−");
@@ -197,7 +201,73 @@
     }
   }
 
+  const percent=p=>p>.999999 ? tr(">99.9999%",">99,9999 %") :
+    number(100*p,4)+tr("%"," %");
+
+  function samplePoint(s) {
+    const {cutoff,lower,upper,posterior}=design;
+    observed=Math.min(upper,Math.max(lower,s));
+    $("agreements").value=observed;
+    $("observedS").textContent=number(observed);
+    $("minusOne").disabled=observed===lower;
+    $("plusOne").disabled=observed===upper;
+    const x=600*(observed-lower)/(upper-lower);
+    for (const attr of ["x1","x2"]) $("cursorLine").setAttribute(attr,x);
+    const p=posterior(observed), winner=observed>=cutoff?"B":"A";
+    const prob=Math.max(p,1-p);
+    const chance=prob>.999999?tr("above 99.9999%","superior al 99,9999 %"):
+      tr("about ","aproximadamente del ")+percent(prob);
+    $("inference").textContent=tr("At this count, choose "+winner+". Its probability given the data is "+chance+".",
+      "Con este conteo, elige "+winner+". Su probabilidad con estos datos es "+chance+".");
+  }
+
+  function samplingFigure() {
+    $("resolution").hidden=!synthetic();
+    if (!synthetic()) return;
+    $("contrast").value=contrast;
+    $("exposure").value=exposure;
+    if (!design || design.n!==exposure || design.a!==XYResolution.pairs[contrast][0]) {
+      design=XYResolution.compare(exposure,contrast);
+      const {A,B,lower,upper,cutoff}=design;
+      if (observed===null || observed<lower || observed>upper) observed=cutoff;
+      $("agreements").min=lower;
+      $("agreements").max=upper;
+      const peak=Math.max(A.peak,B.peak);
+      for (const [key,curve] of [["A",A],["B",B]]) {
+        const points=[];
+        const stride=Math.max(1,Math.ceil((upper-lower)/1200));
+        for (let i=lower;i<=upper;i+=stride) {
+          const x=600*(i-lower)/(upper-lower), y=155-146*curve.at(i)/peak;
+          points.push(x.toFixed(3)+","+y.toFixed(3));
+        }
+        const line="M"+points.join(" L");
+        $("trace"+key).setAttribute("d",line);
+        $("area"+key).setAttribute("d",line+" L600,155 L0,155 Z");
+      }
+      const x=600*(cutoff-lower)/(upper-lower);
+      for (const attr of ["x1","x2"]) $("cutLine").setAttribute(attr,x);
+    }
+    const {A,B,a,b,n,cutoff,accuracy,lower,upper}=design;
+    $("labelA").textContent="A · h "+number(a);
+    $("labelB").textContent="B · h "+number(b);
+    $("xLow").textContent=number(lower);
+    $("xHigh").textContent=number(upper);
+    $("accuracy").textContent=percent(accuracy);
+    const total=number(9*n), gap=number(B.mean-A.mean,n<1000000 && contrast==="near"?2:0);
+    const sd=number(A.sd,1);
+    $("distance").textContent=tr("Across "+total+" copies, the expected XY counts differ by "+gap+
+      ". The standard deviation under A is "+sd+". Random guessing gives 50%.",
+      "Con "+total+" copias, la diferencia esperada en coincidencias XY es de "+gap+
+      ". La desviación estándar para A es "+sd+". Al azar acertarías el 50 %.");
+    $("curveKey").textContent=tr("Height shows probability on a common scale. The dotted cutoff is "+number(cutoff)+
+      ". Move the marker to try another count.", "La altura muestra la probabilidad en una escala común. El umbral punteado está en "+
+      number(cutoff)+". Mueve el marcador para probar otro conteo.");
+    $("curveDesc").textContent=$("distance").textContent+" "+$("curveKey").textContent;
+    samplePoint(observed);
+  }
+
   function study() {
+    samplingFigure();
     $("experiment").hidden=!synthetic();
     if (synthetic()) {
       const [a,b]=bounds();
@@ -263,6 +333,11 @@
     const url=new URL(location.href);
     url.search=new URLSearchParams(local()?{lang:es?"es":"en",source:"local"}:
       {lang:es?"es":"en",source,k:kText(),family,pair,...(synthetic()?{h}:{})});
+    if (synthetic()) {
+      url.searchParams.set("n",exposure);
+      url.searchParams.set("contrast",contrast);
+      url.searchParams.set("s",observed);
+    } else if (url.hash==="#resolution") url.hash="";
     $("share").href=url.href;
     if (location.protocol!=="file:" && location.href!==url.href) history.replaceState(null,"",url.href);
   }
@@ -305,6 +380,28 @@
     a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),1500);
   }
+  $("contrast").onchange=()=>{
+    contrast=$("contrast").value;
+    observed=null;
+    samplingFigure();
+    links();
+  };
+  $("exposure").onchange=()=>{
+    exposure=+$("exposure").value;
+    observed=null;
+    samplingFigure();
+    links();
+  };
+  function moveSample(s) {
+    samplePoint(s);
+    links();
+  }
+  // Defer history changes until a drag ends.
+  $("agreements").oninput=()=>samplePoint(+$("agreements").value);
+  $("agreements").onchange=links;
+  $("atCut").onclick=()=>moveSample(design.cutoff);
+  $("minusOne").onclick=()=>moveSample(observed-1);
+  $("plusOne").onclick=()=>moveSample(observed+1);
   $("save").onclick=()=>save(Conditional.csv(Object.fromEntries(
     Object.entries(report.settings).map(([key,row])=>[key,row.counts]))),"csv","text/csv");
   $("report").onclick=()=>save(JSON.stringify(report,null,2)+"\n","json","application/json");
@@ -409,5 +506,6 @@
     draw();
   };
   draw();
+  if (synthetic() && location.hash==="#resolution") $("resolution").scrollIntoView();
   if (params.get("source")==="local") openLocal();
 })();

@@ -22,7 +22,7 @@ In a [controlled example](docs/hidden-xy.md) the three matched tables stay fixed
 
 The expected XY agreement counts differ by **two**. The standard deviation is about **500**. With one million copies per setting and equal priors, the best rule identifies the state **50.0798%** of the time. Allowing an arbitrary joint measurement on all nine million independent copies still puts the optimum below **50.338%** for this pair. The second result is an exploratory upper bound.
 
-[**Check the argument**](REVIEW.md) · [Sampling study and quantum bound](docs/resolution.md) · [Plan](docs/detection-plan.md) · [Machine-readable results](experiments/detection-data)
+[**Compare the two distributions**](https://andrsbv.github.io/six-state-boundary/crossbasis.html?source=xy&h=3921&k=1.05095#resolution) · [Comparar en español](https://andrsbv.github.io/six-state-boundary/crossbasis.html?lang=es&source=xy&h=3921&k=1.05095#resolution) · [Review guide](REVIEW.md) · [Sampling study and quantum bound](docs/resolution.md) · [Plan](docs/detection-plan.md) · [Machine-readable results](experiments/detection-data)
 
 From a checkout, run `python scripts/review.py`. It uses only Python 3.10+ and checks the probability bounds with integer arithmetic.
 

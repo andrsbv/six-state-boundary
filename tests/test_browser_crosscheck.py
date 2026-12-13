@@ -25,6 +25,31 @@ const data = JSON.parse(require('fs').readFileSync(0, 'utf8'));
 
 @unittest.skipUnless(shutil.which("node"), "Node 18+ required")
 class TestConditionalJS(unittest.TestCase):
+    def test_sampling_plot_against_all_classification_rows(self):
+        results = javascript("""
+const model=require('./docs/resolution.js');
+const results=[];
+for (const n of model.sizes) {
+  for (const pair of ["near","wide"]) {
+    const r=model.compare(n,pair);
+    if (r.posterior(r.cutoff-1)>=.5 || r.posterior(r.cutoff)<=.5) throw Error("cutoff");
+    if (r.lower>=r.cutoff || r.upper<=r.cutoff) throw Error("extent");
+    for (const s of [r.cutoff-23,r.cutoff+41]) {
+      const posterior=r.B.at(s)/(r.A.at(s)+r.B.at(s));
+      if (Math.abs(posterior-r.posterior(s))>1e-10) throw Error("point probability");
+    }
+    results.push([n,r.a,r.b,r.cutoff,r.accuracy,r.errorA,r.errorB]);
+  }
+}
+console.log(JSON.stringify(results));
+""")
+        with (ROOT/"experiments/detection-data/classification.csv").open() as f:
+            expected = list(csv.DictReader(f))
+        for result, row in zip(results, expected, strict=True):
+            self.assertEqual(result[:4], [int(row[k]) for k in ("n_xy", "a", "b", "first_b")])
+            for x, name in zip(result[4:], ("accuracy", "choose_b_given_a", "choose_a_given_b")):
+                self.assertAlmostEqual(x/float(row[name]), 1., delta=1e-9)
+
     def test_published_tables_at_all_twenty_settings(self):
         files = {name: (ROOT/f"examples/{name}.csv").read_text()
                  for name in ("toronto", "waterloo")}

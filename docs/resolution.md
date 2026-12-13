@@ -6,6 +6,8 @@ The two tables on either side of the [slider transition](https://andrsbv.github.
 
 [Plan fixed at 75b8c91](https://github.com/andrsbv/six-state-boundary/blob/75b8c917972a7f73fdcf9144ad51496b76b8e6d2/docs/detection-plan.md) · [State construction](hidden-xy.md) · [Code](../experiments/detection.py) · [Tests](../experiments/test_detection.py) · [All tables](../experiments/detection-data)
 
+[Open the two distributions](https://andrsbv.github.io/six-state-boundary/crossbasis.html?source=xy&h=3921&k=1.05095#resolution) and change the number of copies per setting. The graph draws both binomial laws on one vertical scale, using a window extending four standard deviations beyond the two means. The marker gives the probability of the more likely state conditional on that one count and equal priors. The accuracy above it averages over every possible count, including those beyond the plot. The browser computes the tails by adjacent mass ratios and checks against the [published comparisons](../tests/test_browser_crosscheck.py) in the test suite.
+
 ## Which state generated the data?
 
 Select A or B with equal probability once for the whole experiment. Measure $n$ independent copies at each of the nine Pauli settings, with aligned axes and equal response. Only XY has different probabilities. For $h_A=3921$ and $h_B=3922$, define $p_i=(1+h_i/250000)/2$. Both outcomes within either parity class are equally likely. The full likelihood ratio therefore depends only on the number $S$ of XY agreements, distributed as $\mathrm{Binomial}(n,p_i)$. This argument assumes the two alternatives are known and the sample size is fixed.

@@ -7,10 +7,11 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>The other six settings · Six-State Boundary</title>
-<link rel="stylesheet" href="basis.css?v=1d6eeba77ac2">
+<link rel="stylesheet" href="basis.css?v=990b431242d2">
 <script defer src="basis-data.js?v=efeec67d3ece"></script>
 <script defer src="conditional.js?v=a9b15f6349bf"></script>
-<script defer src="basis.js?v=78771a518316"></script>
+<script defer src="resolution.js?v=740ab8483109"></script>
+<script defer src="basis.js?v=e4cddbb8a338"></script>
 </head>
 <body>
 <header>
@@ -41,6 +42,7 @@
 <div class="steps"><label for="h" id="hLabel"></label><input type="range" min="0" max="5000" step="1" value="5000" id="h"><output for="h" id="rho"></output></div>
 <div id="stops" role="group" aria-labelledby="hLabel"></div>
 <p id="xyNote"></p>
+<a href="#resolution" id="samplingLink" data-es="Son conteos esperados. Compara lo que verías al repetir la medición ↓">These are expected counts. See what repeated measurements would look like ↓</a>
 </section>
 <div id="own" hidden><span id="ownLabel"></span><button id="forget" data-es="Borrar y volver a Waterloo">Clear and return to Waterloo</button></div>
 <div id="joint" role="status"><strong id="verdict"></strong><span id="reason"></span><span id="margin"></span></div>
@@ -84,6 +86,42 @@
 <p class="note" id="overlap"></p>
 </div>
 </div></section>
+<section id="resolution" aria-labelledby="resHeading" hidden>
+<div class="rule"><h2 id="resHeading" data-es="¿Cuál de los dos estados produjo los datos?">Which state produced the data?</h2>
+<a href="https://github.com/andrsbv/six-state-boundary/blob/main/docs/resolution.md" data-es="Cálculo y límites">Calculation and bounds</a></div>
+<p class="resIntro" data-es="Imagina que alguien elige A o B al azar una sola vez. Recibes copias independientes de ese estado. Solo los resultados XY distinguen las dos opciones. Aquí puedes probar dos pares fijos, por separado del control de K y del deslizador anterior.">Imagine someone picks A or B by a fair coin toss, once. You receive independent copies of that state. Only XY outcomes distinguish the two choices. Try two fixed pairs here, independently of K and the slider above.</p>
+<div class="resGrid">
+<div>
+<div class="resInputs">
+<label><span data-es="Estados que se comparan">States to compare</span>
+<select id="contrast"><option value="near" data-es="Un paso · 3.921 y 3.922">One step · 3,921 and 3,922</option><option value="wide" data-es="Extremos · 0 y 5.000">Full span · 0 and 5,000</option></select></label>
+<label><span data-es="Copias por medición">Copies per setting</span>
+<select id="exposure"><option value="10000" data-es="10.000">10,000</option><option value="100000" data-es="100.000">100,000</option><option value="1000000" selected data-es="1.000.000">1,000,000</option><option value="4000000" data-es="4.000.000">4,000,000</option></select></label>
+</div>
+<figure class="resFigure">
+<figcaption><span id="labelA"></span><span id="labelB"></span></figcaption>
+<svg id="density" role="img" aria-labelledby="curveTitle curveDesc" viewBox="0 0 600 156" preserveAspectRatio="none">
+<title id="curveTitle" data-es="Distribución del número de coincidencias XY">Distribution of XY agreements</title>
+<desc id="curveDesc"></desc>
+<path id="areaA"/><path id="areaB"/><path id="traceA"/><path id="traceB"/>
+<line id="cutLine" y1="2" y2="155"/><line id="cursorLine" y1="2" y2="155"/>
+</svg>
+<input type="range" step="1" id="agreements" aria-labelledby="agreementsLabel">
+<div class="ends"><span id="xLow"></span><label for="agreements" id="agreementsLabel" data-es="Coincidencias XY">XY agreements</label><span id="xHigh"></span></div>
+</figure>
+<p class="note" id="curveKey"></p>
+</div>
+<div class="readout">
+<span data-es="Mejor acierto promedio">Best average accuracy</span>
+<strong id="accuracy"></strong>
+<p id="distance"></p>
+<div class="counter"><button id="minusOne" type="button">−1</button><output id="observedS" for="agreements"></output><button id="plusOne" type="button">+1</button>
+<button id="atCut" type="button" data-es="Ir al umbral">Go to cutoff</button></div>
+<p id="inference" aria-live="polite"></p>
+<p class="note" data-es="La probabilidad para este conteo supone que cada estado tenía un 50 % de probabilidad inicial y que los detectores responden por igual. El acierto promedio considera todos los conteos posibles.">The probability for this count assumes equal prior odds and equal detector response. Average accuracy includes every possible count.</p>
+</div>
+</div>
+</section>
 <section class="notes">
 <div><h2 data-es="Qué se comprueba">What this tests</h2>
 <p data-es="Un estado diagonal en la base de Bell, con ejes alineados y ganancias que se separan por fila y columna, predice que el producto de las probabilidades de 00 y 11 será igual al de 01 y 10. Su cociente vale 1. K permite desviaciones entre 1/K y K. Elige K con información de calibración independiente.">For a Bell-diagonal state with aligned axes, gains that factor by row and column predict an odds ratio of 1 for each control. The diagonal and off-diagonal probability products are equal. K allows departures between 1/K and K. Justify K with independent calibration.</p>
