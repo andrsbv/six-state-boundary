@@ -4,7 +4,8 @@ import csv
 import json
 import sys
 
-from . import __version__, assess, channel, envelope, replay, projected, sensitivity
+from . import __version__, assess, channel, envelope, replay, projected, sensitivity, coincidences
+from .coincidences import PARITY, read_table
 
 
 def main(argv=None):
@@ -26,6 +27,12 @@ def main(argv=None):
                          help="choose before sampling; projected requires a fixed equal-count grid")
     trace.add_argument(
         "file", help="CSV filename or - for standard input")
+    audit = sub.add_parser("coincidences", help="audit one matched Bell coincidence table")
+    audit.add_argument("file", help="basis,n00,n01,n10,n11 CSV filename or - for stdin")
+    audit.add_argument("--frame", choices=PARITY, required=True,
+                       help="preselected Bell reference, e.g. phi-")
+    audit.add_argument("--gamma", type=float, required=True,
+                       help="largest allowed within-basis gain ratio [1, 100]")
     a = parser.parse_args(argv)
     try:
         if a.task == "channel":
@@ -36,11 +43,17 @@ def main(argv=None):
             result = envelope(a.mean)
         elif a.task == "counts":
             result = (projected if a.method == "projected" else assess)(a.totals, a.errors)
-        elif a.file == "-":
-            result = replay(sys.stdin, method=a.method)
         else:
-            with open(a.file, encoding="utf-8-sig", newline="") as stream:
-                result = replay(stream, method=a.method)
+            def analyze(stream):
+                if a.task == "coincidences":
+                    return coincidences(read_table(stream), frame=a.frame, gamma=a.gamma)
+                return replay(stream, method=a.method)
+
+            if a.file == "-":
+                result = analyze(sys.stdin)
+            else:
+                with open(a.file, encoding="utf-8-sig", newline="") as stream:
+                    result = analyze(stream)
     except (ValueError, csv.Error, OSError) as error:
         parser.error(str(error))
     print(json.dumps(result, allow_nan=False, indent=2))

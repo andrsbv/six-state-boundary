@@ -18,6 +18,7 @@ Keep both policies on the same prefix grid. Separate tuning channels from a new 
 
 ## Data layout
 
+- `examples/lavoie-2010.csv` holds published, aggregate coincidences with [provenance and selection rules](docs/coincidences.md). The optical tests regenerate `experiments/lavoie-sensitivity.csv`. Use synthetic fixtures for new issues.
 - `examples/seed-8.csv` is a cumulative browser trace. The seed drives a demonstration PRNG, never key material.
 - `experiments/pilot-data` and `experiments/validation-data` contain the reference Monte Carlo runs. These use NumPy PCG64, independently of the browser example.
 - The browser's export matches the core CLI schema. The richer pilot tables have their own [data dictionary](experiments/README.md#reproduce-both-runs).

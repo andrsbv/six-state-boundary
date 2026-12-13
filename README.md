@@ -2,11 +2,25 @@
 
 Two quantum channels can have **28% average error** and **0.58 Bell fidelity**, yet fall on opposite sides of a key-distillation threshold. Explore every physical error triple at the same mean, then see how many observations it takes to tell the two sides apart.
 
-**[Open the interactive experiment](https://andrsbv.github.io/six-state-boundary/?seed=8)**  ·  [Abrir en español](https://andrsbv.github.io/six-state-boundary/?lang=es&seed=8)  ·  [Derivation](docs/geometry.md)  ·  [Margin study](docs/projection.md)  ·  [Verification](https://github.com/andrsbv/six-state-boundary/actions/workflows/verify.yml)
+**[Open the channel atlas](https://andrsbv.github.io/six-state-boundary/?seed=8)**  ·  [Abrir en español](https://andrsbv.github.io/six-state-boundary/?lang=es&seed=8)  ·  [Derivation](docs/geometry.md)  ·  [Margin study](docs/projection.md)  ·  [Verification](https://github.com/andrsbv/six-state-boundary/actions/workflows/verify.yml)
 
 [![At mean error 28%, the symmetric channel has margin −0.008. Moving five percentage points from X to Z gives +0.019.](docs/slice.svg)](https://andrsbv.github.io/six-state-boundary/?seed=8)
 
 [**Inspect the 36-channel cost map**](https://andrsbv.github.io/six-state-boundary/?method=projected#study) · Start at the largest cost overrun. Select any cell, open it in the atlas, then simulate a fresh trace. Switch between the mixture and the projected band with the same seed. The study uses a separate Clopper–Pearson baseline.
+
+## What gets lost when a lab pools four outcomes into two?
+
+[**Audit a published table**](docs/coincidences.md) · [Input CSV](examples/lavoie-2010.csv) · [20 sensitivity comparisons](experiments/lavoie-sensitivity.csv)
+
+Of 4,010 Z errors in the matched settings of [Lavoie et al., Table III](https://arxiv.org/pdf/1005.1258v2#page=9), **1,736** fall in one cell and **2,274** in the other. Pooling them gives a negative margin band at equal response. Keeping both counts reveals that the balanced Bell model with equal cell response fails a symmetry check.
+
+Run the fixed-table analysis at a hypothetical 1.17-fold response bound.
+
+```sh
+python -m sixstate coincidences examples/lavoie-2010.csv --frame phi- --gamma 1.17
+```
+
+The balanced KL calculation gives a negative interval. An equal-tail binomial check gives an empty set at this bound. **No common response bound yields a strict sign with both constructions** for these matched counts under the balanced model. The [derivation and checks](docs/coincidences.md) explain why and show how to use your own counts. This retrospective example uses published photon coincidences under explicit sampling assumptions. The original experiment investigated entanglement unlocking. It did not run QKD.
 
 ## How much calibration error would change the answer?
 
@@ -42,6 +56,7 @@ The optional `python -m pip install .` installs the equivalent `six-state` comma
 | `envelope` | How much can the margin vary among physical channels with a known mean? |
 | `channel` | Which margins and Bell weights follow from known model probabilities? |
 | `sensitivity` | What is the nearest boundary point with and without a fixed mean? |
+| `coincidences` | Are all four cells in each basis consistent with the model at a given gain bound? |
 | `counts` | Does one checkpoint of calibration data support a strict sign? |
 | `replay` | When did the evidence first support stopping? |
 
@@ -80,7 +95,7 @@ $$
 
 Under [Mishra and Senthilkumar, Corollary 1](https://arxiv.org/pdf/2612.06566#page=3), a positive margin permits a positive **asymptotic** secret-key rate with classical postprocessing. The cited theorem is a recent preprint. The [geometry note](docs/geometry.md) shows why at 28% mean error the largest component determines the sign, with a crossover near 29.6886%.
 
-**This is a calibration study.** D is dimensionless. It gives no key length, secure throughput or finite-key certificate. The nominal 99% confidence guarantee concerns the sign on one trajectory under stated assumptions. Drift, dependence, untrusted measurements and repeated selection of favorable trials are outside that interpretation.
+**This is a calibration study.** D is dimensionless. It gives no key length, secure throughput or finite-key certificate. The nominal 99% confidence guarantee concerns the sign on one trajectory under stated assumptions. The coincidence audit has its own fixed-table sampling assumptions and error budget. Drift, dependence, untrusted measurements and repeated selection of favorable trials are outside that interpretation.
 
 ## Reproduce and contribute
 
@@ -98,7 +113,7 @@ python -m unittest discover -s experiments -v
 python scripts/reproduce.py
 ```
 
-The last command regenerates both seeds and checks all sixteen CSV files without overwriting the originals. [Contributing](CONTRIBUTING.md) covers browser tests and how to propose a competing allocation rule.
+The last command regenerates both seeds and checks all sixteen CSV files without overwriting the originals. The experiment tests also regenerate the optical comparison table. Run `python experiments/optical.py` to print it. [Contributing](CONTRIBUTING.md) covers browser tests and how to propose a competing allocation rule.
 
 ### Reading
 
@@ -107,4 +122,4 @@ The last command regenerates both seeds and checks all sixteen CSV files without
 - [Mishra and Senthilkumar](https://arxiv.org/abs/2612.06566) on the Pauli-channel criterion implemented here.
 - [Kaufmann, Cappé and Garivier](https://jmlr.org/papers/volume17/kaufman16a/kaufman16a.pdf#page=7) on information lower bounds for adaptive sampling.
 
-Independent exploratory work. [MIT license](LICENSE).
+Independent research software. The studies and software have not been peer reviewed. [MIT license](LICENSE).
