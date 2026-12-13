@@ -1,4 +1,5 @@
 """Recompute the fixed study and invert full-support log probabilities independently."""
+import csv
 from io import StringIO
 import unittest
 
@@ -63,6 +64,28 @@ class TestBasisStudy(unittest.TestCase):
                     r = _evaluate(estimates, k)["matched"]
                     for i, field in enumerate(["at_min_margin", "at_max_margin"]):
                         self.assertAlmostEqual(channel(r[field])["margin"], r["margin"][i])
+
+    def test_all_fixed_margin_windows(self):
+        # Direct normalized CDFs on the full support at both odds limits.
+        with (ROOT/"experiments/cross-basis/windows.csv").open() as fh:
+            rows = list(csv.DictReader(fh))
+        self.assertEqual(len(rows), 110)
+        for row in rows:
+            a, b, c, d = load(row["source"])[0][row["pair"]]
+            r, s = a+b, a+c
+            x = np.arange(max(0, a-d), min(r, s)+1)
+            base = -sum(gammaln(1+v) for v in (x, r-x, s-x, x+d-a))
+            t = .01/(2*int(row["family"]))
+            ends = []
+            for sign in (-1, 1):
+                logp = base + sign*x*np.log(float(row["k"]))
+                mass = np.exp(logp-logp.max())
+                if sign == 1:
+                    mass = mass[::-1]
+                pos = np.searchsorted(mass.cumsum(), t*mass.sum())
+                ends.append(x[pos if sign == -1 else -1-pos])
+            self.assertEqual(list(map(int, (row["low_n00"], row["high_n00"]))), ends)
+            self.assertEqual(int(row["shift_n00"]), max(ends[0], min(a, ends[1]))-a)
 
     def test_conditional_package_on_small_tables(self):
         for row in ((14, 2, 5, 7), (52, 81, 19, 37), (1, 9, 11, 3)):

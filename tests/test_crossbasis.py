@@ -10,7 +10,7 @@ import sys
 import unittest
 
 from sixstate import crosscheck
-from sixstate.crossbasis import MATCHED, SETTINGS, _interval, _right_tail, read_settings
+from sixstate.crossbasis import MATCHED, SETTINGS, _interval, _right_tail, _window, read_settings
 
 ROOT = Path(__file__).resolve().parents[1]
 HEADER = "setting,n00,n01,n10,n11\n"
@@ -51,6 +51,22 @@ class Conditional(unittest.TestCase):
                         if low > ratio or (high is not None and high < ratio):
                             miss += prob
                     self.assertLessEqual(miss, Fraction(1, 900))
+
+    def test_integer_windows_by_exact_enumeration(self):
+        for r, c in product(range(16), repeat=2):
+            for k in (1, 2):
+                weights = [exact_weights(15, r, c, Fraction(q)) for q in (Fraction(1, k), k)]
+                # Store the endpoints where the left and right tail first fit.
+                allowed = [x for x in weights[0]
+                           if sum(p for i, p in weights[0].items() if i <= x) >= Fraction(1, 1800)
+                           and sum(p for i, p in weights[1].items() if i >= x) >= Fraction(1, 1800)]
+                for a in (min(weights[0]), max(weights[0])):
+                    row = (a, r-a, c-a, 15-r-c+a)
+                    win = _window(row, k)
+                    self.assertEqual(win["range_n00"], (min(allowed), max(allowed)))
+                    u, v, w, z = win["nearest_counts"]
+                    self.assertEqual((u+v, u+w, u+v+w+z), (r, c, 15))
+                    self.assertEqual(u, min(allowed, key=lambda x: abs(x-a)))
 
     def test_symmetries_and_zeros(self):
         for a, b, c, d in [(4, 5, 8, 1), (820, 95, 25, 30), (0, 3, 4, 0)]:
@@ -123,6 +139,9 @@ class Conditional(unittest.TestCase):
             self.assertEqual(report["matched"]["decision"], sign)
             self.assertEqual(report["conflicts"], conflicts)
             if name == "waterloo":
+                info = report["settings"]["YZ"]["fixed_margins"]
+                self.assertEqual(info["range_n00"], [3368, 3556])
+                self.assertEqual(info["nearest_counts"], [3556, 3211, 3270, 3304])
                 self.assertEqual(crosscheck(read_settings(StringIO(data)), frame=frame,
                                             family=18)["conflicts"], [])
             else:

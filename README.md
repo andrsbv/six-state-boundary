@@ -130,7 +130,7 @@ python experiments/basis_study.py
 python scripts/reproduce.py
 ```
 
-The last command regenerates both seeds and checks all sixteen CSV files without overwriting the originals. The experiment tests also regenerate the optical comparison and three cross-basis tables. Run `python experiments/optical.py` to print it. [Contributing](CONTRIBUTING.md) covers browser tests and how to propose a competing allocation rule.
+The last command regenerates both seeds and checks all sixteen CSV files without overwriting the originals. The experiment tests also regenerate the optical comparison and four cross-basis tables. Run `python experiments/optical.py` to print it. [Contributing](CONTRIBUTING.md) covers browser tests and how to propose a competing allocation rule.
 
 ### Reading
 

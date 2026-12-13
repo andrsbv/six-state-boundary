@@ -100,6 +100,29 @@ def _interval(a, b, c, d, tail=TAIL):
     return _lower(a, b, c, d, tail), 1/inverse if inverse else None
 
 
+def _last_accepted(a, b, c, d, k, tail):
+    """Largest integer X whose inclusive right tail at odds K reaches tail."""
+    r, s, offset = a+b, a+c, d-a
+    lo, hi = max(0, -offset), min(r, s)
+    while lo < hi:
+        x = (lo+hi+1)//2
+        if _right_tail(x, r-x, s-x, x+offset, k) >= tail:
+            lo = x
+        else:
+            hi = x-1
+    return lo
+
+
+def _window(cells, k, tail=TAIL):
+    """Non-rejected n00 at fixed margins and the closest table in that set."""
+    a, b, c, d = cells
+    low = a+b-_last_accepted(b, a, d, c, k, tail)
+    high = _last_accepted(a, b, c, d, k, tail)
+    shift = max(low, min(a, high))-a
+    return {"range_n00": (low, high), "shift_n00": shift,
+            "nearest_counts": (a+shift, b-shift, c-shift, d+shift)}
+
+
 def _intervals(table, frame, family=9):
     _validate(table)
     if type(family) is not int or family not in (9, 18):
@@ -180,8 +203,12 @@ def crosscheck(table, *, frame, k=1., family=9):
     """Assess one preselected set of counts. Only 'decision' includes controls."""
     from . import __version__
     rows = _intervals(table, frame, family)
+    result = _evaluate(rows, k)
+    for key, row in rows.items():
+        if key not in MATCHED:
+            row["fixed_margins"] = _window(row["counts"], k, RISK/(2*family))
     return {"schema": "sixstate.crossbasis.v1", "version": __version__,
             "frame": frame, "family": family, "risk": RISK, "tail": RISK/(2*family),
             "search_limit": LIMIT,
             "scope": "One fixed table under the stated model. No finite-key claim.",
-            "settings": rows, **_evaluate(rows, k)}
+            "settings": rows, **result}

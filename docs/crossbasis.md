@@ -41,6 +41,14 @@ At Waterloo, all observed controls first fit at $K\approx1.003618$ and the match
 
 The primary analysis reserves 1% for nine intervals per source, even when YZ is absent. We also tried one budget for both sources together, reserving all 18 positions. This **post hoc** sensitivity is reported separately. For Waterloo YZ the interval changes from [1.003618, 1.259648] to [0.996976, 1.268049]. The doubled smaller inclusive tail at odds one is 0.00076540. Multiplication by nine gives 0.00689 and by 18 gives 0.01378. The flag disappears with the wider intervals. All five Toronto flags persist. Failure to reject at a different allocation is not evidence of factorization.
 
+### How far is a flag from changing?
+
+A second **post hoc** view expresses the very same conditional check in integer counts. Hold both row and column totals fixed. A shift of $h$ in the first cell changes the four counts by $(h,-h,-h,h)$. Among feasible tables, find the nearest first count compatible with the assumed odds range. This gives a distance in table steps. A step redistributes two counts and preserves all margins. It need not correspond to any operation on individual records.
+
+For Waterloo YZ at $K=1$ and $m=9$, the observed counts are (3560, 3207, 3266, 3308). The first cell must lie between 3368 and 3556 to avoid a conflict. The nearest non-rejected table is (3556, 3211, 3270, 3304), four steps away. In Toronto the corresponding distances range from 511 steps at YX to 5813 at ZX. Counts and integration conditions differ. These distances do not rank instruments.
+
+For an upper-left count $x$, the acceptance window for $[1/K,K]$ requires both $P_{1/K}(X\le x)\ge t$ and $P_K(X\ge x)\ge t$, with $t=0.01/(2m)$. Stochastic ordering makes the left-tail inequality easiest at the lower odds limit and the right-tail inequality easiest at the upper limit. Equivalently, the two inequalities say that the equal-tail interval intersects the assumed odds range. At a discrete equality we include the endpoint. The [110 windows](../experiments/cross-basis/windows.csv) use binary search over integer counts and are checked by independently normalizing full distributions at both limits. These hypothetical tables are never used in the inference.
+
 ## Derivation
 
 Use a trusted reference frame, one stationary Bell-diagonal state and identical axis labeling. Let the ideal cell probabilities for a setting be $\pi_{ij}$, where $i,j$ are outcome bits. Conditional on its total each setting has a multinomial count law with cell probabilities proportional to $\pi_{ij}g_{ij}$ for positive effective gains. Independent Poisson counts with fixed exposure are one sufficient mechanism. Assume nothing about equality of gains across settings.
@@ -93,6 +101,6 @@ python -m unittest discover -s experiments -p 'test_basis_study.py'
 
 The first commands use only Python 3.10+ and the checkout. Supply one aggregate CSV or standard input (`-`), preselect the reference and specify the interaction assumption. Required header is `setting,n00,n01,n10,n11`. Each ordered axis pair occurs at most once. XX, YY, ZZ are mandatory. Each supplied row needs 1 to 10,000,000 events in total. Missing controls remain missing. Never supply raw bits, keys or identifiers.
 
-Read the top-level `decision` first. A conflicting control or impossible physical fit yields `incompatible`. Missing settings or fixed margins with no variation yield `incomplete` if there is no conflict. Otherwise the matched decision propagates, including `undecided`. The separate `matched.decision` always ignores control failures. An unbounded upper odds limit is encoded as `null`. Thresholds outside the search through 100 are also `null`. The study command checks its three tables by default. To write fresh copies, pass `--out PATH`.
+Read the top-level `decision` first. A conflicting control or impossible physical fit yields `incompatible`. Missing settings or fixed margins with no variation yield `incomplete` if there is no conflict. Otherwise the matched decision propagates, including `undecided`. The separate `matched.decision` always ignores control failures. An unbounded upper odds limit is encoded as `null`. Thresholds outside the search through 100 are also `null`. The study command checks its four tables by default. To write fresh copies, pass `--out PATH`.
 
 Independent retrospective analysis without peer review. Every sign concerns an asymptotic model. No result certifies a finite key.

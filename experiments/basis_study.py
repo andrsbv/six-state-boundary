@@ -10,7 +10,7 @@ from optical import compare
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from sixstate.crossbasis import MATCHED, SETTINGS, _intervals, _evaluate, read_settings  # noqa: E402
+from sixstate.crossbasis import MATCHED, SETTINGS, _intervals, _evaluate, _window, read_settings  # noqa: E402
 
 SOURCES = {
     "waterloo": ("phi-", "7d613faba49ffc73be2bdd35c3b4ce1aa75b98b236bd7b2a8c48da3bbe0486a7"),
@@ -36,6 +36,7 @@ def fmt(x):
 
 def tables():
     settings = [("source", "family", "pair", "total", "flip", "odds_low", "odds_high", "control_k")]
+    windows = [("source", "family", "k", "pair", "low_n00", "high_n00", "shift_n00")]
     decisions = [("source", "family", "k", "matched", "d_min", "d_max", "conflicts",
                   "missing", "joint", "first_k_observed", "first_k_zero_matched")]
     matched = [("source", "frame", "matched_total", "method", "first_gamma",
@@ -60,11 +61,17 @@ def tables():
                                  *row["odds"], row.get("min_k")))
             for k in LEVELS:
                 d = _evaluate(rows, k)
+                for pair, row in rows.items():
+                    if pair not in MATCHED:
+                        band = _window(row["counts"], k, .01/(2*family))
+                        windows.append((source, family, k, pair, *band["range_n00"],
+                                        band["shift_n00"]))
                 decisions.append((source, family, k, d["matched"]["decision"],
                                   *d["matched"]["margin"], " ".join(d["conflicts"]),
                                   " ".join(d["missing"]), d["decision"],
                                   d["min_k_observed_controls"], d["first_zero_matched"]))
-    return {"matched.csv": matched, "settings.csv": settings, "decisions.csv": decisions}
+    return {"matched.csv": matched, "settings.csv": settings, "decisions.csv": decisions,
+            "windows.csv": windows}
 
 
 def write(rows):
