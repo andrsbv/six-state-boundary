@@ -10,7 +10,7 @@ Two quantum channels can have **28% average error** and **0.58 Bell fidelity**, 
 
 ## Can the other six settings overturn the conclusion?
 
-[**Two sources, 17 observed settings**](docs/crossbasis.md) · [Analysis plan](docs/basis-plan.md) · [Conditional intervals](experiments/cross-basis/settings.csv) · [Sensitivity table](experiments/cross-basis/decisions.csv)
+[**Inspect the six controls**](https://andrsbv.github.io/six-state-boundary/crossbasis.html) · [Abrir en español](https://andrsbv.github.io/six-state-boundary/crossbasis.html?lang=es) · [Methods](docs/crossbasis.md) · [Analysis plan](docs/basis-plan.md) · [Conditional intervals](experiments/cross-basis/settings.csv) · [Sensitivity table](experiments/cross-basis/decisions.csv)
 
 In the Toronto data, three matched bases give a positive six-state margin. **All five readable mismatched pairs contradict a prediction of the same model.** A sixth pair has ambiguous labels. At Waterloo one of six conflicts, and that signal disappears when we reserve the statistical error budget across both tables.
 
@@ -18,6 +18,8 @@ In the Toronto data, three matched bases give a positive six-state margin. **All
 python -m sixstate crosscheck examples/toronto.csv --frame phi+
 python -m sixstate crosscheck examples/waterloo.csv --frame phi- --family 18
 ```
+
+At Waterloo, select **YZ**. Its first cell is four fixed-margin steps outside the accepted range. Switch the error budget to **18** and inspect the same four cells. [How the count windows work](docs/crossbasis.md#how-far-is-a-flag-from-changing)
 
 Use `decision` for the joint check. Inspect `matched` to see what would have happened if you had discarded the controls. This retrospective analysis assumes aligned axes, a stationary Bell-diagonal state and factorizable response at `K=1`. It cannot assign a cause to a discrepancy or certify a key. [Input format and reproduction](docs/crossbasis.md#reproduction)
 

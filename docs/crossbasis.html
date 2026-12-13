@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Seventeen observed settings, two tomography tables. Check conditional odds, inspect the four counts and compare the model with the controls.">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>The other six settings · Six-State Boundary</title>
+<link rel="stylesheet" href="basis.css?v=03dd60daa699">
+<script defer src="basis-data.js?v=efeec67d3ece"></script>
+<script defer src="basis.js?v=77e3a5589ffc"></script>
+</head>
+<body>
+<header>
+<a class="brand" id="home" href="index.html"><svg aria-hidden="true" viewBox="0 0 42 36"><path fill="currentColor" d="M21 0 42 36H0Z"/><path fill="#faf8f1" d="M21 8 34 31H8Z"/><path fill="#ba4d15" d="M21 16 28 28H14Z"/></svg>Six-State Boundary</a>
+<nav><a id="audit" href="coincidences.html" data-es="Conteos">Lab counts</a><a href="https://github.com/andrsbv/six-state-boundary/blob/main/docs/crossbasis.md" data-es="Método">Methods</a><button id="lang">ES</button></nav>
+</header>
+<main>
+<noscript>Enable JavaScript to explore the data. Activa JavaScript para explorar los datos.</noscript>
+<section class="title">
+<h1 data-es="Las otras seis mediciones">The other six settings</h1>
+<p data-es="Tres pares de bases dan un signo para el margen D. Los otros seis permiten comprobar un supuesto del cálculo. ¿Se sostiene la conclusión?">Three pairs of axes give a sign for the margin D. The six remaining pairs let us test an assumption behind it. Does the conclusion hold up?</p>
+</section>
+<div class="settings">
+<fieldset id="source"><legend data-es="Tabla publicada">Published table</legend>
+<button data-source="waterloo">Waterloo</button><button data-source="toronto">Toronto</button></fieldset>
+<fieldset id="levels"><legend data-es="Interacción permitida · K">Interaction bound · K</legend>
+<button data-k="1.00">1</button><button data-k="1.10">1.10</button><button data-k="1.25">1.25</button><button data-k="1.50">1.50</button><button data-k="2.00">2</button>
+</fieldset>
+<fieldset id="budget"><legend data-es="Riesgo del 1 % repartido entre">Split 1% risk across</legend>
+<button data-family="9" data-es="9 · plan">9 · planned</button><button data-family="18" data-es="18 · posterior">18 · post hoc</button></fieldset>
+</div>
+<div id="joint" role="status"><strong id="verdict"></strong><span id="reason"></span><span id="margin"></span></div>
+<div class="spread">
+<section class="graph">
+<div class="rule"><h2 data-es="Controles">Control settings</h2><span id="summary"></span></div>
+<p id="guide" data-es="Elige una fila para ver los conteos. La línea vertical indica independencia. Hay conflicto si el intervalo no toca la zona permitida.">Pick a row to inspect its counts. The vertical line marks independence. A conflict means the interval misses the allowed region.</p>
+<div class="axis" aria-hidden="true"><span></span><div id="ticks"></div><span data-es="Intervalo">Interval</span><span data-es="Estado">Check</span></div>
+<div id="rows" role="group" aria-describedby="guide"></div>
+<div class="key"><span data-es="Razón de momios · escala logarítmica">Odds ratio · log scale</span><span id="allowed"></span></div>
+<p id="sensitivity"></p>
+</section>
+<section class="detail" aria-live="polite">
+<div class="rule"><h2 id="pair"></h2><span id="events"></span></div>
+<p id="finding"></p>
+<div id="countPanel">
+<table>
+<thead><tr><th scope="col" data-es="Celda">Cell</th><th scope="col" data-es="Observada">Observed</th><th scope="col" data-es="Cambio">Shift</th><th scope="col" data-es="Alternativa">Nearest fit</th></tr></thead>
+<tbody id="counts"></tbody>
+</table>
+<p id="window"></p>
+<p class="note" data-es="La alternativa es hipotética. Cada paso suma uno en dos celdas y resta uno en las otras dos. Los totales por fila y columna se conservan. El resultado superior siempre usa la tabla original.">The alternative is hypothetical. One step adds one to two cells and subtracts one from the other two. Row and column totals stay fixed. The result above always uses the original data.</p>
+</div>
+</section>
+</div>
+<section class="notes">
+<div><h2 data-es="Qué se comprueba">What this tests</h2>
+<p data-es="Un estado diagonal en la base de Bell, con ejes alineados y ganancias que se separan por fila y columna, predice una razón de momios de 1 en cada control. K permite desviaciones entre 1/K y K. Elige K con información de calibración independiente.">For a Bell-diagonal state with aligned axes, gains that factor by row and column predict odds of 1 for each control. K allows departures between 1/K and K. Justify K with independent calibration.</p>
+<p data-es="Los dos trabajos originales estudiaron estados fotónicos. El análisis supone muestreo multinomial por ajuste. Un conflicto no identifica su causa. Ninguna conclusión certifica una clave finita.">The two original studies investigated photonic states. This analysis assumes multinomial sampling per setting. A conflict cannot identify its cause. No decision certifies a finite key.</p>
+<a id="paper" href="https://arxiv.org/pdf/1005.1258#page=9"></a>
+</div>
+<div><h2 data-es="Reproducir la vista">Reproduce this view</h2>
+<p data-es="Esta figura usa tablas precalculadas. Desde el repositorio, ejecuta el comando para recuperar todos los intervalos y los conteos para cada control.">This figure uses precomputed tables. Run the command in the repository to recover every interval and count window in this view.</p>
+<code id="cmd"></code>
+<div class="links"><button id="save" data-es="Guardar CSV ↓">Save input CSV ↓</button><a href="https://github.com/andrsbv/six-state-boundary/tree/main/experiments/cross-basis" data-es="Resultados">All results</a><a id="share" href="crossbasis.html" data-es="Enlace a esta vista">Link to this view</a></div>
+</div>
+</section>
+</main>
+<footer><a href="https://github.com/andrsbv/six-state-boundary">andrsbv / six-state-boundary</a><a id="atlas" href="index.html" data-es="Atlas de canales">Channel atlas</a></footer>
+</body>
+</html>

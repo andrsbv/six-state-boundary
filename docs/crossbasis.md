@@ -4,7 +4,7 @@ Consider nine pairs of Pauli measurements. Three matched settings estimate a six
 
 **Both source tables flag a conflict at the planned setting.** Waterloo has a negative matched margin but one of six controls conflicts. Toronto gives a positive matched margin but all five readable controls conflict. One more control has ambiguous labels. Neither table receives a joint sign at the primary setting. The Waterloo result is sensitive to multiplicity.
 
-[Plan and inputs at commit 71f0510](https://github.com/andrsbv/six-state-boundary/blob/71f05102dbc7f568b9bdb644c7a68d81f5127058/docs/basis-plan.md) · [All intervals](../experiments/cross-basis/settings.csv) · [Decisions](../experiments/cross-basis/decisions.csv) · [Matched comparison](../experiments/cross-basis/matched.csv)
+[Interactive figure](https://andrsbv.github.io/six-state-boundary/crossbasis.html) · [Plan and inputs at commit 71f0510](https://github.com/andrsbv/six-state-boundary/blob/71f05102dbc7f568b9bdb644c7a68d81f5127058/docs/basis-plan.md) · [All intervals](../experiments/cross-basis/settings.csv) · [Decisions](../experiments/cross-basis/decisions.csv) · [Matched comparison](../experiments/cross-basis/matched.csv)
 
 ## Two different questions
 

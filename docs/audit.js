@@ -197,6 +197,7 @@
 
   function translate() {
     for(const [node,en] of html)node.textContent=es?node.dataset.es:en;
+    $("controls").href=es?"crossbasis.html?lang=es":"crossbasis.html";
     document.documentElement.lang=es?"es":"en";
     document.title=tr("Coincidence audit","Análisis de coincidencias")+" · Six-State Boundary";
     $("lang").textContent=tr("ES","EN");

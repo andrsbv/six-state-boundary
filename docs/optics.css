@@ -152,3 +152,5 @@ footer{border-top:1px solid var(--ink);padding:18px 0 32px}
 .inputs input.long{font-size:clamp(10px,1.3vw,15px);letter-spacing:-.035em}
 @media(max-width:480px){#scale span:not(:first-child):not(:last-child){display:none}.inputs input.long{font-size:clamp(10px,2.9vw,14px)}}
 @media(max-width:340px){.inputs input.long{letter-spacing:-.08em}}
+
+@media(max-width:840px){header,nav{flex-wrap:wrap}nav{gap:10px 13px}}

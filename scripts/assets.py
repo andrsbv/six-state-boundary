@@ -4,6 +4,8 @@ import hashlib
 from pathlib import Path
 import re
 
+from basis_data import DEST, bundle
+
 DOCS = Path(__file__).resolve().parents[1] / "docs"
 
 
@@ -26,6 +28,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
     check = parser.parse_args().check
+    if check and DEST.read_text(encoding="ascii") != bundle():
+        raise SystemExit("Refresh the control data with python scripts/assets.py")
+    if not check:
+        DEST.write_text(bundle(), encoding="ascii")
+    refresh("crossbasis.html", ("basis.css", "basis-data.js", "basis.js"), check)
     refresh("index.html", ("model.js", "app.js", "style.css"), check)
     refresh("coincidences.html", ("optics.js", "audit.js", "optics.css"), check)
 
