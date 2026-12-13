@@ -71,6 +71,9 @@ def verify(record):
             raise ValueError(f"Mismatch at {path}")
 
     expected = compare(record["table"], record["frame"], record.get("gamma"))
+    # The v1 matched analysis is unchanged. Keep earlier reports replayable.
+    if record.get("version") == "0.4.0":
+        expected["version"] = "0.4.0"
     check(expected, record, "report")
 
 

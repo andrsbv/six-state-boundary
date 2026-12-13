@@ -5,6 +5,7 @@ import json
 import sys
 
 from . import __version__, assess, channel, envelope, replay, projected, sensitivity, coincidences
+from .crossbasis import crosscheck, read_settings
 from .coincidences import PARITY, read_table
 
 
@@ -33,6 +34,13 @@ def main(argv=None):
                        help="preselected Bell reference, e.g. phi-")
     audit.add_argument("--gamma", type=float, required=True,
                        help="largest allowed within-basis gain ratio [1, 100]")
+    cross = sub.add_parser("crosscheck", help="check matched inference against other basis pairs")
+    cross.add_argument("file", help="setting,n00,n01,n10,n11 CSV filename or - for stdin")
+    cross.add_argument("--frame", choices=PARITY, required=True, help="preselected Bell reference")
+    cross.add_argument("--k", type=float, default=1.,
+                       help="maximum response cross-product imbalance [1, 100], default 1")
+    cross.add_argument("--family", type=int, choices=(9, 18), default=9,
+                       help="reserve risk for one or two nine-setting tables")
     a = parser.parse_args(argv)
     try:
         if a.task == "channel":
@@ -45,6 +53,8 @@ def main(argv=None):
             result = (projected if a.method == "projected" else assess)(a.totals, a.errors)
         else:
             def analyze(stream):
+                if a.task == "crosscheck":
+                    return crosscheck(read_settings(stream), frame=a.frame, k=a.k, family=a.family)
                 if a.task == "coincidences":
                     return coincidences(read_table(stream), frame=a.frame, gamma=a.gamma)
                 return replay(stream, method=a.method)

@@ -8,11 +8,24 @@ Two quantum channels can have **28% average error** and **0.58 Bell fidelity**, 
 
 [**Inspect the 36-channel cost map**](https://andrsbv.github.io/six-state-boundary/?method=projected#study) · Start at the largest cost overrun. Select any cell, open it in the atlas, then simulate a fresh trace. Switch between the mixture and the projected band with the same seed. The study uses a separate Clopper–Pearson baseline.
 
+## Can the other six settings overturn the conclusion?
+
+[**Two sources, 17 observed settings**](docs/crossbasis.md) · [Analysis plan](docs/basis-plan.md) · [Conditional intervals](experiments/cross-basis/settings.csv) · [Sensitivity table](experiments/cross-basis/decisions.csv)
+
+In the Toronto data, three matched bases give a positive six-state margin. **All five readable mismatched pairs contradict a prediction of the same model.** A sixth pair has ambiguous labels. At Waterloo one of six conflicts, and that signal disappears when we reserve the statistical error budget across both tables.
+
+```sh
+python -m sixstate crosscheck examples/toronto.csv --frame phi+
+python -m sixstate crosscheck examples/waterloo.csv --frame phi- --family 18
+```
+
+Use `decision` for the joint check. Inspect `matched` to see what would have happened if you had discarded the controls. This retrospective analysis assumes aligned axes, a stationary Bell-diagonal state and factorizable response at `K=1`. It cannot assign a cause to a discrepancy or certify a key. [Input format and reproduction](docs/crossbasis.md#reproduction)
+
 ## What gets lost when a lab pools four outcomes into two?
 
 [**Open the coincidence audit**](https://andrsbv.github.io/six-state-boundary/coincidences.html) · [Abrir en español](https://andrsbv.github.io/six-state-boundary/coincidences.html?lang=es) · [Input CSV](examples/lavoie-2010.csv) · [20 sensitivity comparisons](experiments/lavoie-sensitivity.csv)
 
-Of 4,010 Z errors in the matched settings of [Lavoie et al., Table III](https://arxiv.org/pdf/1005.1258v2#page=9), **1,736** fall in one cell and **2,274** in the other. Pooling them gives a negative margin band at equal response. Keeping both counts reveals that the balanced Bell model with equal cell response fails a symmetry check.
+Of 4,010 Z errors in the matched settings of [Lavoie et al., Table III](https://arxiv.org/pdf/1005.1258#page=9), **1,736** fall in one cell and **2,274** in the other. Pooling them gives a negative margin band at equal response. Keeping both counts reveals that the balanced Bell model with equal cell response fails a symmetry check.
 
 Run the fixed-table analysis at a hypothetical 1.17-fold response bound.
 
@@ -58,6 +71,7 @@ The optional `python -m pip install .` installs the equivalent `six-state` comma
 | `envelope` | How much can the margin vary among physical channels with a known mean? |
 | `channel` | Which margins and Bell weights follow from known model probabilities? |
 | `sensitivity` | What is the nearest boundary point with and without a fixed mean? |
+| `crosscheck` | Do the mismatched measurements contradict the model used for the three matched bases? |
 | `coincidences` | Are all four cells in each basis consistent with the model at a given gain bound? |
 | `counts` | Does one checkpoint of calibration data support a strict sign? |
 | `replay` | When did the evidence first support stopping? |
@@ -112,10 +126,11 @@ Node.js 18+ enables the JavaScript cross-checks. For the numerical studies, use 
 ```sh
 python -m pip install -r experiments/requirements.txt
 python -m unittest discover -s experiments -v
+python experiments/basis_study.py
 python scripts/reproduce.py
 ```
 
-The last command regenerates both seeds and checks all sixteen CSV files without overwriting the originals. The experiment tests also regenerate the optical comparison table. Run `python experiments/optical.py` to print it. [Contributing](CONTRIBUTING.md) covers browser tests and how to propose a competing allocation rule.
+The last command regenerates both seeds and checks all sixteen CSV files without overwriting the originals. The experiment tests also regenerate the optical comparison and three cross-basis tables. Run `python experiments/optical.py` to print it. [Contributing](CONTRIBUTING.md) covers browser tests and how to propose a competing allocation rule.
 
 ### Reading
 

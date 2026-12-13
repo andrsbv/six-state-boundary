@@ -6,7 +6,7 @@ A fixed-table sensitivity analysis for three matched bases. The reference data a
 
 ## Provenance and conventions
 
-The source is J. Lavoie, R. Kaltenbaek, M. Piani and K. J. Resch, *Experimental bound entanglement in a four-photon state*, [arXiv:1005.1258v2, Table III, p. 9](https://arxiv.org/pdf/1005.1258v2#page=9), with the setup described on pp. 3–5. This is a transcription of the 12 matched entries from the 36 published settings. Each count represents four-fold coincidences. The other 24 settings play no part in this calculation. No per-event observations, time ordering or current calibration logs are inferred. The authors report repeated integrations and use of the polarizing beam splitter outcomes. We have no independent verification of a sampling law for the aggregated data.
+The source is J. Lavoie, R. Kaltenbaek, M. Piani and K. J. Resch, *Experimental bound entanglement in a four-photon state*, [arXiv:1005.1258v2, Table III, p. 9](https://arxiv.org/pdf/1005.1258#page=9), with the setup described on pp. 3–5. This is a transcription of the 12 matched entries from the 36 published settings. Each count represents four-fold coincidences. The other 24 settings play no part in this calculation. No per-event observations, time ordering or current calibration logs are inferred. The authors report repeated integrations and use of the polarizing beam splitter outcomes. We have no independent verification of a sampling law for the aggregated data.
 
 The row bit is photon B, the column bit photon D. In each row of the CSV we order the four outcomes as 00, 01, 10, 11. Both stations must use the same labels. The reference is $\Phi^-$, motivated by the reported projection on A and C in the experiment. The reference fixes which parity is called an error. Choosing whichever reference looks best after collecting counts would change the statistical question.
 
@@ -16,7 +16,7 @@ The row bit is photon B, the column bit photon D. In each row of the CSV we orde
 | Y | R, L | 01 and 10 | 4,487 | 13,027 |
 | Z | H, V | 01 and 10 | 4,010 | 13,183 |
 
-The total is 38,708 across the three matched blocks. See [the source table](https://arxiv.org/pdf/1005.1258v2#page=9) to verify cell order. SHA-256 of the LF-terminated CSV is `17aff365d031d36da4e798a279528852e6dc8d18fe1eb272b6d4423941215935`.
+The total is 38,708 across the three matched blocks. See [the source table](https://arxiv.org/pdf/1005.1258#page=9) to verify cell order. SHA-256 of the LF-terminated CSV is `17aff365d031d36da4e798a279528852e6dc8d18fe1eb272b6d4423941215935`.
 
 ## Result and sensitivity to analysis choices
 

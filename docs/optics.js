@@ -144,7 +144,7 @@ const Optics = (() => {
       for (const s of series) {
         methods[s.method][s.key]={...s.at(gamma),first_feasible:s.start,first_zero:s.zero};
       }
-      return {schema:"sixstate.optical-comparison.v1",version:"0.4.0",
+      return {schema:"sixstate.optical-comparison.v1",version:"0.5.0",
         scope:"One fixed table under model assumptions. No finite-key claim.",
         risk_per_method:risk,gamma_limit:limit,frame,gamma,table,methods};
     }

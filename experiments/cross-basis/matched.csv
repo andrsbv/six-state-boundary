@@ -1,0 +1,5 @@
+source,frame,matched_total,method,first_gamma,first_zero_gamma,strict_sign
+waterloo,phi-,38708,kl,1.158188383,1.174032520,negative
+waterloo,phi-,38708,cp,1.180252650,1.191785317,negative
+toronto,phi+,459640,kl,1.351332510,10.249130184,positive
+toronto,phi+,459640,cp,1.355623234,10.393425426,positive
