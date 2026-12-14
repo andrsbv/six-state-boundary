@@ -1,5 +1,6 @@
 /* One horizontal coordinate for both the scrubber and every experimental row. */
 :root{--teal:#14665d;--brick:#b54e27;--grey:#d7ded9;--pointer:12%}
+h1{text-wrap:balance}
 #study,.work{border-top:2px solid;padding:20px 0 26px}
 #study{scroll-margin-top:15px}
 .toolbar,.actions,.legend,.legend>span{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
@@ -100,4 +101,17 @@ dd{font:14px var(--mono);margin:0}
 @media print{
  .lane i,.legend i{print-color-adjust:exact}
  .toolbar,.actions,#share{display:none}
+}
+
+.inspect{display:flex;gap:7px 15px;align-items:center;flex-wrap:wrap}
+.inspect button{padding:5px 9px;color:var(--blue);border-color:currentColor;font-weight:normal}
+.inspect button[aria-pressed=true]{background:var(--ink);color:white}
+.inspect .hint{flex:1 1 180px;font-size:13px}
+.figure.focused .tickmarks span{display:block}
+.figure.focused .tickmarks span:first-child{left:0;transform:none}
+.figure.focused .tickmarks span:nth-child(2){left:50%}
+.figure.focused .tickmarks span:nth-child(3){left:auto;right:0;transform:none}
+.figure.focused .tickmarks span:nth-child(n+4){display:none}
+@media(max-width:450px){
+ .figure.focused .tickmarks span:nth-child(2){display:none}
 }

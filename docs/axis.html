@@ -8,10 +8,10 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>How far can the axis drift? · Six-State Boundary</title>
 <link rel="stylesheet" href="basis.css?v=79e8c8502590">
-<link rel="stylesheet" href="axis.css?v=c6e4cb1075c1">
+<link rel="stylesheet" href="axis.css?v=936cad71ef34">
 <script defer src="parity-data.js?v=75bed9aceead"></script>
 <script defer src="axis-test.js?v=d271ca781d39"></script>
-<script defer src="axis.js?v=aade10206ff9"></script>
+<script defer src="axis.js?v=2c0aea4209f8"></script>
 </head>
 <body>
 <header>
@@ -30,7 +30,7 @@
 <fieldset><legend data-es="Pares de qubits">Qubit pairs</legend>
 <button data-n="1000000">1 M</button><button data-n="4000000">4 M</button><button data-n="9000000">9 M</button></fieldset>
 <div class="entry"><label for="degrees" data-es="Desviación máxima (±°)">Maximum drift (±°)</label>
-<input type="number" step="0.001" min="0" max="25" required id="degrees" inputmode="decimal" value="3.000"></div>
+<input type="text" required id="degrees" inputmode="decimal" autocomplete="off" value="3.000"></div>
 </div>
 <div class="layout">
 <section class="figure" aria-label="Calibration">
@@ -46,7 +46,10 @@
 <span><i class="loss"></i><span data-es="Gana XY ideal">Ideal XY wins</span></span>
 <span><i class="blind"></i><span data-es="Indistinguibles">Indistinguishable</span></span>
 </div>
-<p class="hint" data-es="Cada banda muestra lo que se puede demostrar para la medición con control aleatorio. La zona rayada marca la transición aún sin resolver.">Each band shows what can be proved for the randomized measurement. The hatched interval marks the unresolved transition.</p>
+<div class="inspect">
+<button id="focusBand" aria-pressed="false" aria-controls="bands slider"></button>
+<span class="hint" id="scaleNote"></span>
+</div>
 </section>
 <section class="reading" aria-live="polite">
 <p class="meta" id="pair"></p>

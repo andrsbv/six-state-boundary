@@ -16,6 +16,7 @@
   let n = parameter("n",9000000,k => budgets.some(el => +el.dataset.n === k));
   let gap = parameter("gap",81,k => gaps.includes(k));
   let angle = parameter("mdeg",3000,k => k <= 25000);
+  let focused = params.get("zoom") === "1";
   let es = params.get("lang") === "es";
   const tr = (en, spanish) => es ? spanish : en;
   const num = (x,d) => x.toFixed(d).replace(".",tr(".",","));
@@ -44,16 +45,50 @@
     $("bands").append(row);
   }
 
+  function windowFor(a) {
+    // Zoom to the unresolved interval with an equal margin on either side.
+    const pad = a.loss-a.win;
+    return [Math.max(0,a.win-pad), Math.min(25000,a.loss+pad)];
+  }
+
+  function setAngle(q) {
+    const [low, high] = windowFor(entry(gap).axis);
+    if (q < low || q > high) focused=false;
+    angle=q;
+    draw();
+  }
+
   function plot() {
-    $("bands").style.setProperty("--pointer",angle/250+"%");
+    const a = entry(gap).axis;
+    const [lo,hi] = focused ? windowFor(a) : [0,25000];
+    if (angle < lo || angle > hi) angle = Math.floor((a.win+a.loss)/2);
+    const position = q => Math.max(0,Math.min(100,100*(q-lo)/(hi-lo)));
+    document.querySelector(".figure").classList.toggle("focused",focused);
+    $("focusBand").textContent = focused ? tr("Full scale","Escala completa") :
+      tr("Zoom into crossing","Ampliar transición");
+    $("focusBand").setAttribute("aria-pressed",String(focused));
+    $("scaleNote").textContent = focused ?
+      tr("All rows use the enlarged scale. Arrow keys move 0.001°.",
+         "Todas las filas usan la escala ampliada. Las flechas avanzan 0,001°.") :
+      tr("The hatched interval spans ","La franja rayada mide ")+deg(a.loss-a.win)+
+      tr(" in this row."," en esta fila.");
+    const labels = focused ? [deg(lo),deg(Math.floor((lo+hi)/2)),deg(hi)] :
+      ["0°","5°","10°","15°","20°","25°"];
+    many(".tickmarks span").forEach((el,i) => {
+      el.textContent=labels[i] || "";
+      el.style.left = focused && i === 1 ? position(Math.floor((lo+hi)/2))+"%" : "";
+    });
+    if (+$("slider").min !== lo) $("slider").min=lo;
+    if (+$("slider").max !== hi) $("slider").max=hi;
+    $("bands").style.setProperty("--pointer",position(angle)+"%");
     for (const row of many("[data-gap]")) {
       const g = +row.dataset.gap, a = entry(g).axis;
-      const widths = [a.win, a.loss-a.win, a.blind-a.loss, 25000-a.blind];
-      row.querySelectorAll("i").forEach((bar,i) => { bar.style.width=widths[i]/250+"%"; });
+      const ends = [0,position(a.win),position(a.loss),position(a.blind),100];
+      row.querySelectorAll("i").forEach((bar,i) => { bar.style.width=(ends[i+1]-ends[i])+"%"; });
       const name = words()[result(a)];
       row.lastElementChild.textContent = name;
       row.setAttribute("aria-pressed",String(g === gap));
-      row.setAttribute("aria-label",g+tr(" steps. "," pasos. ")+name);
+      row.setAttribute("aria-label",g+(g === 1 ? tr(" step. "," paso. ") : tr(" steps. "," pasos. "))+name);
     }
     for (const button of stops) {
       const a = entry(gap).axis[button.dataset.stop];
@@ -153,17 +188,18 @@
     $("lang").setAttribute("aria-label",tr("Cambiar a español","Switch to English"));
     $("home").href = "index.html?lang="+lang;
     $("parity").href = "parity.html?lang="+lang+"&n="+n+"&gap="+gap;
-    $("degrees").value = (angle/1000).toFixed(3);
+    plot();
+    $("degrees").setCustomValidity("");
+    $("degrees").value = num(angle/1000,3);
     if (+$("slider").value !== angle) $("slider").value = angle;
     $("slider").setAttribute("aria-label",tr("Angle tolerance","Tolerancia angular"));
     $("slider").setAttribute("aria-valuetext",deg(angle));
     document.querySelector(".figure").setAttribute("aria-label",tr("Calibration","Calibración"));
     for (const button of budgets) button.setAttribute("aria-pressed",String(+button.dataset.n === n));
-    plot();
     summarize();
     replay();
     const url = new URL(location.href);
-    url.search = new URLSearchParams({lang,n,gap,mdeg:angle});
+    url.search = new URLSearchParams({lang,n,gap,mdeg:angle,...(focused ? {zoom:1} : {})});
     $("share").href = url.href;
     if (save && url.protocol !== "file:") history.replaceState(null,"",url.href);
   }
@@ -174,23 +210,34 @@
     reset();
     draw();
   };
-  for (const button of stops) button.onclick = () => {
-    angle = entry(gap).axis[button.dataset.stop];
+  for (const button of stops) button.onclick = () => setAngle(entry(gap).axis[button.dataset.stop]);
+  $("focusBand").onclick = () => {
+    focused=!focused;
+    if (focused) {
+      const a = entry(gap).axis;
+      angle = Math.floor((a.win+a.loss)/2);
+    }
     draw();
   };
   $("lang").onclick = () => { es=!es; draw(); };
   $("slider").oninput = e => { angle=+e.target.value; draw(false); };
   $("slider").onchange = () => draw();
+  $("degrees").oninput = e => e.target.setCustomValidity("");
   $("degrees").onchange = e => {
-    if (!e.target.validity.valid) { e.target.reportValidity(); return; }
-    angle = Math.round(e.target.valueAsNumber*1000);
-    draw();
+    const raw = e.target.value.trim().replace(",",".");
+    if (!/^(?:\d{1,2}(?:\.\d{0,3})?|\.\d{1,3})$/.test(raw) || Number(raw)>25) {
+      e.target.setCustomValidity(tr("Enter 0 to 25 degrees, up to three decimals.",
+        "Ingresa de 0 a 25 grados, con hasta tres decimales."));
+      e.target.reportValidity();
+      return;
+    }
+    setAngle(Math.round(Number(raw)*1000));
   };
   $("degrees").onkeydown = e => { if (e.key === "Enter") e.target.blur(); };
   cells.forEach(el => { el.oninput=replay; });
   $("reset").onclick = reset;
-  $("zero").onclick = () => { angle=0; draw(); };
-  $("three").onclick = () => { angle=3000; draw(); };
+  $("zero").onclick = () => setAngle(0);
+  $("three").onclick = () => setAngle(3000);
   reset();
   draw();
 })();
