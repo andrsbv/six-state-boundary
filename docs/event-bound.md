@@ -109,6 +109,6 @@ The first three commands require Python 3.10+ only. The last uses the pinned [re
 
 ## Interpretation
 
-The question concerns discrimination between known alternatives with uniform prior odds. No part of this result establishes a security parameter, an advantage for all entangled measurements, or a guarantee against collective protocols that retain quantum systems. The noise model omits losses, correlated readout errors, drift and calibration uncertainty.
+The question concerns discrimination between known alternatives with uniform prior odds. No part of this result establishes a security parameter, an advantage for all entangled measurements, or a guarantee against collective protocols that retain quantum systems. The quota calculation omits losses, correlated readout errors, drift and calibration uncertainty. A [separate fixed rule](robust-parity.md) allows temporally correlated ZZ errors independent of the ideal outcomes.
 
 For background on Gaussian comparisons for martingales see [Röllin](https://arxiv.org/abs/1710.09115). A different use of Gaussian hypothesis testing appears in [Dong, Roth and Su](https://arxiv.org/abs/1905.02383). The derivation here uses the conditional score bounds stated above. We make no claim that the mathematical argument is new to the literature.

@@ -11,6 +11,7 @@ sys.path.insert(0, str(ROOT))
 from experiments.integer_mass import Binomial, decimal_bounds  # noqa: E402
 from experiments.parity import Design, event_ceiling, success  # noqa: E402
 from experiments.quantum_limit import accuracy_ceiling  # noqa: E402
+from experiments.robust_parity import record as robust_record  # noqa: E402
 from sixstate import __version__, crosscheck  # noqa: E402
 from sixstate.crossbasis import read_settings  # noqa: E402
 
@@ -70,6 +71,11 @@ def review():
             "adaptive_separable_ceiling": decimal_bounds(ceiling, ceiling)[1],
             "joint_parity_accuracy": decimal_bounds(*achieved),
         }
+    robust = robust_record(9_000_000, 81)
+    require(Fraction(robust["fixed_rule_lo"]) > Fraction(robust["event_hi"])
+            and Fraction(robust["dependent_flip_hi"]) < Fraction(1, 4)
+            and Fraction(robust["dependent_success_hi"]) < Fraction("0.500012"),
+            "check readout assumptions and fixed-rule bounds")
     feasible_lo = Fraction(comparisons["1"]["joint_parity_accuracy"][0])
     cap = accuracy_ceiling(3921, 3922, 9_000_000)
     require(xy[1] < Fraction("0.502692") < feasible_lo <= cap < Fraction("0.50338"),
@@ -80,6 +86,7 @@ def review():
             "nine_setting_accuracy_bounds": decimal_bounds(lo, hi),
             "all_xy_accuracy_bounds": decimal_bounds(*xy),
             "pair_comparisons": comparisons,
+            "fixed_rule_25_percent_budget": robust,
             "arbitrary_measurement_bounds": decimal_bounds(feasible_lo, cap),
             "copies": 9_000_000, "priors": ["1/2", "1/2"],
             "scope": "Internal checks for two contrasts of specified IID states."}

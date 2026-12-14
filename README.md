@@ -24,6 +24,12 @@ ZZ has exactly the same distribution for two possible sources. Read it alongside
 
 These are calculated probabilities for known two-qubit alternatives. The ceiling covers finite-outcome separable measurements chosen using the entire previous classical record. Measuring both parities requires joint access to the two qubits. The result concerns source identification and gives no key-security guarantee.
 
+### What if the lab only knows an error budget?
+
+[**One rule for unknown error patterns**](docs/robust-parity.md) · [18 comparisons](experiments/robust-parity.csv) · [Run the decision](experiments/robust_parity.py)
+
+A second decoder uses every pair and needs just four counts. For the same 81-step example, it guarantees **at least 69.0991%** even if the entire ZZ record flips on one run in four. The expected flip fraction must stay at or below 25% and the error pattern must be independent of the ideal outcomes. Make the errors depend on what was measured and **18.4481%** can already drive the rule down to **at most 50.0012%**. The proof and a numerical check cover both cases.
+
 ## Can one table step change a conclusion?
 
 [**Start at 3,921 steps**](https://andrsbv.github.io/six-state-boundary/crossbasis.html?source=xy&h=3921&k=1.05095) · [Abrir en español](https://andrsbv.github.io/six-state-boundary/crossbasis.html?lang=es&source=xy&h=3921&k=1.05095)

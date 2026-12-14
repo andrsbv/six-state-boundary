@@ -24,8 +24,9 @@ Keep the commit ID and JSON together. The command exits with an error if the pri
 | One control flags roughly half the time near this step | Given both margins balanced, the rates are 0.49921036 and 0.50080633. | Recompute the inclusive tails at the allowed odds endpoints. A probability-ordered two-sided test answers a different question. Keep the [random-margin experiment](experiments/detection-data/random-margins.csv) separate. |
 | Arbitrary joint measurements have limited headroom | At nine million IID copies, the optimum is above 50.269% and below 50.338%. | Verify the factor of two in trace distance, the **unsquared** fidelity convention and the total number of copies. Compare to a direct Helstrom calculation at small copy counts. |
 | An entangled measurement within each pair can beat the adaptive separable ceiling | At 3881 vs 3962, the pair rule reaches 70.7669%, above a ceiling of 68.7496%. | Check the [conditional variance bound](docs/parity.md#one-pair-score), the [shifted Taylor remainder](docs/event-bound.md#proof) and the assumption of classical memory between pairs. |
+| The same rule works through outcome-independent error bursts | With at most 25% expected ZZ flips, the fixed rule at 3881 vs 3962 reaches at least 69.0991%. | Check the [conditional score moments and convexity](docs/robust-parity.md). Make the flips outcome-dependent and reproduce the counterexample. |
 
-The quick command covers the two deterministic decisions, the likelihood ordering, both discrimination brackets, the two ideal pair comparisons and one published classification row. The matrix, window and simulation checks require the research tests below.
+The quick command covers the two deterministic decisions, the likelihood ordering, both discrimination brackets, the two ideal pair comparisons, the error budget and counterexample, and one published classification row. The matrix, window and simulation checks require the research tests below.
 
 ### Why the quick check is different
 
@@ -40,6 +41,9 @@ In a clean Python 3.12 environment from the repository root, run
 ```sh
 python -m pip install --only-binary=:all: -r experiments/requirements.txt
 python -m unittest discover -s tests -p 'test_review.py' -v
+python experiments/robust_parity.py --check
+python -m unittest discover -s tests -p 'test_robust_parity.py' -v
+python -m unittest discover -s experiments -p 'test_robust_study.py' -v
 python -m unittest discover -s experiments -p 'test_xy_study.py' -v
 python -m unittest discover -s experiments -p 'test_detection.py' -v
 python -m unittest discover -s experiments -p 'test_quantum_limit.py' -v

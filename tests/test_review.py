@@ -29,6 +29,8 @@ class TestReview(unittest.TestCase):
 
     def test_review_packet(self):
         result = review()
+        self.assertEqual(result["fixed_rule_25_percent_budget"]["fixed_rule_lo"],
+                         "0.690991971842")
         self.assertEqual(result["first_b"], 507844)
         self.assertEqual(result["nine_setting_accuracy_bounds"],
                          ["0.500797982007", "0.500797982008"])

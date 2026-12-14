@@ -10,6 +10,8 @@ Consider a source that emits independent copies of one of two specified two-qubi
 
 **Follow-up.** The [decision-event bound](event-bound.md) lowers the second example's ceiling to 68.74954%. The original calculation and all 72 rows remain below for comparison.
 
+**Unknown readout rate.** A [fixed rule for correlated ZZ errors](robust-parity.md) uses every pair and needs only an expected error budget and outcome independence. It has a different lower bound.
+
 ## Result at nine million pairs
 
 All columns use the same total number of independent pairs. A **ceiling** is an upper bound on the best possible average success for a specified class. The two strategies with reported performance are explicit procedures.
