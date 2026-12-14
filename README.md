@@ -8,7 +8,7 @@ Two quantum channels can have **28% average error** and **0.58 Bell fidelity**, 
 
 [**Inspect the 36-channel cost map**](https://andrsbv.github.io/six-state-boundary/?method=projected#study) · Start at the largest cost overrun. Select any cell, open it in the atlas, then simulate a fresh trace. Switch between the mixture and the projected band with the same seed. The study uses a separate Clopper–Pearson baseline.
 
-**Compare two channels on the map.** Pin A, select B and inspect the change in each basis error and in the margin D. Swap the two points to reverse the comparison. If you change the mean, the reference stays in the numerical readout and leaves the plot. The pin stays in this tab.
+[**Open a paired comparison**](https://andrsbv.github.io/six-state-boundary/?pin=0.23,0.28,0.33&seed=8) · The circle is A and the square is the reference B. Swap them to reverse the change in margin from −0.027 to +0.027. When the means differ, the atlas keeps the numerical differences and hides the reference marker. **Copy comparison** includes the two channels, zoom settings, seed, language and simulation method in the URL. Simulation progress resets on opening the link. Clear the pin to share just the current channel.
 
 ## Two pulses with identical fidelity. Which one would you use?
 

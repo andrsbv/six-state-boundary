@@ -37,15 +37,20 @@ code{background:#e6eef9}
 #atlas #map text{stroke:#132342}
 #atlas #map{border:0}
 #atlas #pin{pointer-events:none}
-#memory{margin:12px 0 0;padding-block:10px;border-block:1px solid var(--line);font:13px/1.5 var(--mono)}
+#memory{padding:12px clamp(10px,2vw,17px);border-top:1px solid #536781;font:13px/1.5 var(--mono)}
 #memory .tools{margin:0;gap:6px 13px}
-#memory button{font:600 14px Arial,sans-serif;min-height:32px;padding:5px 11px}
+#memory button{font:600 14px Arial,sans-serif;min-height:36px;padding:5px 11px;border-color:#9eb5d5}
+#memory button:hover{color:var(--ink);background:#eff6ff}
+#memory a{color:#d9ebff}
+#memory a:hover{color:#fff}
+#memory :focus-visible{outline-color:#ffb975}
+#memory output{color:#fff}
 #memory button:not([hidden]){display:inline-flex;align-items:center}
 #memory output{display:block;padding-top:7px;overflow-wrap:anywhere}
 #memory output[hidden]{display:none}
-#memory #hold{background:var(--blue);border-color:var(--blue);color:white}
-#memory #hold:hover{background:var(--ink)}
-#memoryHint{font:13px/1.35 Arial,sans-serif;color:var(--soft)}
+#memory #hold{background:#d7e9ff;border-color:#d7e9ff;color:var(--ink)}
+#memory #hold:hover{background:white}
+#memoryHint{font:14px/1.4 Arial,sans-serif;color:#c6d7ee}
 #pairing .eyebrow,.mapTitle>.eyebrow{letter-spacing:0;color:var(--blue);text-transform:none}
 #pairing{margin-top:30px}
 #pairing .match{border-color:var(--line)}

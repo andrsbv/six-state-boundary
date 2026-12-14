@@ -3,6 +3,7 @@ from pathlib import Path
 import re
 import shutil
 import sys
+from urllib.parse import urlsplit, parse_qs
 
 from playwright.sync_api import sync_playwright, expect
 
@@ -32,8 +33,32 @@ def check(browser, width):
     expect(page.locator("#fixedR")).to_have_text("1.68858 pp")
     expect(page.locator(".instruments a")).to_have_count(6)
     expect(page.locator(".instruments [aria-current]")).to_have_text("Atlas")
+    # Check the actual cascade, including legacy nav IDs moved into the dark bar.
+    def readable(selector):
+        ratios = page.locator(selector).evaluate_all("""nodes => nodes.map(node => {
+          function luminance(css) {
+            const [r, g, b] = css.match(/[0-9.]+/g).slice(0,3).map(Number)
+              .map(v => v / 255).map(v => v <= .04045 ? v/12.92 : ((v+.055)/1.055)**2.4);
+            return .2126*r + .7152*g + .0722*b;
+          }
+          let parent = node;
+          while (parent && getComputedStyle(parent).backgroundColor === "rgba(0, 0, 0, 0)")
+            parent = parent.parentElement;
+          const bg = luminance(getComputedStyle(parent).backgroundColor);
+          const fg = luminance(getComputedStyle(node).color);
+          return (Math.max(bg,fg)+.05)/(Math.min(bg,fg)+.05);
+        })""")
+        assert ratios and min(ratios) >= 4.5, (selector, ratios)
+
+    readable(".instruments a, #memoryHint, #hold")
     page.click("#hold")
     page.click("#B")
+    readable("#memory button, #pairLink, #deltas")
+    expect(page.locator("#share")).to_have_text("Copy comparison")
+    pair = page.locator("#pairLink").get_attribute("href")
+    assert len(parse_qs(urlsplit(pair).query)["pin"][0].split(",")) == 3
+    page.goto(pair)
+    expect(page.locator("#margin")).to_have_text("+0.01900")
     expect(page.locator("#deltas")).to_contain_text("ΔD +0.02700")
     expect(page.locator("#ghost rect")).to_have_count(1)
     page.click("#exchange")
@@ -41,9 +66,30 @@ def check(browser, width):
     page.press("#mean", "ArrowLeft")
     expect(page.locator("#ghost rect")).to_have_count(0)
     expect(page.locator("#deltas")).to_contain_text("Different mean")
+    page.goto(page.locator("#pairLink").get_attribute("href"))
+    expect(page.locator("#deltas")).to_contain_text("Different mean")
+    expect(page.locator("#ghost rect")).to_have_count(0)
     page.click("#A")
     page.click("#forget")
     expect(page.locator("#deltas")).to_be_hidden()
+    expect(page.locator("#pairLink")).to_be_hidden()
+    assert page.locator("#pairLink").get_attribute("href") is None
+    expect(page.locator("#share")).to_have_text("Copy link")
+    if width in (320, 1366):
+        page.goto(URL + "?pin=0.23,0.28,0.33&pinZoom=0&lang=es&seed=7&method=projected")
+        expect(page.locator("#deltas")).to_contain_text("ΔD −0,02700")
+        page.click("#exchange")
+        expect(page.locator("#zoom")).to_have_attribute("aria-pressed", "false")
+        page.goto(page.locator("#pairLink").get_attribute("href"))
+        expect(page.locator("#deltas")).to_contain_text("ΔD +0,02700")
+        expect(page.locator("#method")).to_have_value("projected")
+        expect(page.locator("#seed")).to_have_value("7")
+        fits()
+        for bad in ("0.5,0,0", "0,0", "1,,", "nan,0.2,0.2", "-0.1,0.1,0.2"):
+            page.goto(URL + "?pin=" + bad)
+            expect(page.locator("#pairLink")).to_be_hidden()
+            expect(page.locator("#margin")).to_have_text("−0.00800")
+        page.goto(URL)
     fits()
     page.click("#fixed")
     page.locator("#travel").press("Home")

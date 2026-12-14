@@ -38,7 +38,32 @@
 
   // A reference is a point on a specific mean-error slice. Its position
   // on a different slice would be misleading, so only show deltas there.
-  let reference = null;
+  // A pin is just the three error probabilities. Derive weights locally and
+  // reject unphysical triples without changing the independently parsed channel.
+  function readPin(raw) {
+    if (!raw || raw.length>120) return null;
+    const parts=raw.split(",");
+    if(parts.length!==3 || !parts.every(t=>/^(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(t))) return null;
+    const rates=parts.map(Number);
+    if (rates.some(t=>!Number.isFinite(t) || t<0 || t>.5)) return null;
+    const m=rates.reduce((a,b)=>a+b,0)/3;
+    try {
+      const w=S.weights(rates);
+      if(w.some(t=>t < -S.EPS || t > 1+S.EPS)) return null;
+      return {m,w:w.map(t=>clamp(t,0,1)),zoom:params.get("pinZoom")!=="0",rates};
+    } catch { return null; }
+  }
+  let reference = readPin(params.get("pin"));
+  function permalink() {
+    const target=new URL(location.href);
+    target.hash="";
+    target.search=new URLSearchParams({m,w:w.join(","),zoom:zoom?1:0,seed,method:$("method").value,lang:es?"es":"en"});
+    if(reference) {
+      target.searchParams.set("pin",reference.rates.join(","));
+      if(!reference.zoom) target.searchParams.set("pinZoom","0");
+    }
+    return target.href;
+  }
   const snapshot = () => ({m, w:w.slice(), zoom, rates:q.slice()});
   $("hold").onclick = () => { reference=snapshot(); comparison(); };
   $("forget").onclick = () => {
@@ -57,6 +82,11 @@
     const saved=reference;
     $("ghost").replaceChildren();
     $("memoryHint").hidden=!!saved;
+    $("link").hidden=true;
+    $("pairLink").hidden=!saved;
+    if (saved) $("pairLink").href=permalink();
+    else $("pairLink").removeAttribute("href");
+    text("share", saved ? tr("Copy comparison","Copiar comparación") : tr("Copy link","Copiar enlace"));
     for(const id of ["exchange","forget","deltas"]) $(id).hidden=!saved;
     text("hold",saved ? tr("Replace pin","Volver a fijar") : tr("Pin channel","Fijar referencia"));
     if(!saved) { text("deltas",""); return; }
@@ -173,8 +203,7 @@
       (s.min>0 ? tr("Every physical channel at this mean has positive margin.","Todo canal físico con esta media tiene margen positivo.") :
         tr("Every physical channel at this mean has negative margin.","Todo canal físico con esta media tiene margen negativo.")) :
       tr("At this mean D turns positive when the largest basis error exceeds ","Para esta media D se vuelve positivo si el mayor error supera el ")+f(100*s.root,4)+"%.");
-    text("sampleRates",percent(q)); $("link").hidden=true;
-    text("share",tr("Copy link","Copiar enlace"));
+    text("sampleRates",percent(q));
     map(s,d);
     sensitivity();
     if(reset) run=S.experiment(q,seed,$("method").value);
@@ -356,14 +385,13 @@
     setTimeout(()=>URL.revokeObjectURL(a.href),2000);
   };
   $("share").onclick=async()=>{
-    const target=new URL(location.href);
-    target.hash="";
-    target.search=new URLSearchParams({m,w:w.join(","),zoom:zoom?1:0,seed,method:$("method").value,lang:es?"es":"en"});
+    const target=permalink();
     try{
-      await navigator.clipboard.writeText(target.href);
-      text("share",tr("Link copied","Enlace copiado"));
+      await navigator.clipboard.writeText(target);
+      if (target===permalink()) text("share",tr("Link copied","Enlace copiado"));
     }catch{
-      $("link").value=target.href;$("link").hidden=false;$("link").select();
+      if (target!==permalink()) return;
+      $("link").value=target;$("link").hidden=false;$("link").select();
     }
   };
 

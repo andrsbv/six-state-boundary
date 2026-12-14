@@ -94,13 +94,13 @@ footer{font-size:12px;padding:25px 0 38px;color:var(--quiet)}
 }
 #map text{fill:#ebf5ea;paint-order:stroke;stroke:#103e3e;stroke-width:3px}
 #map{border:0}
-#atlas figure{background:#0a2728;color:#e6f6ee;align-self:start}
-#atlas figure .topline{padding:9px 17px 0;color:#e6f6ee}
-#atlas figure .textbutton{color:#9de9d4}
+#atlas figure{background:#101e36;color:#f3f7ff;align-self:start}
+#atlas figure .topline{padding:10px 17px 0;color:#f3f7ff}
+#atlas figure .textbutton{color:#c3dfff}
 #atlas .legend{padding:0 17px}
-#atlas .pos:before{border-color:#9de9d4}
+#atlas .pos:before{border-color:#c3dfff}
 #atlas .neg:before{border-color:#ffcb81}
-#atlas figcaption{padding:0 17px 15px;color:#b4ccc4}
+#atlas figcaption{padding:0 17px 15px;color:#c3d4ed}
 #atlas .inspector{padding:4px 0}
 #grid{display:grid;grid-template-columns:40px repeat(9,minmax(0,1fr));gap:3px;margin-top:10px}
 #grid b,#grid button{font:13px/1 var(--mono);text-align:center;align-content:center}
@@ -179,7 +179,7 @@ footer{font-size:12px;padding:25px 0 38px;color:var(--quiet)}
 #sample .topline label{letter-spacing:.025em}
 @media(max-width:420px){#seed{width:95px}.tools{gap:9px}.textbutton{font-size:12px}}
 
-nav #audit{color:var(--blue);font-weight:650;text-decoration:underline}
+header nav #audit{color:var(--blue);font-weight:650;text-decoration:underline}
 @media(max-width:890px){nav{gap:14px}}
 @media(max-width:700px){header{flex-wrap:wrap;gap:12px}nav{width:100%;justify-content:space-between;gap:8px;flex-wrap:wrap}}
 @media(max-width:415px){nav a:nth-child(5){display:none}}
