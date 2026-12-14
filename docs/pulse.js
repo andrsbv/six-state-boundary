@@ -61,9 +61,9 @@
     $("angle").textContent = deg(g);
     $("maxAngle").textContent = deg(3000);
     const magnitude = item.error[1] === 0 ? "0" :
-      item.error[0]+"–"+item.error[1]+" × 10⁻¹²";
-    $("matchHint").textContent = tr("Both pulses have the same maximum infidelity of ",
-      "Ambos pulsos tienen la misma infidelidad máxima de ")+magnitude+".";
+      "("+item.error[0]+"–"+item.error[1]+")\u00a0×\u00a010⁻¹²";
+    $("matchHint").textContent = tr("Both pulses have a maximum infidelity of ",
+      "Ambos pulsos tienen una infidelidad máxima de ")+magnitude+".";
     chart("turn", tr("Rotation only","Solo giro")+" · "+deg(2*g), item.rotation);
     chart("tilt", tr("Axis only","Solo eje")+" · "+deg(g), item.tilt);
     $("xy").textContent = tr("Ideal XY ≥ ","XY ideal ≥ ")+lower(xy);

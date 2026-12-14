@@ -10,13 +10,13 @@ h2{font:normal 29px/1.15 Georgia,serif;letter-spacing:-.024em}
 #angle{display:block;font:22px/1.5 var(--mono)}
 #level{cursor:pointer;width:100%;display:block;accent-color:var(--blue);margin:2px 0 0}
 .ends{padding-top:1px}
-#matchHint{margin-top:10px}
+#matchHint{margin-top:10px;text-wrap:pretty}
 .match{margin:0;border-top:1px solid;padding-top:13px;--xy:46%;--cap:50%}
 .match figcaption{font-size:16px}
 .scale,.caption,.markers,.legend,.mapTitle,.answer{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
 .scale,.caption span,.markers{font:13px/1.4 var(--mono)}
 .scale{color:var(--soft);margin:18px 0 0;flex-wrap:nowrap}
-.scale span{width:0;display:flex;justify-content:center}
+.scale span{width:0;display:flex;justify-content:center;white-space:nowrap}
 .scale span:first-child{justify-content:start}.scale span:last-child{justify-content:end}
 .measure{position:relative;display:flex;flex-direction:column-reverse;padding-top:4px}
 .track{height:34px;position:relative;border-block:1px solid var(--line);background:linear-gradient(to right,var(--line) 1px,transparent 1px) left /20% 100%;border-right:1px solid var(--line)}
@@ -31,7 +31,7 @@ h2{font:normal 29px/1.15 Georgia,serif;letter-spacing:-.024em}
 .markers span{padding-left:8px;border-left:2px solid}
 #xy{border-style:none none none dashed}
 #meaning{font:21px/1.28 Georgia,serif;margin:8px 0 10px;text-wrap:pretty}
-#model{padding:12px 0;border-block:1px solid;font-size:15px}
+#model{padding:12px 0;text-wrap:pretty;border-block:1px solid;font-size:15px}
 #map{padding:25px 0}
 .mapTitle{margin-bottom:14px}
 .workspace{grid-template-columns:minmax(0,53fr) minmax(0,41fr)}
@@ -51,7 +51,7 @@ h2{font:normal 29px/1.15 Georgia,serif;letter-spacing:-.024em}
 .legend>span{display:flex;align-items:center;gap:6px}
 .legend b{display:grid;place-items:center;min-height:18px;width:23px}
 #reading{border-top:2px solid;padding-top:13px}
-#reading h2{margin:9px 0 12px}
+#reading h2{margin:9px 0 12px;font-size:27px;line-height:1.16}
 dl{margin:17px 0}
 dl div{display:flex;align-items:baseline;justify-content:space-between;gap:3px 12px;flex-wrap:wrap;border-top:1px solid var(--line);padding:9px 0}
 dl div:last-child{border-bottom:1px solid var(--line)}
@@ -94,4 +94,5 @@ summary{cursor:pointer;font-size:17px;color:var(--blue);font-weight:bold}
  .caption{margin-bottom:9px}
  .match figcaption{font-size:15px}
  .scale{font-size:11px}
+ .scale span:nth-child(2),.scale span:nth-child(4){visibility:hidden}
 }

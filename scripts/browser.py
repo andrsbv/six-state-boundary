@@ -601,6 +601,19 @@ def check_pulse(page, width, fits):
     page.click("#lang")
     expect(page.locator("#angle")).to_have_text("0,003°")
     expect(page.locator("#probability")).to_contain_text("50,0317 %")
+    # A space before the percent sign in Spanish must not split a tick label.
+    assert page.locator(".scale").evaluate("""el => {
+      const rows = Array.from(el.children).filter(t => getComputedStyle(t).visibility !== "hidden");
+      let right = -Infinity;
+      return rows.every(t => {
+        const range = document.createRange();
+        range.selectNodeContents(t);
+        const rect = range.getBoundingClientRect();
+        const ok = rect.height <= parseFloat(getComputedStyle(t).lineHeight)+1 && rect.left > right;
+        right = rect.right;
+        return ok;
+      });
+    }"""), width
     page.click("#counterPanel summary")
     expect(page.locator("#decision")).to_contain_text("A · Puntaje 7050000")
     page.fill("#pp", "3320270")
