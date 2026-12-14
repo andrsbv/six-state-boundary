@@ -15,6 +15,8 @@ The [adaptive separable ceiling](event-bound.md) for these two alternatives is *
 
 This extension was developed after examining the [earlier grid](https://github.com/andrsbv/six-state-boundary/blob/9155fe3399f1cc52d8afdd75b519f2b6eb23fa67/experiments/parity.csv). Four of the 18 bounds are inconclusive, including every one-step comparison. No hardware data or secret key enters the calculation.
 
+For a physically different error source, see the [joint analyzer with an unknown rotation](axis-drift.md). That model requires ideal ZZ readout.
+
 ## One decision for every pattern
 
 Use the [two-qubit family and joint projectors](parity.md#2-an-attainable-procedure). For each independent pair let $Z_i$ and $X_i$ denote the ideal ZZ and XY **signs**, respectively. Conditional on one source parameter $e=h/250000$ for the entire run, their joint law is

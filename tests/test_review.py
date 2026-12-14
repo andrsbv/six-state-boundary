@@ -29,6 +29,9 @@ class TestReview(unittest.TestCase):
 
     def test_review_packet(self):
         result = review()
+        axis = result["axis_drift_at_three_degrees"]
+        self.assertEqual(axis["controlled_lo"], "0.694956128869")
+        self.assertEqual(axis["controlled_hi"], "0.695952832500")
         self.assertEqual(result["fixed_rule_25_percent_budget"]["fixed_rule_lo"],
                          "0.690991971842")
         self.assertEqual(result["first_b"], 507844)

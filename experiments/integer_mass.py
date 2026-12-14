@@ -84,6 +84,9 @@ def decimal_bounds(lo, hi, digits=12):
     scale = 10**digits
 
     def render(units):
-        return f"{units//scale}.{units%scale:0{digits}d}"
+        # Split the magnitude only after rounding the signed endpoint.
+        sign = "-" if units < 0 else ""
+        whole, part = divmod(abs(units), scale)
+        return f"{sign}{whole}.{part:0{digits}d}"
 
     return [render(lo*scale//1), render(-((-hi*scale)//1))]
