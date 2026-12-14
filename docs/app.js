@@ -440,6 +440,7 @@
   };
 
   function translate(){
+    $("rotation").href=es?"axis.html?lang=es":"axis.html";
     $("controls").href=es?"crossbasis.html?lang=es":"crossbasis.html";
     document.documentElement.lang=es?"es":"en";
     for(const [node,en] of translations)node.textContent=es?node.dataset.es:en;

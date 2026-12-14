@@ -231,6 +231,7 @@ def check(browser, width):
     fits()
     check_crosscheck(page, width, fits)
     check_parity(page, width, fits)
+    check_axis(page, width, fits)
     page.close()
     print("Offline interaction and CSV replay OK at", width)
 
@@ -488,6 +489,69 @@ def check_parity(page, width, fits):
             assert classify(n, gap, counts)[1] == "A"
     page.goto(url + "?n=0&gap=3&bound=unknown&flip=99")
     expect(page.locator("#lead")).to_have_text("≥ 2.0173 pp")
+    fits()
+
+
+def check_axis(page, width, fits):
+    """Check all region changes, independent evidence and offline sharing."""
+    page.click("#lang")
+    page.click("#axisStudy")
+    expect(page.locator("#range")).to_have_text("69,4956 % – 69,5953 %")
+    expect(page.locator("#bare")).to_have_text("≤ 68,0738 %")
+    expect(page.locator("#decision")).to_contain_text("Elige B")
+    expect(page.locator("#replayCommand")).to_contain_text("--counts 3320293 3249707 1250293 1179707")
+    fits()
+    page.click("#zero")
+    expect(page.locator("#decision")).to_contain_text("Elige A")
+    page.click("[data-stop=win]")
+    expect(page.locator("#slider")).to_have_value("3769")
+    expect(page.locator("#range")).to_have_text("≥ 68,749560 %")
+    page.press("#slider", "ArrowRight")
+    expect(page.locator("#range")).to_have_text("3,769° – 3,941°")
+    page.click("[data-stop=loss]")
+    expect(page.locator("#conclusion")).to_contain_text("Gana")
+    page.click("[data-stop=blind]")
+    expect(page.locator("#decision")).to_contain_text("Al azar")
+    expect(page.locator("#range")).to_have_text("50 %")
+    fits()
+    page.fill("#degrees", "3.85")
+    page.press("#degrees", "Enter")
+    expect(page.locator("#command")).to_contain_text("--mdeg 3850")
+    page.fill("#pp", "1234567")
+    expect(page.locator("#decision")).to_contain_text("Ingresa enteros")
+    expect(page.locator("#replayCommand")).to_be_hidden()
+    page.click("#lang")
+    expect(page.locator("#decision")).to_contain_text("Enter whole counts")
+    link = page.locator("#share").get_attribute("href")
+    assert "mdeg=3850" in link and "1234567" not in link and "counts" not in link
+    page.goto(link)
+    expect(page.locator("#conclusion")).to_have_text("Crossing unresolved")
+    expect(page.locator("#decision")).to_contain_text("Choose")
+    page.click("[data-n='1000000']")
+    page.click("[data-gap='1']")
+    expect(page.locator("#range")).to_have_text("50%")
+    page.click("#three")
+    expect(page.locator("#decision")).to_have_text("Fair guess · overlapping sources")
+    fits()
+    if width in (320, 1366):
+        observations = page.evaluate("""() => {
+          const output = [];
+          for (const n of document.querySelectorAll("[data-n]")) {
+            n.click();
+            for (const g of document.querySelectorAll("[data-gap]")) {
+              g.click();
+              for (const stop of ["win","loss","blind"]) {
+                document.querySelector("[data-stop="+stop+"]").click();
+                output.push(document.body.dataset.result);
+                if (document.documentElement.scrollWidth > innerWidth + 1) throw Error("overflow");
+              }
+            }
+          }
+          return output;
+        }""")
+        assert observations == ["win", "loss", "blind"]*18
+    page.click("#home")
+    expect(page.locator("#rotation")).to_have_attribute("href", "axis.html")
     fits()
 
 

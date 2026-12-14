@@ -2,7 +2,7 @@
 
 A small rotation can put a large background correlation in the same channel as a weak signal. A fair, private choice between doing nothing and applying a Pauli Y reverses the sign of that background. The remaining attenuation is quadratic in a small angle.
 
-[Design record](https://github.com/andrsbv/six-state-boundary/blob/ac586d7f23af112fcf2489f8cb56b53595d62771/docs/axis-plan.md) · [18 comparisons](../experiments/axis-drift.csv) · [Implementation](../experiments/axis_drift.py) · [Independent checks](../experiments/test_axis_study.py)
+[**Open the calibration map**](https://andrsbv.github.io/six-state-boundary/axis.html) · [Abrir en español](https://andrsbv.github.io/six-state-boundary/axis.html?lang=es) · [Design record](https://github.com/andrsbv/six-state-boundary/blob/ac586d7f23af112fcf2489f8cb56b53595d62771/docs/axis-plan.md) · [18 comparisons](../experiments/axis-drift.csv) · [Implementation](../experiments/axis_drift.py) · [Independent checks](../experiments/test_axis_study.py)
 
 ## What the numbers mean
 
@@ -120,6 +120,8 @@ python -m unittest discover -s tests -p 'test_axis_drift.py' -v
 ```
 
 Angles are in millidegrees. Counts are synthetic in the example. Supply **all** pairs after fair private control and ZZ correction, in order $(++,+-,-+,--)$ with ZZ first. The example selects A. The natural log likelihood ratio for B over A is about −0.02926. This is weak evidence. The program encloses each $\log(1+x)$ with seven terms and a tail bounded by $|x|^8/[8(1-|x|)]$. It returns `undetermined` when rounding cannot settle the sign, or `fair_guess` on overlap. A table cannot prove the pulse sequence was private or calibrated.
+
+The [offline browser test](axis-test.js) uses integer numerators and denominators for the cosine sums, then rounds each log term out at 24 decimal places. Only the displayed score is converted to floating point. [288 cross-checks](../tests/test_axis_browser.py) compare decisions and both endpoints against the Python calculation. The map uses the published bounds at 3° and monotone guarantees from neighboring witnesses at other angles. The command shown below the map recomputes bounds at the selected tolerance. Counts never enter a shared link.
 
 With the [research dependencies](../experiments/requirements.txt), run `python -m unittest discover -s experiments -p 'test_axis_study.py' -v`. It reconstructs the matrices, enumerates short records, tests a history-dependent policy, checks both ambiguity constructions and recomputes large probabilities by summing the opposite binomial tail in SciPy.
 

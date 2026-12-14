@@ -10,6 +10,8 @@ Two quantum channels can have **28% average error** and **0.58 Bell fidelity**, 
 
 ## How far can an analyzer drift?
 
+[**Explore the calibration map**](https://andrsbv.github.io/six-state-boundary/axis.html) · [Abrir en español](https://andrsbv.github.io/six-state-boundary/axis.html?lang=es) · [Inspect an unresolved angle](https://andrsbv.github.io/six-state-boundary/axis.html?mdeg=3850)
+
 A **0.011°** tolerance is enough to push the best guaranteed accuracy of the fixed joint analyzer below ideal XY. Add a private coin and a trusted local Pauli Y operation. With exactly the same nine million pairs, even a **3°** tolerance leaves the optimal guaranteed accuracy between **69.4956% and 69.5953%**, above the **68.7496%** ideal adaptive separable ceiling.
 
 The comparison uses indices 3881 and 3962 with equal priors. The axis error can vary from pair to pair and the two sources can have different worst schedules. The device cannot react to the private coin. At **11.606°** the worst cases become indistinguishable for this analyzer, regardless of sample size.

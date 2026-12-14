@@ -35,6 +35,7 @@ def main():
             raise SystemExit(f"Refresh {data.DEST.name} with python scripts/assets.py")
         if not check:
             data.DEST.write_text(expected, encoding="ascii")
+    refresh("axis.html", ("basis.css", "axis.css", "parity-data.js", "axis-test.js", "axis.js"), check)
     refresh("parity.html", ("basis.css", "parity.css", "parity-data.js", "parity.js"), check)
     refresh("crossbasis.html", ("basis.css", "basis-data.js", "conditional.js", "resolution.js", "basis.js"), check)
     refresh("index.html", ("model.js", "app.js", "style.css"), check)

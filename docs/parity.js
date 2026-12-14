@@ -204,6 +204,7 @@
     $("lang").textContent = tr("ES", "EN");
     $("lang").setAttribute("aria-label", tr("Cambiar a español", "Switch to English"));
     $("home").href = "index.html?lang=" + lang;
+    $("axisStudy").href = "axis.html?lang=" + lang + "&n=" + state.n + "&gap=" + state.gap;
     $("previous").href = "crossbasis.html?lang=" + lang + "&source=xy&h=3921&k=1.05095#resolution";
     for (const [key, group] of Object.entries(buttons)) {
       for (const el of group) el.setAttribute("aria-pressed", String(state[key] === el.dataset[key]));
