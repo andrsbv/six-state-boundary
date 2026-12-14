@@ -6,9 +6,10 @@ from math import ceil, sqrt
 import unittest
 
 import numpy as np
-from scipy.stats import binom
+from scipy.stats import binom, norm
 
-from parity import (BUDGETS, FLIPS, GAPS, OUTPUT, grid, separable_ceiling)
+from parity import (BUDGETS, EVENTS, FLIPS, GAPS, OUTPUT, cdf_upper, event_ceiling,
+                    event_grid, grid, separable_ceiling)
 from test_xy_study import I, X, Y, Z, density
 
 EYE = np.eye(4)
@@ -88,6 +89,63 @@ class TestParityStudy(unittest.TestCase):
                 self.assertGreater(value, float(row["adaptive_separable_hi"])+1e-9)
         self.assertEqual(separated, 37)
 
+    def test_decision_event_ceiling_and_all_comparisons(self):
+        self.assertEqual(event_grid(), EVENTS.read_text(encoding="ascii"))
+        with EVENTS.open(encoding="ascii") as f:
+            caps = {(int(d["copies"]), int(d["gap"])): float(d["event_hi"])
+                    for d in csv.DictReader(f)}
+        self.assertEqual(set(caps), set(itertools.product(BUDGETS, GAPS)))
+        # Direct numerical integration of the reference normal CDF with
+        # the rational envelope for its density at zero.
+        from scipy.integrate import quad
+        for (n, gap), hi in caps.items():
+            delta = gap/250000
+            z = 1.002*sqrt(n+1)*delta/2
+            penalty = (2+2*.798*1.002)*(1+ceil(np.log2(n)))*delta/48
+            area = quad(lambda t: np.exp(-t*t/2), 0., z)[0]
+            self.assertGreaterEqual(hi, norm.cdf(z)+penalty)
+            self.assertAlmostEqual(hi, .5+.399*area+penalty, delta=1e-9)
+        wins = recovered = losses = 0
+        with OUTPUT.open(encoding="ascii") as f:
+            for row in csv.DictReader(f):
+                hi = caps[int(row["copies"]), int(row["gap"])]
+                self.assertLessEqual(hi, float(row["adaptive_separable_hi"]))
+                self.assertGreaterEqual(hi, float(row["xy_hi"]))
+                if float(row["pair_lo"]) > hi:
+                    wins += 1
+                    recovered += int(row["comparison"] == "inconclusive")
+                    self.assertLess(int(row["flip_percent"]), 50)
+                else:
+                    self.assertEqual(int(row["flip_percent"]), 50)
+                    self.assertLess(float(row["pair_hi"]), float(row["xy_lo"]))
+                    losses += 1
+        self.assertEqual((wins, recovered, losses), (54, 17, 18))
+        for numerator in range(201):
+            z = Fraction(numerator, 100)
+            self.assertGreaterEqual(float(cdf_upper(z)), norm.cdf(float(z)))
+
+    def test_shifted_score_for_adaptive_thresholds(self):
+        # Compute every transcript in a non-IID tree. Choose each angle
+        # using only past signs, independently of the true parameter.
+        for n in (3, 7, 11):
+            path = np.arange(2**n)
+            prob, score = np.ones_like(path, dtype=float), np.zeros_like(path, dtype=float)
+            for i in range(n):
+                angle = 1.5 + .35*np.sin(path % (2**i))
+                sign = 1-2*((path >> i) % 2)
+                w = sign*np.sin(angle)
+                factor = 1+sign*.46*np.cos(angle)+.015686*w
+                prob *= factor/2
+                score += w/factor
+            self.assertAlmostEqual(prob.sum(), 1.)
+            self.assertAlmostEqual(prob@score, 0.)
+            c = 1.002*sqrt(n+1)
+            penalty = (2+2*.798*1.002)*(1+ceil(np.log2(n)))/24
+            for l in np.linspace(-3*c, 3*c, 31):
+                observed = prob@np.maximum(score-l, 0)
+                upper = c*norm.pdf(l/c)-l*norm.sf(l/c)+penalty
+                self.assertLessEqual(observed, upper)
+
     def test_separable_effect_scores(self):
         # Include mixed product effects, the extremal Pauli axes and random
         # directions. Direct matrix derivatives supply the observed scores.
@@ -118,8 +176,9 @@ class TestParityStudy(unittest.TestCase):
                 corr = .46*np.cos(angle)+np.outer([a/250000, b/250000], np.sin(angle))
                 probs = np.hstack([probs*(1+corr)/2, probs*(1-corr)/2])
             np.testing.assert_allclose(probs.sum(axis=1), 1)
-            self.assertLessEqual(np.max(probs, axis=0).sum()/2,
-                                 float(separable_ceiling(depth, a, b)))
+            observed = np.max(probs, axis=0).sum()/2
+            self.assertLessEqual(observed, float(separable_ceiling(depth, a, b)))
+            self.assertLessEqual(observed, float(event_ceiling(depth, a, b)))
         # The bound in the paper uses conservative rational constants.
         self.assertLess(sqrt(2/np.pi), .798)
         self.assertLess(2/np.sqrt(2*np.pi*np.e), .5)

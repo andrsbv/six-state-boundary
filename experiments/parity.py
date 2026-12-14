@@ -23,6 +23,7 @@ GAPS = (1, 41, 81, 121, 161, 241)
 BUDGETS = (1_000_000, 4_000_000, 9_000_000)
 FLIPS = (0, 10, 25, 50)
 OUTPUT = Path(__file__).with_name("parity.csv")
+EVENTS = OUTPUT.with_name("event-bounds.csv")
 
 
 def ceil_sqrt(n):
@@ -30,8 +31,8 @@ def ceil_sqrt(n):
     return root + int(root*root < n)
 
 
-def separable_ceiling(n, a, b):
-    """Upper bound for finite classical decision trees of separable pair POVMs."""
+def comparison_terms(n, a, b):
+    """Outward constants for the two bounds in docs/parity.md and docs/event-bound.md."""
     if (any(type(i) is not int for i in (n, a, b))
             or n <= 0 or not 0 <= a < b <= 4042):
         raise ValueError("bound requires n > 0 and 0 <= a < b <= 4042")
@@ -43,8 +44,32 @@ def separable_ceiling(n, a, b):
         raise ArithmeticError("score bounds outside the proved range")
     harmonic = 1+(n-1).bit_length()
     root = F(ceil_sqrt((n+1)*10**18), 10**9)
-    absolute_score = g*s*root + (2+2*g*s)*harmonic/12
-    return min(F(1), F(1, 2)+F(b-a, 4*BASE)*absolute_score)
+    z = s*root*F(b-a, 2*BASE)
+    penalty = (2+2*g*s)*harmonic*F(b-a, 48*BASE)
+    return z, penalty
+
+
+def separable_ceiling(n, a, b):
+    """Original integrated absolute-score bound."""
+    z, penalty = comparison_terms(n, a, b)
+    return min(F(1), F(1, 2)+F(399, 1000)*z+penalty)
+
+
+def cdf_upper(z):
+    """Rational upper bound on Phi(z). Integrate the even Taylor upper sum."""
+    if not isinstance(z, F) or not 0 <= z <= 2:
+        raise ValueError("need a rational argument in [0, 2]")
+    total = term = z
+    for k in range(1, 13):
+        term *= -z*z/(2*k)
+        total += term/(2*k+1)
+    return min(F(1), F(1, 2)+F(399, 1000)*min(z, total))
+
+
+def event_ceiling(n, a, b):
+    """Bound the final decision event by shifting the smoothing argument."""
+    z, penalty = comparison_terms(n, a, b)
+    return min(F(1), cdf_upper(z)+penalty)
 
 
 @dataclass(frozen=True)
@@ -162,6 +187,33 @@ def grid():
     return stream.getvalue()
 
 
+def event_comparison(row):
+    cap = event_ceiling(row["copies"], row["a"], row["b"])
+    hi = decimal_bounds(cap, cap)[1]
+    if F(row["xy_lo"]) > F(hi):
+        raise ArithmeticError("all-XY exceeds the event bound")
+    if F(row["pair_lo"]) > F(hi):
+        status = "separated"
+    elif F(row["pair_hi"]) < F(row["xy_lo"]):
+        status = "xy_better"
+    else:
+        status = "inconclusive"
+    return dict(event_hi=hi, event_comparison=status)
+
+
+def event_grid():
+    """Keep the follow-up separate from the original 72 rows."""
+    stream = StringIO()
+    writer = csv.writer(stream, lineterminator="\n")
+    writer.writerow(["copies", "gap", "a", "b", "event_hi"])
+    for n in BUDGETS:
+        for gap in GAPS:
+            a, b = Design(n, gap).indices
+            cap = event_ceiling(n, a, b)
+            writer.writerow([n, gap, a, b, decimal_bounds(cap, cap)[1]])
+    return stream.getvalue()
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     actions = p.add_mutually_exclusive_group()
@@ -176,17 +228,18 @@ def main():
     if args.check or args.write:
         if any(x is not None for x in (args.copies, args.gap, args.flip, args.counts)):
             p.error("grid mode takes no custom inputs")
-        text = grid()
-        if args.write:
-            OUTPUT.write_text(text, encoding="ascii", newline="\n")
-        if OUTPUT.read_text(encoding="ascii") != text:
-            raise SystemExit("parity.csv differs from the recomputed grid")
-        print(len(text.splitlines())-1, "designs checked")
+        for path, text in [(OUTPUT, grid()), (EVENTS, event_grid())]:
+            if args.write:
+                path.write_text(text, encoding="ascii", newline="\n")
+            if path.read_text(encoding="ascii") != text:
+                raise SystemExit(f"{path.name} differs from the recomputed grid")
+            print(path.name, len(text.splitlines())-1, "rows checked")
         return
     try:
         spec = Design(**{k: v for k, v in vars(args).items()
                          if k in ("copies", "gap", "flip") and v is not None})
         result = record(spec)
+        result.update(event_comparison(result))
         if args.counts is not None:
             result.update(retained_counts=args.counts, decision=spec.classify(*args.counts))
         print(json.dumps(result, indent=2))

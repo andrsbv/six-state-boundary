@@ -78,6 +78,8 @@ $$
 
 The lower side is attainable by using all copies for XY and applying the previous rule at $n=M$ (50.239393% correct to the digits shown). This strategy sacrifices the other settings. It cannot simultaneously perform the nine-setting diagnostic. The upper side comes from a fidelity inequality and need not be tight. We do not know the exact collective optimum.
 
+**Later improvement.** A [joint measurement within each pair](parity.md) now improves the attainable lower endpoint to 50.2692045314% for the same alternatives and budget. The previous interval records what the all-XY comparison alone established. The unrestricted upper bound is unchanged.
+
 ### Derivation and rounding
 
 Use **root fidelity** $F=\|\sqrt{\rho_A}\sqrt{\rho_B}\|_1$. For direct sums in the same block decomposition, the trace norms add. For a pair of positive two-dimensional blocks $R,S$, the two singular values of $\sqrt R\sqrt S$ give

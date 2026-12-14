@@ -22,9 +22,10 @@ Keep the commit ID and JSON together. The command exits with an error if the pri
 | Two physical states have the same matched data | At K = 1.05095, h = 3921 gives `positive` and h = 3922 gives `incompatible` | Trace the [two-qubit projectors](experiments/test_xy_study.py). A change outside XY or a negative eigenvalue would invalidate the example. |
 | The full nine-setting likelihood has one sufficient count | Choose B from 507844 XY agreements onward. Accuracy lies in [0.500797982007, 0.500797982008]. | Derive the likelihood without reducing the observations first. Check both signs at the cutoff. A better equal-prior decision on the same measurement contradicts this claim. |
 | One control flags roughly half the time near this step | Given both margins balanced, the rates are 0.49921036 and 0.50080633. | Recompute the inclusive tails at the allowed odds endpoints. A probability-ordered two-sided test answers a different question. Keep the [random-margin experiment](experiments/detection-data/random-margins.csv) separate. |
-| Arbitrary joint measurements have limited headroom | At nine million IID copies, the optimum is above 50.239% and below 50.338%. | Verify the factor of two in trace distance, the **unsquared** fidelity convention and the total number of copies. Compare to a direct Helstrom calculation at small copy counts. |
+| Arbitrary joint measurements have limited headroom | At nine million IID copies, the optimum is above 50.269% and below 50.338%. | Verify the factor of two in trace distance, the **unsquared** fidelity convention and the total number of copies. Compare to a direct Helstrom calculation at small copy counts. |
+| An entangled measurement within each pair can beat the adaptive separable ceiling | At 3881 vs 3962, the pair rule reaches 70.7669%, above a ceiling of 68.7496%. | Check the [conditional variance bound](docs/parity.md#one-pair-score), the [shifted Taylor remainder](docs/event-bound.md#proof) and the assumption of classical memory between pairs. |
 
-The quick command covers the two deterministic decisions, the likelihood ordering, both discrimination brackets and one published classification row. The matrix, window and simulation checks require the research tests below.
+The quick command covers the two deterministic decisions, the likelihood ordering, both discrimination brackets, the two ideal pair comparisons and one published classification row. The matrix, window and simulation checks require the research tests below.
 
 ### Why the quick check is different
 
@@ -42,6 +43,9 @@ python -m unittest discover -s tests -p 'test_review.py' -v
 python -m unittest discover -s experiments -p 'test_xy_study.py' -v
 python -m unittest discover -s experiments -p 'test_detection.py' -v
 python -m unittest discover -s experiments -p 'test_quantum_limit.py' -v
+python experiments/parity.py --check
+python -m unittest discover -s tests -p 'test_parity.py' -v
+python -m unittest discover -s experiments -p 'test_parity_study.py' -v
 ```
 
 The detection tests recompute all 122 rows, including 8192 multinomial draws. Counts and cutoffs must agree exactly. The numerical CSV comparator uses relative tolerance $10^{-9}$ with an absolute allowance of $10^{-12}$ only on log probabilities. The primary accuracy is checked separately to absolute tolerance $10^{-10}$. The [complete suite](README.md#reproduce-and-contribute) also exercises the sequential studies, published tables and browser math.

@@ -9,6 +9,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from experiments.integer_mass import Binomial, decimal_bounds  # noqa: E402
+from experiments.parity import Design, event_ceiling, success  # noqa: E402
 from experiments.quantum_limit import accuracy_ceiling  # noqa: E402
 from sixstate import __version__, crosscheck  # noqa: E402
 from sixstate.crossbasis import read_settings  # noqa: E402
@@ -58,17 +59,30 @@ def review():
         require(report["decision"] == expected, f"unexpected table decision at {h}")
         decisions[str(h)] = report["decision"]
 
-    feasible_lo, _ = accuracy_bounds(9_000_000, 4_570_588)
+    xy = accuracy_bounds(9_000_000, 4_570_588)
+    comparisons = {}
+    for gap in (1, 81):
+        design = Design(gap=gap)
+        achieved = success(design)
+        ceiling = event_ceiling(design.copies, *design.indices)
+        require(achieved[0] > ceiling, f"no separation for gap {gap}")
+        comparisons[str(gap)] = {
+            "adaptive_separable_ceiling": decimal_bounds(ceiling, ceiling)[1],
+            "joint_parity_accuracy": decimal_bounds(*achieved),
+        }
+    feasible_lo = Fraction(comparisons["1"]["joint_parity_accuracy"][0])
     cap = accuracy_ceiling(3921, 3922, 9_000_000)
-    require(Fraction("0.50239") < feasible_lo <= cap < Fraction("0.50338"),
+    require(xy[1] < Fraction("0.502692") < feasible_lo <= cap < Fraction("0.50338"),
             "collective success outside the published bracket")
     return {"software": __version__, "classification_sha256": hashlib.sha256(
                 REFERENCE.read_bytes()).hexdigest(),
             "expected_table_decisions": decisions, "first_b": cutoff,
             "nine_setting_accuracy_bounds": decimal_bounds(lo, hi),
+            "all_xy_accuracy_bounds": decimal_bounds(*xy),
+            "pair_comparisons": comparisons,
             "arbitrary_measurement_bounds": decimal_bounds(feasible_lo, cap),
             "copies": 9_000_000, "priors": ["1/2", "1/2"],
-            "scope": "Internal arithmetic checks for two specified IID states."}
+            "scope": "Internal checks for two contrasts of specified IID states."}
 
 
 if __name__ == "__main__":

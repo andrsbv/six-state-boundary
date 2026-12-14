@@ -6,6 +6,8 @@ Consider a source that emits independent copies of one of two specified two-qubi
 
 [Design record before numerical evaluation](https://github.com/andrsbv/six-state-boundary/blob/4ed348eaf91649f281a546e52d7b1a078f0c2abf/docs/parity-plan.md) · [All 72 comparisons](../experiments/parity.csv) · [Integer calculation](../experiments/parity.py) · [Checks using complex matrices and SciPy](../experiments/test_parity_study.py)
 
+**Follow-up.** The [decision-event bound](event-bound.md) lowers the second example's ceiling to 68.74954%. The original calculation and all 72 rows remain below for comparison.
+
 ## Result at nine million pairs
 
 All columns use the same total number of independent pairs. A **ceiling** is an upper bound on the best possible average success for a specified class. The two strategies with reported performance are explicit procedures.
@@ -188,7 +190,7 @@ python experiments/parity.py --check
 python -m unittest discover -s tests -p 'test_parity.py' -v
 ```
 
-`--counts` takes the numbers of XY-positive observations in the **first complete quotas**, plus group first. The example lies exactly on the B threshold. If either quota is short, the stipulated rule guesses fairly. Do not pass total positive counts from untrimmed groups. The command accepts 1000 to 10000000 copies, odd gaps 1 through 241 and integer flip percentages 0 through 50. Only `--write` replaces the reference CSV.
+`--counts` takes the numbers of XY-positive observations in the **first complete quotas**, plus group first. The example lies exactly on the B threshold. If either quota is short, the stipulated rule guesses fairly. Do not pass total positive counts from untrimmed groups. The command accepts 1000 to 10000000 copies, odd gaps 1 through 241 and integer flip percentages 0 through 50. Only `--write` replaces the two reference CSVs. The original numerical results remain in `parity.csv`. The follow-up bounds are in `event-bounds.csv`.
 
 The standard-library tests exhaust small supports and compute an entire 1000-pair design using exact integer binomial coefficients. With Python 3.12 and `experiments/requirements.txt`, run `python -m unittest discover -s experiments -p 'test_parity_study.py' -v`. These checks construct the four complex projectors, recompute the grid by conditioning in reverse order with SciPy, test score inequalities on product effects and enumerate a small adaptive measurement tree. The grid check allows $10^{-9}$ absolute error in the SciPy calculation. Testing selected measurements is a check on the algebra. The universal claim relies on the proof.
 

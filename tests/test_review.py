@@ -32,5 +32,11 @@ class TestReview(unittest.TestCase):
         self.assertEqual(result["first_b"], 507844)
         self.assertEqual(result["nine_setting_accuracy_bounds"],
                          ["0.500797982007", "0.500797982008"])
+        self.assertEqual(result["all_xy_accuracy_bounds"],
+                         ["0.502393933783", "0.502393933784"])
         self.assertEqual(result["arbitrary_measurement_bounds"],
-                         ["0.502393933783", "0.503379776901"])
+                         ["0.502692045314", "0.503379776901"])
+        self.assertEqual(result["pair_comparisons"]["81"]["adaptive_separable_ceiling"],
+                         "0.687495321753")
+        self.assertEqual(result["pair_comparisons"]["81"]["joint_parity_accuracy"],
+                         ["0.707669321472", "0.707669321473"])

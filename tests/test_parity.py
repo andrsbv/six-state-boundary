@@ -5,8 +5,8 @@ from math import comb
 import unittest
 
 from experiments.integer_mass import Binomial, bayes_bounds, below
-from experiments.parity import (Design, ideal, quota_probability, record, separable_ceiling,
-                                success)
+from experiments.parity import (Design, cdf_upper, event_ceiling, event_comparison, ideal,
+                                quota_probability, record, separable_ceiling, success)
 
 
 def weights(n, p, q):
@@ -75,6 +75,21 @@ class TestParity(unittest.TestCase):
         for args in [(2, 2, 4043), (2, 2, 2), (0, 0, 1)]:
             with self.assertRaises(ValueError):
                 separable_ceiling(*args)
+
+    def test_event_bound_and_crossover(self):
+        self.assertEqual(cdf_upper(F(0)), F(1, 2))
+        for z in [F(-1), F(201, 100), 0.5]:
+            with self.assertRaises(ValueError):
+                cdf_upper(z)
+        r = record(Design(gap=81, flip=25))
+        self.assertEqual(r["comparison"], "inconclusive")
+        self.assertEqual(event_comparison(r)["event_comparison"], "separated")
+        self.assertEqual(event_comparison(record(Design(gap=81, flip=50)))
+                         ["event_comparison"], "xy_better")
+        for n in (1000, 90_000, 1_000_000, 10_000_000):
+            for gap in (1, 81, 141, 241):
+                a, b = Design(n, gap).indices
+                self.assertTrue(F(1, 2) < event_ceiling(n, a, b) <= separable_ceiling(n, a, b))
 
     def test_nominal_and_random_label(self):
         for gap, floor, cap in [(1, "0.50269204", "0.50240629"),
