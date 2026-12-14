@@ -26,8 +26,9 @@ Keep the commit ID and JSON together. The command exits with an error if the pri
 | An entangled measurement within each pair can beat the adaptive separable ceiling | At 3881 vs 3962, the pair rule reaches 70.7669%, above a ceiling of 68.7496%. | Check the [conditional variance bound](docs/parity.md#one-pair-score), the [shifted Taylor remainder](docs/event-bound.md#proof) and the assumption of classical memory between pairs. |
 | The same rule works through outcome-independent error bursts | With at most 25% expected ZZ flips, the fixed rule at 3881 vs 3962 reaches at least 69.0991%. | Check the [conditional score moments and convexity](docs/robust-parity.md). Make the flips outcome-dependent and reproduce the counterexample. |
 | Private control protects against axis errors in the model | At 3° the controlled lower bound exceeds 69.4956%. At 11.606° the worst case reaches 50%. | Reconstruct [both extreme angle mixtures](docs/axis-drift.md#exact-reduction-to-a-simple-test). Check whether the device can react to the current coin and whether a trusted Y pulse is available. |
+| Equal pulse fidelity can give opposite comparisons | At 3° analyzer drift, 0.004° rotation error preserves an advantage. A 0.002° phase budget can put the entire two-control family below XY. | Verify [the mixed schedules](docs/pulse.md#an-upper-bound-with-the-entire-control-record), the gate overlap and the independent convolution. Check which claims require separate worst cases. |
 
-The quick command covers the two deterministic decisions, the likelihood ordering, both discrimination brackets, the two ideal pair comparisons, the error budget and counterexample, the axis study and one published classification row. The matrix, window and simulation checks require the research tests below.
+The quick command covers the two deterministic decisions, the likelihood ordering, both discrimination brackets, the two ideal pair comparisons, the error budget and counterexample, the axis study, both pulse comparisons and one published classification row. The matrix, window and simulation checks require the research tests below.
 
 ### Why the quick check is different
 
@@ -42,6 +43,11 @@ In a clean Python 3.12 environment from the repository root, run
 ```sh
 python -m pip install --only-binary=:all: -r experiments/requirements.txt
 python -m unittest discover -s tests -p 'test_review.py' -v
+python experiments/pulse.py --check
+python experiments/pulse.py --matched
+python experiments/pulse.py --witnesses
+python -m unittest discover -s tests -p 'test_pulse.py' -v
+python -m unittest discover -s experiments -p 'test_pulse_study.py' -v
 python experiments/axis_drift.py --check
 python -m unittest discover -s tests -p 'test_axis_drift.py' -v
 python -m unittest discover -s experiments -p 'test_axis_study.py' -v

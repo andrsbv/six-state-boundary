@@ -4,6 +4,8 @@ A small rotation can put a large background correlation in the same channel as a
 
 [**Open the calibration map**](https://andrsbv.github.io/six-state-boundary/axis.html) · [Abrir en español](https://andrsbv.github.io/six-state-boundary/axis.html?lang=es) · [Design record](https://github.com/andrsbv/six-state-boundary/blob/ac586d7f23af112fcf2489f8cb56b53595d62771/docs/axis-plan.md) · [18 comparisons](../experiments/axis-drift.csv) · [Implementation](../experiments/axis_drift.py) · [Independent checks](../experiments/test_axis_study.py)
 
+**What if the Y pulse is imperfect?** The [pulse study](pulse.md) relaxes this assumption at 3° analyzer drift. It gives two pulses with identical average fidelity and opposite comparisons against ideal measurements.
+
 ## What the numbers mean
 
 One of two known states is chosen with equal probability. The source emits nine million independent pairs, at index 3881 or 3962. We allow an unknown rotation on **each** pair. The guarantee averages the worst accuracy under A and the worst accuracy under B. The two worst schedules may differ.

@@ -29,6 +29,10 @@ class TestReview(unittest.TestCase):
 
     def test_review_packet(self):
         result = review()
+        pulse = result["rotation_error_at_three_degrees"]
+        self.assertEqual(pulse["balanced_lo"], "0.689475282966")
+        self.assertEqual(pulse["fair_threshold_hi"], "0.683942798917")
+        self.assertEqual(result["matched_gate_fidelity"]["phase"]["policy_hi"], "0.686404294108")
         axis = result["axis_drift_at_three_degrees"]
         self.assertEqual(axis["controlled_lo"], "0.694956128869")
         self.assertEqual(axis["controlled_hi"], "0.695952832500")

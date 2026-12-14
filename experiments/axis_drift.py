@@ -40,7 +40,15 @@ def trig(mdeg):
     """Enclose cos and sin of a nonnegative angle. Round out to 15 places."""
     if type(mdeg) is not int or not 0 <= mdeg <= MAX_MDEG:
         raise ValueError(f"angle must be an integer from 0 to {MAX_MDEG} millidegrees")
-    left, right = (p*mdeg/180_000 for p in (PI_LO, PI_HI))
+    return trig_micro(1000*mdeg)
+
+
+@lru_cache(maxsize=4096)
+def trig_micro(udeg):
+    """Same enclosure at integer microdegrees, including sub-millidegree tilts."""
+    if type(udeg) is not int or not 0 <= udeg <= 1000*MAX_MDEG:
+        raise ValueError("angle must be an integer from 0 to 25000000 microdegrees")
+    left, right = (p*udeg/180_000_000 for p in (PI_LO, PI_HI))
 
     def series(x, odd, last):
         return sum((-1)**k * x**(2*k+odd)/factorial(2*k+odd)

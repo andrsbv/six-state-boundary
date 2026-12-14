@@ -11,6 +11,7 @@ sys.path.insert(0, str(ROOT))
 from experiments.axis_drift import comparison as calibration  # noqa: E402
 from experiments.integer_mass import Binomial, decimal_bounds  # noqa: E402
 from experiments.parity import Design, event_ceiling, success  # noqa: E402
+from experiments.pulse import fair_threshold_upper, matched, record as pulse_record  # noqa: E402
 from experiments.quantum_limit import accuracy_ceiling  # noqa: E402
 from experiments.robust_parity import record as robust_record  # noqa: E402
 from sixstate import __version__, crosscheck  # noqa: E402
@@ -82,6 +83,14 @@ def review():
             and Fraction(axis["fixed_axis_hi"]) < Fraction(axis["xy_lo"])
             and calibration(9_000_000, 81, 11606)["comparison"] == "indistinguishable",
             "check controlled and fixed-axis discrimination")
+    matched_gates = matched()
+    pulse = pulse_record(3000, 0)
+    fair = fair_threshold_upper()
+    require(matched_gates["rotation"]["comparison"] == "beats_separable"
+            and matched_gates["phase"]["comparison"] == "xy_better"
+            and fair < Fraction(pulse["xy_lo"]) < Fraction(pulse["separable_hi"])
+            < Fraction(pulse["balanced_lo"]), "check pulse error comparisons")
+    pulse["fair_threshold_hi"] = decimal_bounds(fair, fair)[1]
     feasible_lo = Fraction(comparisons["1"]["joint_parity_accuracy"][0])
     cap = accuracy_ceiling(3921, 3922, 9_000_000)
     require(xy[1] < Fraction("0.502692") < feasible_lo <= cap < Fraction("0.50338"),
@@ -94,6 +103,8 @@ def review():
             "pair_comparisons": comparisons,
             "fixed_rule_25_percent_budget": robust,
             "axis_drift_at_three_degrees": axis,
+            "matched_gate_fidelity": matched_gates,
+            "rotation_error_at_three_degrees": pulse,
             "arbitrary_measurement_bounds": decimal_bounds(feasible_lo, cap),
             "copies": 9_000_000, "priors": ["1/2", "1/2"],
             "scope": "Internal checks for two contrasts of specified IID states."}
