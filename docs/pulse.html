@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Compare two pulse errors with the same average gate fidelity. Explore 88 worst-case bounds for identifying two quantum sources and replay a decision offline.">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>One pulse, two errors · Six-State Boundary</title>
+<link rel="stylesheet" href="basis.css?v=79e8c8502590">
+<link rel="stylesheet" href="pulse.css?v=ff2bf7caf311">
+<script defer src="pulse-data.js?v=555820a5cbc7"></script>
+<script defer src="pulse.js?v=88e54d9c4fdc"></script>
+</head>
+<body>
+<header>
+<a class="brand" id="home" href="index.html"><svg aria-hidden="true" viewBox="0 0 42 36"><path fill="currentColor" d="M21 0 42 36H0Z"/><path fill="#faf8f1" d="M21 8 34 31H8Z"/><path fill="#ba4d15" d="M21 16 28 28H14Z"/></svg>Six-State Boundary</a>
+<nav><a id="analyzer" href="axis.html" data-es="Analizador">Analyzer</a><a href="#map" data-es="Mapa">Map</a><a href="https://github.com/andrsbv/six-state-boundary/blob/main/docs/pulse.md" data-es="Demostración">Proof</a><button id="lang">ES</button></nav>
+</header>
+<main>
+<noscript>Enable JavaScript to compare pulses. Activa JavaScript para comparar pulsos.</noscript>
+<div id="pairing">
+<section class="lead">
+<p class="eyebrow" data-es="01  /  Dos errores por separado">01  /  Isolate each error</p>
+<h1 data-es="Un pulso, dos formas de fallar">One pulse, two ways to miss</h1>
+<p data-es="Un pulso puede girar el qubit demasiado o hacerlo alrededor de un eje desviado. Iguala la fidelidad promedio de ambos pulsos y compara qué tan bien permiten identificar la fuente.">A pulse can turn a qubit too far or turn it about a tilted axis. Match the average fidelity of the two pulses and compare how well they let you identify the source.</p>
+<label for="level" data-es="Error máximo del eje del pulso">Maximum pulse axis error</label>
+<output id="angle" for="level"></output>
+<input id="level" type="range" min="0" max="6" value="4" step="1" aria-describedby="matchHint">
+<div class="ends"><span>0°</span><span id="maxAngle"></span></div>
+<p id="matchHint"></p>
+</section>
+<figure class="match">
+<figcaption data-es="Probabilidad de acertar en el peor caso">Worst-case chance of a correct decision</figcaption>
+<div class="scale" aria-hidden="true"><span></span><span>68%</span><span></span><span>69%</span><span></span><span>70%</span></div>
+<div id="turn" class="measure">
+<div class="caption"><strong></strong><span></span></div>
+<div class="track" aria-hidden="true"><i></i></div>
+</div>
+<div id="tilt" class="measure">
+<div class="caption"><strong></strong><span></span></div>
+<div class="track" aria-hidden="true"><i></i></div>
+</div>
+<div class="markers">
+<span id="xy"></span>
+<span id="cap"></span>
+</div>
+<p id="meaning" aria-live="polite"></p>
+<p class="small" data-es="Cada segmento acota la mejor garantía con ese margen de error. La franja rayada va del acierto de XY ideal a la cota superior de toda medición separable ideal.">Each segment bounds the best guarantee at that error tolerance. The striped band runs from achieved ideal XY accuracy to the ceiling for all ideal separable measurements.</p>
+</figure>
+</div>
+<p id="model" data-es="Una fuente fija, A o B, con igual probabilidad inicial. Nueve millones de pares independientes. El analizador puede desviarse hasta 3° en cada par.">One fixed source, A or B, with equal prior odds. Nine million independent pairs. The analyzer can drift by up to 3° on every pair.</p>
+<section id="map">
+<div class="mapTitle">
+<p class="eyebrow" data-es="02  /  Errores simultáneos">02  /  Combine the errors</p>
+<a href="pulse.html" id="share" data-es="Enlace a esta vista">Link to this view</a>
+</div>
+<div class="workspace">
+<div>
+<h2 data-es="¿Qué tolerancias admite el pulso?">How much can the pulse drift?</h2>
+<p class="small" id="keys" data-es="Elige una casilla o usa las flechas. Las columnas indican el error de giro en grados. Las filas indican el error del eje en microgrados (µ°).">Select a cell or use the arrow keys. Columns give rotation error in degrees. Rows give axis error in microdegrees (µ°).</p>
+<div id="matrix" role="group" aria-describedby="keys"></div>
+<div class="legend">
+<span><b class="win">+</b><span data-es="Ventaja conjunta">Joint advantage</span></span>
+<span><b class="open">·</b><span data-es="Sin resolver">Unresolved</span></span>
+<span><b class="loss">−</b><span data-es="Gana XY ideal">Ideal XY wins</span></span>
+</div>
+</div>
+<section id="reading" aria-live="polite" aria-atomic="true">
+<p id="choice"></p>
+<h2 id="finding"></h2>
+<p id="explain"></p>
+<dl>
+<div><dt data-es="Mínimo con pulso al 50 %">Floor with 50% pulses</dt><dd id="fair"></dd></div>
+<div><dt data-es="Mínimo con probabilidad ajustada">Floor with adjusted probability</dt><dd id="balanced"></dd></div>
+<div><dt data-es="Máximo de cualquier política admitida">Ceiling for any allowed policy</dt><dd id="policy"></dd></div>
+</dl>
+<p id="probability"></p>
+<p class="small" id="special"></p>
+<code id="command"></code>
+</section>
+</div>
+</section>
+<details id="counterPanel">
+<summary data-es="Reproducir la decisión con cuatro conteos">Replay the decision from four counts</summary>
+<p class="small" data-es="El ejemplo es sintético. Para usar datos propios, selecciona las tolerancias y la probabilidad de pulso usadas durante la toma de datos. Invierte ZZ tras cada pulso y cuenta todos los pares. El segundo signo es la lectura en el eje inclinado.">The example is synthetic. For your own data, select the tolerances and pulse probability used during collection. Reverse ZZ after every pulse and count all pairs. The second sign is the tilted readout.</p>
+<fieldset>
+<legend data-es="Probabilidad usada al medir">Probability used at acquisition</legend>
+<button id="bias" aria-pressed="true"></button>
+<button id="equal" aria-pressed="false" data-es="Fija al 50 %">Fixed at 50%</button>
+</fieldset>
+<div class="counts">
+<label>z+ &nbsp; x+<input id="pp" type="text" inputmode="numeric" autocomplete="off" required></label>
+<label>z+ &nbsp; x−<input id="pm" type="text" inputmode="numeric" autocomplete="off" required></label>
+<label>z− &nbsp; x+<input id="mp" type="text" inputmode="numeric" autocomplete="off" required></label>
+<label>z− &nbsp; x−<input id="mm" type="text" inputmode="numeric" autocomplete="off" required></label>
+</div>
+<div class="answer"><button id="reset" data-es="Cargar ejemplo">Load example</button><output for="pp pm mp mm" id="decision"></output></div>
+<code id="replay"></code>
+<p class="small" data-es="Los conteos se quedan en la pestaña y se excluyen del enlace. Solo se aplica la garantía si la probabilidad usada al medir coincide con la seleccionada.">Counts stay in this tab and are excluded from the link. The guarantee requires the selected pulse probability to match the one used at acquisition.</p>
+</details>
+<div class="notes">
+<div>
+<h2 data-es="Cómo leer las cotas">Reading the bounds</h2>
+<p data-es="Una regla concreta da el mínimo garantizado. El máximo limita incluso a quien ajusta la elección del pulso a partir de las mediciones previas. Si las cotas no deciden la comparación, la casilla queda abierta.">One explicit rule supplies the floor. The ceiling applies even to someone adapting the pulse choice to previous measurements. A cell stays open when the bounds cannot settle the comparison.</p>
+</div>
+<div>
+<h2 data-es="Alcance del modelo">Model assumptions</h2>
+<p data-es="Los errores quedan fijados antes de los sorteos privados. Admitimos un peor caso distinto para cada fuente, lectura ZZ ideal y ninguna pérdida. Son cálculos teóricos. No se probaron equipos ni se certificaron claves.">Errors are set before the private draws. We allow a different worst case for each source, ideal ZZ readout and no losses. These theoretical calculations do not establish hardware performance or key security.</p>
+</div>
+</div>
+</main>
+<footer>
+<a href="https://github.com/andrsbv/six-state-boundary/blob/main/docs/pulse-plan.md" data-es="Diseño del estudio">Study design</a>
+<a href="https://github.com/andrsbv/six-state-boundary/blob/main/experiments/pulse.csv" data-es="88 casos · CSV">88 cases · CSV</a>
+<a href="https://github.com/andrsbv/six-state-boundary/blob/main/experiments/test_pulse_study.py" data-es="Verificación numérica">Numerical checks</a>
+<a href="https://github.com/andrsbv/six-state-boundary" data-es="Código en GitHub">Code on GitHub</a>
+</footer>
+</body>
+</html>

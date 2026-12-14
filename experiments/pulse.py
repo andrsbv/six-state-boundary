@@ -183,9 +183,11 @@ def witnesses():
                 phase_loss_udeg=loss, loss_hi=up(upper(loss)))
 
 
-def matched():
+def matched(phase=2000):
     """Same average gate fidelity at the two endpoints, opposite comparisons."""
-    phase = 2000
+    validate(0, phase)
+    if phase % 500:
+        raise ValueError("matching on the millidegree grid requires a multiple of 500")
     lo, hi = trig_micro(phase)[1]
     return dict(infidelity=[down(2*lo**2/3), up(2*hi**2/3)],
                 rotation=record(2*phase//1000, 0), phase=record(0, phase))

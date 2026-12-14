@@ -232,6 +232,7 @@ def check(browser, width):
     check_crosscheck(page, width, fits)
     check_parity(page, width, fits)
     check_axis(page, width, fits)
+    check_pulse(page, width, fits)
     page.close()
     print("Offline interaction and CSV replay OK at", width)
 
@@ -576,6 +577,71 @@ def check_axis(page, width, fits):
         assert observations == ["win", "loss", "blind"]*18
     page.click("#home")
     expect(page.locator("#rotation")).to_have_attribute("href", "axis.html")
+    fits()
+
+
+def check_pulse(page, width, fits):
+    """Compare matched fidelities, inspect every box and replay two acquisition rules."""
+    page.click("#pulses")
+    expect(page.locator("#angle")).to_have_text("0.002°")
+    expect(page.locator("#turn .caption span")).to_have_text("69.4892% – 69.5875%")
+    expect(page.locator("#tilt .caption span")).to_have_text("68.4523% – 68.6405%")
+    expect(page.locator("#tilt")).to_have_attribute("data-status", "loss")
+    expect(page.locator("#balanced")).to_have_text("≥ 68.9475%")
+    expect(page.locator("#special")).to_contain_text("68.3943%")
+    expect(page.locator("#matrix button")).to_have_count(88)
+    fits()
+    page.press("#level", "ArrowLeft")
+    expect(page.locator("#tilt")).to_have_attribute("data-status", "open")
+    page.press("#level", "Home")
+    expect(page.locator("#tilt")).to_have_attribute("data-status", "win")
+    turn, tilt = [page.locator("#"+key+" .track i").bounding_box() for key in ("turn", "tilt")]
+    assert turn["width"] == tilt["width"] > 5 and turn["x"] == tilt["x"]
+    page.press("#level", "End")
+    page.click("#lang")
+    expect(page.locator("#angle")).to_have_text("0,003°")
+    expect(page.locator("#probability")).to_contain_text("50,0317 %")
+    page.click("#counterPanel summary")
+    expect(page.locator("#decision")).to_contain_text("A · Puntaje 7050000")
+    page.fill("#pp", "3320270")
+    page.fill("#pm", "3249730")
+    expect(page.locator("#decision")).to_contain_text("A · Puntaje 7051080")
+    page.click("#equal")
+    expect(page.locator("#decision")).to_contain_text("B · Puntaje 7051080")
+    expect(page.locator("#replay")).to_contain_text("--fair --counts 3320270")
+    page.fill("#pp", "3e6")
+    expect(page.locator("#decision")).to_contain_text("Ingresa cuatro conteos")
+    expect(page.locator("#replay")).to_be_hidden()
+    page.click("#reset")
+    page.click('[data-cell="3000-250"]')
+    page.keyboard.press("ArrowDown")
+    expect(page.locator("#finding")).to_have_text("Sin resolver")
+    expect(page.locator('[data-cell="3000-500"]')).to_be_focused()
+    expect(page.locator("#command")).to_contain_text("--rotation-mdeg 3000 --phase-udeg 500")
+    fits()
+    page.click('[data-cell="0-2000"]')
+    expect(page.locator("#finding")).to_have_text("Gana XY ideal")
+    link = page.locator("#share").get_attribute("href")
+    assert "match=3000" in link and "g=2000" in link and "coin=fair" in link
+    assert "3320" not in link and "counts" not in link
+    page.goto(link)
+    expect(page.locator("#policy")).to_have_text("≤ 68,6405 %")
+    expect(page.locator("#equal")).to_have_attribute("aria-pressed", "true")
+    if width in (320, 1366):
+        statuses = page.evaluate("""() => Array.from(document.querySelectorAll("[data-cell]"), b => {
+          b.click();
+          if (document.documentElement.scrollWidth > innerWidth+1) throw Error("overflow");
+          if (b.getAttribute("aria-pressed") !== "true") throw Error("missing selection");
+          return document.getElementById("reading").dataset.status;
+        })""")
+        assert [statuses.count(key) for key in ("win", "open", "loss")] == [21, 43, 24]
+    page.click("#analyzer")
+    page.click("#pulses")
+    expect(page.locator("#finding")).to_have_text("Ventaja conjunta")
+    fits()
+    page.goto(URL.replace("index.html", "pulse.html?match=-1&g=2001&d=5001"))
+    expect(page.locator("#angle")).to_have_text("0.002°")
+    expect(page.locator("#command")).to_contain_text("--rotation-mdeg 3000 --phase-udeg 0")
     fits()
 
 

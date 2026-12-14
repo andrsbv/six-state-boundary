@@ -440,6 +440,7 @@
   };
 
   function translate(){
+    $("pulses").href=es?"pulse.html?lang=es":"pulse.html";
     $("rotation").href=es?"axis.html?lang=es":"axis.html";
     $("controls").href=es?"crossbasis.html?lang=es":"crossbasis.html";
     document.documentElement.lang=es?"es":"en";

@@ -6,6 +6,7 @@ import re
 
 import basis_data
 import parity_data
+import pulse_data
 
 DOCS = Path(__file__).resolve().parents[1] / "docs"
 
@@ -29,12 +30,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
     check = parser.parse_args().check
-    for data in (basis_data, parity_data):
+    for data in (basis_data, parity_data, pulse_data):
         expected = data.bundle()
         if check and data.DEST.read_text(encoding="ascii") != expected:
             raise SystemExit(f"Refresh {data.DEST.name} with python scripts/assets.py")
         if not check:
             data.DEST.write_text(expected, encoding="ascii")
+    refresh("pulse.html", ("basis.css", "pulse.css", "pulse-data.js", "pulse.js"), check)
     refresh("axis.html", ("basis.css", "axis.css", "parity-data.js", "axis-test.js", "axis.js"), check)
     refresh("parity.html", ("basis.css", "parity.css", "parity-data.js", "parity.js"), check)
     refresh("crossbasis.html", ("basis.css", "basis-data.js", "conditional.js", "resolution.js", "basis.js"), check)

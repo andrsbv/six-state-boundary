@@ -80,6 +80,17 @@ class TestPulse(unittest.TestCase):
         self.assertEqual(pair["phase"]["comparison"], "xy_better")
         self.assertEqual(pair["infidelity"], ["0.000000000812", "0.000000000813"])
 
+    def test_interactive_pairs(self):
+        for angle in range(0, 3001, 500):
+            item = p.matched(angle)
+            self.assertEqual(item["rotation"]["rotation_mdeg"]*500, angle)
+            self.assertEqual(item["phase"]["phase_udeg"], angle)
+            for key in ("rotation", "phase"):
+                cell = item[key]
+                self.assertTrue(F(".675") < F(cell["balanced_lo"]) <= F(cell["policy_hi"]) < F(".7"))
+        with self.assertRaises(ValueError):
+            p.matched(1501)
+
     def test_count_rule_and_ties(self):
         row = p.record(3000, 0)
         counts = [3320250, 3249750, 1250250, 1179750]

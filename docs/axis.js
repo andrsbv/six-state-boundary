@@ -187,6 +187,7 @@
     $("lang").textContent = tr("ES","EN");
     $("lang").setAttribute("aria-label",tr("Cambiar a español","Switch to English"));
     $("home").href = "index.html?lang="+lang;
+    $("pulses").href = "pulse.html?lang="+lang;
     $("parity").href = "parity.html?lang="+lang+"&n="+n+"&gap="+gap;
     plot();
     $("degrees").setCustomValidity("");

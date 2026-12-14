@@ -13,6 +13,8 @@ Percentages in inequalities round outwards. The exact decimal enclosures, includ
 
 [Design recorded before the grid](https://github.com/andrsbv/six-state-boundary/blob/f7017c0a1bef72b09bcb169ad104c3594c2ed90f/docs/pulse-plan.md) · [88 cases](../experiments/pulse.csv) · [Bound calculation](../experiments/pulse.py) · [Rational tests](../tests/test_pulse.py) · [Independent matrix and convolution tests](../experiments/test_pulse_study.py)
 
+[**Compare matched pulses**](https://andrsbv.github.io/six-state-boundary/pulse.html) · [Comparar en español](https://andrsbv.github.io/six-state-boundary/pulse.html?lang=es) · [Jump to the two-error map](https://andrsbv.github.io/six-state-boundary/pulse.html#map)
+
 ## Decision problem
 
 Let $XY=X\otimes Y$ and similarly for the other Pauli products. The source is chosen once with equal priors and emits $N=9{,}000{,}000$ independent copies of

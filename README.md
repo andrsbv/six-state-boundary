@@ -8,6 +8,18 @@ Two quantum channels can have **28% average error** and **0.58 Bell fidelity**, 
 
 [**Inspect the 36-channel cost map**](https://andrsbv.github.io/six-state-boundary/?method=projected#study) · Start at the largest cost overrun. Select any cell, open it in the atlas, then simulate a fresh trace. Switch between the mixture and the projected band with the same seed. The study uses a separate Clopper–Pearson baseline.
 
+## Two pulses with identical fidelity. Which one would you use?
+
+[**Compare the pulses**](https://andrsbv.github.io/six-state-boundary/pulse.html) · [Probar en español](https://andrsbv.github.io/six-state-boundary/pulse.html?lang=es) · [Explore both errors together](https://andrsbv.github.io/six-state-boundary/pulse.html?d=3000&g=500#map)
+
+Turn a qubit **0.004° too far** or tilt the rotation axis **0.002°**. Both pulses have exactly the same average gate fidelity. In the first case a joint measurement guarantees at least **69.4892%** correct source identifications. In the second, even the best allowed control policy guarantees at most **68.6405%**, below ideal XY alone.
+
+Move the slider to see where the comparison becomes uncertain. Then try the map at **3° rotation error and zero axis error**. Changing the pulse probability from 50% to **50.0317%** improves the worst-case guarantee by over **0.55 percentage points** against any threshold on the same score.
+
+These are theoretical bounds for nine million independent pairs, equal priors, up to 3° analyzer drift and separate worst-case error schedules fixed before private draws. Of 88 tolerance pairs, 43 remain unresolved.
+
+[Derivation and scope](docs/pulse.md) · [Study design](docs/pulse-plan.md) · [All 88 cases](experiments/pulse.csv) · [Run the decoder](docs/pulse.md#reproduce) · [Independent checks](experiments/test_pulse_study.py)
+
 ## How far can an analyzer drift?
 
 [**Explore the calibration map**](https://andrsbv.github.io/six-state-boundary/axis.html) · [Abrir en español](https://andrsbv.github.io/six-state-boundary/axis.html?lang=es) · [Inspect an unresolved angle](https://andrsbv.github.io/six-state-boundary/axis.html?mdeg=3850&zoom=1)
