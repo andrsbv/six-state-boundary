@@ -41,13 +41,13 @@ dl div:first-child dd{font-weight:bold;color:var(--rust)}
 #share{font-size:14px;color:var(--blue)}
 .bench{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);border-top:2px solid;padding-top:22px}
 .bench p{margin:12px 0}
-.inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.inputs label{font:14px var(--mono)}
-.inputs input{width:100%;margin-top:5px;padding:8px;font-size:16px}
-.inputs input:invalid{border-color:var(--rust)}
+.inputs,.matrix{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.inputs label,.matrix label{font:14px var(--mono)}
+.inputs input,.matrix input{width:100%;margin-top:5px;padding:8px;font-size:16px}
+.inputs input:invalid,.matrix input:invalid{border-color:var(--rust)}
 .adjust{margin-block:12px}
 .adjust [disabled]{cursor:default}
-#choice{display:block;font:16px/1.5 var(--mono);color:var(--blue)}
+#choice,#fixedDecision{display:block;font:16px/1.5 var(--mono);color:var(--blue)}
 @media(max-width:860px){
   .comparison,.bench{grid-template-columns:minmax(0,1fr);gap:24px}
   .read{border:0;border-top:1px solid var(--line);padding:18px 0 0}
@@ -78,3 +78,14 @@ dl div:first-child dd{font-weight:bold;color:var(--rust)}
   .track b{border:5px solid var(--rust)}
   #share,.adjust{display:none}
 }
+
+.jump{display:inline-block;margin-top:12px;font-size:14px;color:var(--blue)}
+#design,#bursts{scroll-margin-top:15px}
+#bursts h3{font-size:17px;line-height:1.25;margin:0}
+#designLink{font:14px var(--mono)}
+#budgetNote{font-size:15px;color:var(--soft);max-width:92ch}
+.bench.fixed{border-top:1px solid var(--line);margin-top:20px}
+.fixed .boundValue{font:normal 32px/1 Georgia,serif;letter-spacing:-.025em;color:var(--blue)}
+.fixed #failure{color:var(--rust)}
+#burstExample{font-size:14px;color:var(--soft);border-left:2px solid var(--line);padding-left:13px}
+#burstExample+h3{margin-top:24px}

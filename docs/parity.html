@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Explore 72 finite-sample comparisons of a joint XY and ZZ measurement against adaptive separable measurements. Replay the decision with two counts.">
+<meta name="description" content="Explore 72 finite-sample comparisons of a joint XY and ZZ measurement against adaptive separable measurements. Replay the decision with two counts or test a four-count rule under correlated readout errors.">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Two parities, one pair · Six-State Boundary</title>
 <link rel="stylesheet" href="basis.css?v=79e8c8502590">
-<link rel="stylesheet" href="parity.css?v=ad2f09dc5114">
-<script defer src="parity-data.js?v=2a6790771968"></script>
-<script defer src="parity.js?v=c4fc5f7f3e24"></script>
+<link rel="stylesheet" href="parity.css?v=2670945ef312">
+<script defer src="parity-data.js?v=eedcb4edaba4"></script>
+<script defer src="parity.js?v=0f461969c467"></script>
 </head>
 <body>
 <header>
@@ -23,7 +23,7 @@
 <h1 data-es="Dos paridades en un solo par">Two parities, one pair</h1>
 <p data-es="Una fuente elige A o B al azar y emite copias independientes del estado elegido. ¿Cuánto ayuda medir XY y ZZ juntos en cada par de qubits para identificar la fuente?">A source picks A or B with equal probability and emits independent copies of that state. How much does reading XY and ZZ together on each qubit pair help identify the source?</p>
 </div>
-<div class="settings">
+<div class="settings" id="design">
 <fieldset><legend data-es="Pares de qubits">Qubit pairs</legend>
 <button data-n="1000000">1 M</button><button data-n="4000000">4 M</button><button data-n="9000000">9 M</button></fieldset>
 <fieldset><legend data-es="Distancia entre A y B en pasos">Steps between A and B</legend>
@@ -47,6 +47,7 @@
 <div id="marks" role="group" aria-describedby="guide"></div>
 <div class="strip scale" aria-hidden="true"><span id="scale"></span></div>
 <p class="hint" id="explain"></p>
+<a class="jump" href="#bursts" data-es="¿Y si los errores llegan en ráfagas? ↓">What if errors arrive in bursts? ↓</a>
 </figure>
 <section class="read" aria-live="polite" aria-atomic="true">
 <h2 id="result"></h2>
@@ -80,6 +81,41 @@
 <code id="command"></code>
 </section>
 </div>
+<section id="bursts" aria-labelledby="burstTitle">
+<div class="mast">
+<h2 id="burstTitle" data-es="Una sola regla para errores en ráfagas">One rule for bursts of errors</h2>
+<a href="#design" id="designLink"></a>
+</div>
+<p id="budgetNote" data-es="Este segundo método usa todos los pares y la cota afinada. Solo hereda el número de pares y la distancia elegidos arriba. El error esperado de ZZ puede llegar al 25 %.">This second method uses every pair and the sharper bound. Only the pair count and distance carry over from above. The expected ZZ flip fraction can reach 25%.</p>
+<div class="bench fixed">
+<section aria-live="polite">
+<h3 data-es="Errores independientes de los resultados">Errors independent of outcomes</h3>
+<p class="boundValue" id="floor"></p>
+<p id="budgetResult"></p>
+<p id="burstExample" data-es="Si en una de cada cuatro corridas al azar se invierten todas las etiquetas, el acierto medio calculado es ≈ 69,32 %. En las corridas afectadas baja a ≈ 66,72 %.">If one run in four is picked at random and every label in it flips, the calculated average success is ≈ 69.32%. On the affected runs it falls to ≈ 66.72%.</p>
+<h3 data-es="Errores que dependen del resultado">Outcome-dependent errors</h3>
+<p class="boundValue" id="failure"></p>
+<p id="mechanism"></p>
+<div class="links"><a href="https://github.com/andrsbv/six-state-boundary/blob/main/docs/robust-parity.md" data-es="Demostración y contraejemplo">Proof and counterexample</a>
+<a href="https://github.com/andrsbv/six-state-boundary/blob/main/experiments/robust-parity.csv" data-es="18 casos · CSV">18 cases · CSV</a></div>
+</section>
+<section class="replay">
+<h3 data-es="Decide con cuatro conteos">Decide with four counts</h3>
+<p data-es="Ingresa los cuatro totales de la medición conjunta. La decisión usa la misma regla en ambos casos. Los conteos por sí solos no permiten verificar la independencia.">Enter all four joint counts. Both cases use the same decision rule. Counts alone cannot verify outcome independence.</p>
+<div class="matrix">
+<label>ZZ+ &nbsp; XY+<input id="pp" type="number" min="0" step="1" inputmode="numeric" required></label>
+<label>ZZ+ &nbsp; XY−<input id="pm" type="number" min="0" step="1" inputmode="numeric" required></label>
+<label>ZZ− &nbsp; XY+<input id="mp" type="number" min="0" step="1" inputmode="numeric" required></label>
+<label>ZZ− &nbsp; XY−<input id="mm" type="number" min="0" step="1" inputmode="numeric" required></label>
+</div>
+<div class="adjust"><button id="move" data-es="Mover uno de −+ a −−">Move one from −+ to −−</button><button id="restore" data-es="Restaurar ejemplo">Reset example</button></div>
+<output id="fixedDecision" for="pp pm mp mm"></output>
+<p class="hint" data-es="Compara la suma ponderada con el umbral. Los conteos iniciales son sintéticos y se sitúan justo en el umbral.">Compare the weighted sum with the cutoff. The initial synthetic counts land exactly on it.</p>
+<code id="fixedCommand"></code>
+<a class="jump" id="fixedLink" href="#bursts" data-es="Enlace al ejemplo sin mis conteos">Link to the example without my counts</a>
+</section>
+</div>
+</section>
 </main>
 <footer>
 <a href="https://github.com/andrsbv/six-state-boundary/blob/main/docs/parity.md" data-es="Cota inicial">Original bound</a>

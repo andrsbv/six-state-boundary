@@ -11,7 +11,7 @@ At nine million pairs, indices 3881 and 3962 and equal priors, two readout model
 
 The [adaptive separable ceiling](event-bound.md) for these two alternatives is **68.7496%**, rounded upward. Thus a single fixed joint rule clears the ideal comparator by more than **0.3496 percentage points** throughout the first model. The second row deliberately violates its independence assumption. It bounds the performance of this rule only.
 
-[18 comparisons](../experiments/robust-parity.csv) · [Rational computation](../experiments/robust_parity.py) · [Matrix and Fourier checks](../experiments/test_robust_study.py) · [Exact tests](../tests/test_robust_parity.py)
+[Try the fixed rule](https://andrsbv.github.io/six-state-boundary/parity.html#bursts) · [Probar en español](https://andrsbv.github.io/six-state-boundary/parity.html?lang=es#bursts) · [18 comparisons](../experiments/robust-parity.csv) · [Rational computation](../experiments/robust_parity.py) · [Matrix and Fourier checks](../experiments/test_robust_study.py) · [Exact tests](../tests/test_robust_parity.py)
 
 This extension was developed after examining the [earlier grid](https://github.com/andrsbv/six-state-boundary/blob/9155fe3399f1cc52d8afdd75b519f2b6eb23fa67/experiments/parity.csv). Four of the 18 bounds are inconclusive, including every one-step comparison. No hardware data or secret key enters the calculation.
 

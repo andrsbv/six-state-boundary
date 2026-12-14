@@ -387,6 +387,7 @@ def check_crosscheck(page, width, fits):
 def check_parity(page, width, fits):
     """Compare the ceilings on the same axis and replay decisions offline."""
     from experiments.parity import Design
+    from experiments.robust_parity import classify
 
     url = (ROOT / "docs/parity.html").as_uri()
     page.goto(url + "?lang=es&gap=81&flip=0")
@@ -395,6 +396,20 @@ def check_parity(page, width, fits):
     expect(page.locator("#lead")).to_have_text("≥ 2,0173 pp")
     expect(page.locator("#choice")).to_contain_text("→ B")
     expect(page.locator("#command")).to_contain_text("--counts 3315240 1245149")
+    expect(page.locator("#floor")).to_have_text("≥ 69,0991 %")
+    expect(page.locator("#failure")).to_have_text("≤ 50,0012 %")
+    expect(page.locator("#mechanism")).to_contain_text("18,4481 %")
+    expect(page.locator("#burstExample")).to_be_visible()
+    expect(page.locator("#fixedCommand")).to_contain_text("--counts 2802794 2732207 1767793 1697206")
+    expect(page.locator("#fixedDecision")).to_contain_text("→ B")
+    page.click("#move")
+    expect(page.locator("#fixedDecision")).to_contain_text("→ A")
+    page.fill("#pm", "7")
+    expect(page.locator("#move")).to_be_disabled()
+    expect(page.locator("#fixedDecision")).to_contain_text("Usa enteros")
+    expect(page.locator("#fixedCommand")).not_to_contain_text("--counts")
+    page.click("#restore")
+    expect(page.locator("#fixedDecision")).to_contain_text("→ B")
     page.click("#before")
     expect(page.locator("#choice")).to_contain_text("→ A")
     page.fill("#plus", "6560001")
@@ -411,6 +426,8 @@ def check_parity(page, width, fits):
     expect(page.locator("#result")).to_have_text("Cota inconclusa")
     expect(page.locator("#upper")).to_have_text("≤ 69,4910 %")
     assert scale == page.locator("#scale").text_content()
+    expect(page.locator("#floor")).to_have_text("≥ 69,0991 %")
+    expect(page.locator("#budgetResult")).to_contain_text("68,7496 %")
     fits()
     page.click("[data-flip='50']")
     expect(page.locator("#result")).to_have_text("Ventaja de medir solo XY")
@@ -426,6 +443,12 @@ def check_parity(page, width, fits):
     for key, value in (("n", "1000000"), ("gap", "1"), ("flip", "50"), ("bound", "score")):
         expect(page.locator(f"[data-{key}='{value}']")).to_have_attribute("aria-pressed", "true")
     expect(page.locator("#achieved")).to_have_text("50.0795%")
+    expect(page.locator("#burstExample")).to_be_hidden()
+    expect(page.locator("#budgetResult")).to_contain_text("does not settle")
+    expect(page.locator("#fixedLink")).to_have_attribute("href", re.compile(r"#bursts$"))
+    fixed = page.evaluate("""() => ["pp","pm","mp","mm"].map(id =>
+                            document.getElementById(id).valueAsNumber)""")
+    assert classify(1_000_000, 1, fixed) == (1568600, "B")
     fits()
 
     if width in (1366, 320):
@@ -444,18 +467,25 @@ def check_parity(page, width, fits):
                 row.push(document.getElementById("result").textContent);
                 if (document.documentElement.scrollWidth > innerWidth + 1) throw Error("overflow");
               }
+              for (const id of ["pp", "pm", "mp", "mm"]) {
+                row.push(document.getElementById(id).valueAsNumber);
+              }
               out.push(row);
             }
           }
           return out;
         }""")
         assert len(rows) == 72
-        assert sum(row[-2] == "Joint measurement leads" for row in rows) == 37
-        assert sum(row[-1] == "Joint measurement leads" for row in rows) == 54
-        assert sum(row[-1] == "XY alone leads" for row in rows) == 18
-        for n, gap, flip, x, y, *_ in rows:
+        assert sum(row[5] == "Joint measurement leads" for row in rows) == 37
+        assert sum(row[6] == "Joint measurement leads" for row in rows) == 54
+        assert sum(row[6] == "XY alone leads" for row in rows) == 18
+        for n, gap, flip, x, y, _, _, *counts in rows:
             spec = Design(n, gap, flip)
             assert spec.classify(x, y) == "B" and spec.classify(x, y - 1) == "A"
+            assert classify(n, gap, counts)[1] == "B"
+            counts[2] -= 1
+            counts[3] += 1
+            assert classify(n, gap, counts)[1] == "A"
     page.goto(url + "?n=0&gap=3&bound=unknown&flip=99")
     expect(page.locator("#lead")).to_have_text("≥ 2.0173 pp")
     fits()

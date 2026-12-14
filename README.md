@@ -26,7 +26,7 @@ These are calculated probabilities for known two-qubit alternatives. The ceiling
 
 ### What if the lab only knows an error budget?
 
-[**One rule for unknown error patterns**](docs/robust-parity.md) · [18 comparisons](experiments/robust-parity.csv) · [Run the decision](experiments/robust_parity.py)
+[**Try the four-count decoder**](https://andrsbv.github.io/six-state-boundary/parity.html#bursts) · [Probar en español](https://andrsbv.github.io/six-state-boundary/parity.html?lang=es#bursts) · [Proof and counterexample](docs/robust-parity.md) · [18 comparisons](experiments/robust-parity.csv) · [Run the decision](experiments/robust_parity.py)
 
 A second decoder uses every pair and needs just four counts. For the same 81-step example, it guarantees **at least 69.0991%** even if the entire ZZ record flips on one run in four. The expected flip fraction must stay at or below 25% and the error pattern must be independent of the ideal outcomes. Make the errors depend on what was measured and **18.4481%** can already drive the rule down to **at most 50.0012%**. The proof and a numerical check cover both cases.
 

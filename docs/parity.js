@@ -30,7 +30,7 @@
       const next = button.dataset[key];
       if (state[key] === next) return;
       state[key] = next;
-      draw(key !== "bound");
+      draw(key !== "bound", key === "n" || key === "gap");
     };
   }
 
@@ -136,7 +136,66 @@
     decide();
   }
 
-  function draw(resetExample) {
+  const cells = ["pp", "pm", "mp", "mm"].map($);
+  function fixedDecision() {
+    const counts = cells.map(el => el.valueAsNumber);
+    const valid = cells.every(el => el.validity.valid && Number.isSafeInteger(el.valueAsNumber)) &&
+      counts.reduce((a,b) => a+b, 0) === Number(state.n);
+    $("move").disabled = !valid || counts[2] === 0;
+    $("fixedCommand").textContent = "python experiments/robust_parity.py --copies " + state.n +
+      " --gap " + state.gap + (valid ? " --counts " + counts.join(" ") : "");
+    if (!valid) {
+      $("fixedDecision").textContent = tr("Use nonnegative whole counts totaling ",
+        "Usa enteros no negativos que sumen ") + integer(Number(state.n)) + ".";
+      return;
+    }
+    const [pp, pm, mp, mm] = counts;
+    const score = 77*(pp-pm) + 123*(mp-mm);
+    const k = current().fixed.cutoff;
+    $("fixedDecision").textContent = "77 × " + integer(pp-pm) + " + 123 × " + integer(mp-mm) +
+      " = " + integer(score) + (score >= k ? " ≥ " : " < ") + integer(k) +
+      (score >= k ? " → B" : " → A");
+  }
+
+  function resetFixed() {
+    // Match both group differences and preserve parity of their totals.
+    const n = Number(state.n), delta = current().fixed.cutoff / 200;
+    const q = 615*n/1000 + delta % 2;
+    const counts = [(q+delta)/2, (q-delta)/2, (n-q+delta)/2, (n-q-delta)/2];
+    cells.forEach((el, i) => { el.max = n; el.value = counts[i]; });
+    fixedDecision();
+  }
+
+  function fixedView(d, resetCounts) {
+    const {lower, failure, rate} = d.fixed;
+    const up = x => pct(Math.ceil(x / 1e6)*1e6);
+    $("designLink").textContent = (Number(state.n)/1e6) + " M · " + state.gap +
+      tr(" steps · Change ↑", " pasos · Cambiar ↑");
+    $("floor").textContent = "≥ " + pct(Math.floor(lower/1e6)*1e6);
+    $("failure").textContent = "≤ " + up(failure);
+    $("budgetResult").textContent = tr("The average success floor ", "El mínimo garantizado de acierto medio ") +
+      (lower > d.event ?
+        tr("exceeds the separable ceiling of ", "supera la cota separable de ") :
+        tr("does not settle the comparison with the separable ceiling of ",
+           "no permite concluir si se supera la cota separable de ")) + up(d.event) + ".";
+    $("burstExample").hidden = state.n !== "9000000" || state.gap !== "81";
+    $("mechanism").textContent = tr(
+      "Flip ZZ with probability ½ only when both ideal signs are positive. The expected flip fraction is at most ",
+      "Invierte ZZ con probabilidad ½ solo cuando ambos signos ideales son positivos. La fracción esperada de errores es como máximo ") +
+      up(rate) + tr(". The same rule now almost always chooses B.", ". La misma regla ahora casi siempre elige B.");
+    if (resetCounts) resetFixed();
+    else fixedDecision();
+  }
+
+  cells.forEach(el => { el.oninput = fixedDecision; });
+  $("move").onclick = () => {
+    $("mp").stepDown();
+    $("mm").stepUp();
+    fixedDecision();
+  };
+  $("restore").onclick = resetFixed;
+
+  function draw(resetExample, resetCounts = false) {
     const d = current(), cap = d[state.bound];
     const lang = tr("en", "es");
     document.documentElement.lang = lang;
@@ -151,6 +210,7 @@
     }
     plot(d, cap);
     compare(d, cap);
+    fixedView(d, resetCounts);
     ["plus", "minus"].forEach((id, i) => {
       const max = selected().quota[i];
       $(id).max = max;
@@ -160,7 +220,12 @@
     else decide();
     const url = new URL(location.href);
     url.search = new URLSearchParams({lang, ...state});
-    $("share").href = url.href;
+    const fixedURL = new URL(url);
+    fixedURL.hash = "bursts";
+    $("fixedLink").href = fixedURL.href;
+    const mainURL = new URL(url);
+    mainURL.hash = "";
+    $("share").href = mainURL.href;
     if (url.protocol !== "file:") history.replaceState(null, "", url.href);
   }
 
@@ -168,5 +233,5 @@
   $("before").onclick = () => { $("minus").stepDown(); decide(); };
   $("cut").onclick = reset;
   $("lang").onclick = () => { es = !es; draw(false); };
-  draw(true);
+  draw(true, true);
 })();
