@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Explore 72 finite-sample comparisons of a joint XY and ZZ measurement against adaptive separable measurements. Replay the decision with two counts.">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Two parities, one pair · Six-State Boundary</title>
+<link rel="stylesheet" href="basis.css?v=79e8c8502590">
+<link rel="stylesheet" href="parity.css?v=ad2f09dc5114">
+<script defer src="parity-data.js?v=2a6790771968"></script>
+<script defer src="parity.js?v=c4fc5f7f3e24"></script>
+</head>
+<body>
+<header>
+<a class="brand" id="home" href="index.html"><svg aria-hidden="true" viewBox="0 0 42 36"><path fill="currentColor" d="M21 0 42 36H0Z"/><path fill="#faf8f1" d="M21 8 34 31H8Z"/><path fill="#ba4d15" d="M21 16 28 28H14Z"/></svg>Six-State Boundary</a>
+<nav><a id="previous" href="crossbasis.html?source=xy" data-es="Origen del par XY">The XY example</a><a href="https://github.com/andrsbv/six-state-boundary/blob/main/docs/parity.md" data-es="Método">Methods</a><button id="lang">ES</button></nav>
+</header>
+<main>
+<noscript>Enable JavaScript to explore the data. Activa JavaScript para explorar los datos.</noscript>
+<div class="title">
+<h1 data-es="Dos paridades en un solo par">Two parities, one pair</h1>
+<p data-es="Una fuente elige A o B al azar y emite copias independientes del estado elegido. ¿Cuánto ayuda medir XY y ZZ juntos en cada par de qubits para identificar la fuente?">A source picks A or B with equal probability and emits independent copies of that state. How much does reading XY and ZZ together on each qubit pair help identify the source?</p>
+</div>
+<div class="settings">
+<fieldset><legend data-es="Pares de qubits">Qubit pairs</legend>
+<button data-n="1000000">1 M</button><button data-n="4000000">4 M</button><button data-n="9000000">9 M</button></fieldset>
+<fieldset><legend data-es="Distancia entre A y B en pasos">Steps between A and B</legend>
+<button data-gap="1">1</button><button data-gap="41">41</button><button data-gap="81">81</button><button data-gap="121">121</button><button data-gap="161">161</button><button data-gap="241">241</button></fieldset>
+<fieldset><legend data-es="Cota para mediciones separables">Separable measurement bound</legend>
+<button data-bound="score" data-es="Inicial">Original</button><button data-bound="event" data-es="Afinada">Sharper</button></fieldset>
+</div>
+<div class="mast">
+<h2 data-es="Probabilidad de identificar la fuente">Probability of identifying the source</h2>
+<span id="states"></span>
+</div>
+<div class="comparison">
+<figure>
+<figcaption id="guide" data-es="Elige una fila. El error invierte solo el signo registrado de ZZ, de forma independiente en cada par.">Pick a row. Only the recorded ZZ sign can flip, independently on each pair.</figcaption>
+<div class="keyline">
+<span><i class="symbol" aria-hidden="true"></i><span data-es="XY y ZZ">XY and ZZ</span></span>
+<span><i class="ref" aria-hidden="true"></i><span data-es="Solo XY">XY alone</span></span>
+<span><i class="cap" aria-hidden="true"></i><span data-es="Cota separable">Separable ceiling</span></span>
+</div>
+<div class="strip headings" aria-hidden="true"><span data-es="Error ZZ">ZZ flips</span><span data-es="Escala ampliada">Magnified scale</span><span data-es="Acierto">Success</span></div>
+<div id="marks" role="group" aria-describedby="guide"></div>
+<div class="strip scale" aria-hidden="true"><span id="scale"></span></div>
+<p class="hint" id="explain"></p>
+</figure>
+<section class="read" aria-live="polite" aria-atomic="true">
+<h2 id="result"></h2>
+<div id="lead"></div>
+<p id="reason"></p>
+<dl>
+<div><dt id="selection"></dt><dd id="achieved"></dd></div>
+<div><dt data-es="Cota separable">Separable ceiling</dt><dd id="upper"></dd></div>
+<div><dt data-es="Solo XY">XY alone</dt><dd id="xy"></dd></div>
+</dl>
+<a id="share" href="parity.html" data-es="Enlace a esta comparación">Link to this comparison</a>
+</section>
+</div>
+<div class="bench">
+<section>
+<h2 data-es="Por qué ayuda ZZ">Why ZZ helps</h2>
+<p id="contrast"></p>
+<p data-es="La cota limita el acierto de cualquier secuencia adaptativa de mediciones separables con un número finito de resultados por par y memoria clásica entre pares. Puede que ninguna alcance ese límite.">The ceiling bounds every adaptive sequence of separable measurements with finitely many outcomes per pair and classical memory between pairs. It may be unattainable.</p>
+<p data-es="Ambos métodos reciben el mismo número de pares. La medición conjunta requiere acceso a los dos qubits. El modelo no incluye pérdidas ni deriva y no certifica la seguridad de una clave.">Both methods receive the same number of pairs. The joint measurement requires access to both qubits. The model omits loss and drift and does not certify the security of a key.</p>
+</section>
+<section class="replay">
+<h2 data-es="Prueba la regla de decisión">Try the decision rule</h2>
+<p data-es="Cuenta los resultados XY positivos en cada cuota completa de ZZ. Si falta una cuota, se decide al azar. El ejemplo empieza en el primer conteo S− que elige B para el valor de S+ mostrado.">Count positive XY outcomes in each full ZZ quota. A missed quota triggers a fair guess. The example starts at the first S− that selects B for the displayed S+.</p>
+<div class="inputs">
+<label><span id="plusLabel"></span><input id="plus" type="number" min="0" step="1" inputmode="numeric" required></label>
+<label><span id="minusLabel"></span><input id="minus" type="number" min="0" step="1" inputmode="numeric" required></label>
+</div>
+<div class="adjust"><button id="before" data-es="Un S− menos">One fewer S−</button><button id="cut" data-es="Volver al umbral">Reset to cutoff</button></div>
+<output id="choice" for="plus minus"></output>
+<p class="hint" data-es="Los conteos se quedan en esta pestaña. Comprueba el cálculo con Python 3.10 o posterior desde el repositorio.">Counts stay in this tab. Check the calculation from a checkout with Python 3.10 or newer.</p>
+<code id="command"></code>
+</section>
+</div>
+</main>
+<footer>
+<a href="https://github.com/andrsbv/six-state-boundary/blob/main/docs/parity.md" data-es="Cota inicial">Original bound</a>
+<a href="https://github.com/andrsbv/six-state-boundary/blob/main/docs/event-bound.md" data-es="Cota afinada">Sharper bound</a>
+<a href="https://github.com/andrsbv/six-state-boundary/blob/main/experiments/parity.csv" data-es="72 casos · CSV">72 cases · CSV</a>
+<a href="https://github.com/andrsbv/six-state-boundary/blob/main/experiments/event-bounds.csv" data-es="18 cotas · CSV">18 bounds · CSV</a>
+</footer>
+</body>
+</html>

@@ -1,5 +1,7 @@
 # A sharper ceiling from the final decision
 
+[Explore both bounds](https://andrsbv.github.io/six-state-boundary/parity.html?flip=25) · [Comparar en español](https://andrsbv.github.io/six-state-boundary/parity.html?flip=25&lang=es)
+
 An adaptive observer can choose a different separable measurement for every pair, conditional on earlier results. How well can the observer identify the source? The [first bound](parity.md#3-an-upper-bound-for-adaptive-separable-measurements) integrates the absolute score of the whole record. A tighter argument tracks the probability of just one event, **choosing source B**.
 
 This extension was developed after inspecting the [first 72 comparisons](https://github.com/andrsbv/six-state-boundary/blob/c231eeaf40d3967d2e20453c74d12f337824e891/experiments/parity.csv). It preserves the hypotheses, measurements, quotas and original table. Only the comparator bound changes. This is a theoretical derivation for a specified model, open to correction.

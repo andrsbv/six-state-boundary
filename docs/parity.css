@@ -1,0 +1,80 @@
+/* Shared paper, navigation, typography and selectors come from basis.css. */
+.mast{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:5px 18px;border-top:2px solid;margin:27px 0 10px;padding-top:16px}
+.mast h2,.bench h2{font:normal 25px/1.15 Georgia,serif}
+#states{font:15px var(--mono);white-space:pre}
+.comparison,.bench{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(295px,1fr);gap:4%;margin-bottom:30px}
+figure{margin:0;min-width:0}
+figcaption,.hint,#reason{font-size:15px;color:var(--soft)}
+.keyline,.keyline>span,.adjust{display:flex;align-items:center;gap:8px}
+.keyline,.adjust{flex-wrap:wrap}
+.keyline{gap:6px 25px;margin:20px 0;font-size:14px}
+.symbol,.track b{display:block;background:var(--rust);width:11px;height:11px;border-radius:50%}
+.ref,.cap{height:17px;width:0;margin-inline:4px}
+.ref,.track::before{border-left:2px solid #697b78}
+.cap,.track::after{border-left:2px dashed var(--blue)}
+.strip{width:100%;display:grid;grid-template-columns:78px minmax(0,1fr) 110px;gap:14px;align-items:center;padding:0 12px;text-align:left}
+.strip>:last-child{text-align:right}
+.headings,.scale{font:13px/1.5 var(--mono);color:var(--soft)}
+.headings{margin-bottom:5px}
+.headings>:nth-child(2){text-align:center}
+#marks{border-bottom:1px solid var(--line)}
+#marks button{font:16px var(--mono);border:0;border-top:1px solid var(--line);position:relative}
+#marks button[aria-pressed=true]{background:var(--quiet);box-shadow:inset 4px 0 var(--rust);font-weight:bold}
+.track{height:47px;position:relative;background:linear-gradient(var(--line),var(--line)) center/100% 1px no-repeat}
+.track::before,.track::after,.track b,.track i{position:absolute;content:""}
+.track::before,.track::after{inset-block:0}
+.track::before{left:var(--ref);transform:translateX(-1px)}
+.track::after{left:var(--cap);transform:translateX(-1px)}
+.track b{top:50%;left:var(--point);z-index:1;transform:translate(-50%,-50%);box-shadow:0 0 0 2px var(--paper)}
+.track i{left:min(var(--cap),var(--point));right:calc(100% - max(var(--cap),var(--point)));height:2px;top:calc(50% - 1px);background:var(--rust)}
+.scale{margin:6px 0 16px}
+#scale{grid-column:2;display:flex;justify-content:space-between;gap:4px}
+#scale>span{white-space:nowrap}
+.hint{font-size:14px}
+.read{padding:4px 0 0 24px;border-left:1px solid var(--line)}
+#result{font-size:17px}
+#lead{font:normal clamp(32px,3.4vw,43px)/1.1 Georgia,serif;color:var(--rust);letter-spacing:-.03em;margin:10px 0}
+dl{margin:17px 0 13px;font-size:15px}
+dl div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);padding:9px 0}
+dd{margin:0;font:15px var(--mono)}
+dl div:first-child dd{font-weight:bold;color:var(--rust)}
+#share{font-size:14px;color:var(--blue)}
+.bench{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);border-top:2px solid;padding-top:22px}
+.bench p{margin:12px 0}
+.inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.inputs label{font:14px var(--mono)}
+.inputs input{width:100%;margin-top:5px;padding:8px;font-size:16px}
+.inputs input:invalid{border-color:var(--rust)}
+.adjust{margin-block:12px}
+.adjust [disabled]{cursor:default}
+#choice{display:block;font:16px/1.5 var(--mono);color:var(--blue)}
+@media(max-width:860px){
+  .comparison,.bench{grid-template-columns:minmax(0,1fr);gap:24px}
+  .read{border:0;border-top:1px solid var(--line);padding:18px 0 0}
+  .replay{border-top:1px solid var(--line);padding-top:18px}
+}
+@media(max-width:570px){
+  nav{width:100%}
+  .mast{margin-top:19px}
+  .mast h2,.bench h2{font-size:22px}
+  .keyline{gap:5px 15px;margin:14px 0;font-size:13px}
+  .strip{grid-template-columns:50px minmax(0,1fr) 79px;padding:0 7px;gap:8px}
+  #marks button{font-size:13px}
+  .scale,.headings{font-size:11px}
+  #scale span:nth-child(2){display:none}
+  .track{height:45px}
+  .adjust button{font-size:13px;padding:9px 7px}
+  .inputs label{font-size:13px}
+  .bench p{font-size:15px}
+}
+@media(max-width:370px){
+  .strip{grid-template-columns:48px minmax(0,1fr) 75px;gap:7px}
+  .headings,.scale{font-size:10px}
+  .headings>:nth-child(2){font-family:Arial,sans-serif;font-size:11px}
+  #marks button{font-size:12px}
+}
+@media print{
+  .read{border-left:0;padding:0}
+  .track b{border:5px solid var(--rust)}
+  #share,.adjust{display:none}
+}

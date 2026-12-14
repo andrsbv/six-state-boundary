@@ -8,6 +8,22 @@ Two quantum channels can have **28% average error** and **0.58 Bell fidelity**, 
 
 [**Inspect the 36-channel cost map**](https://andrsbv.github.io/six-state-boundary/?method=projected#study) · Start at the largest cost overrun. Select any cell, open it in the atlas, then simulate a fresh trace. Switch between the mixture and the projected band with the same seed. The study uses a separate Clopper–Pearson baseline.
 
+## Can a measurement that tells you nothing on its own help?
+
+[**Try the two-parity comparison**](https://andrsbv.github.io/six-state-boundary/parity.html) · [Abrir en español](https://andrsbv.github.io/six-state-boundary/parity.html?lang=es) · [Measurement and proof](docs/parity.md) · [Sharper bound](docs/event-bound.md) · [72 cases](experiments/parity.csv)
+
+ZZ has exactly the same distribution for two possible sources. Read it alongside XY on each pair, and it tells you **which XY outcomes deserve more weight**. At nine million independent pairs and equal prior odds, the two states 81 steps apart give the following comparison.
+
+| Measurement | Probability of identifying the source |
+|---|---:|
+| XY on every pair | 68.6538% |
+| Any adaptive separable measurement per pair, classical memory only | ≤ 68.7496% |
+| Joint XY and ZZ on every pair | 70.7669% |
+
+**Try flipping 25% of the ZZ signs.** The original bound leaves the comparison open. Switch to the sharper bound and the same rule clears it. At 50% flips, XY alone wins against this rule. [Try just one step](https://andrsbv.github.io/six-state-boundary/parity.html?gap=1) and even the joint rule succeeds only 50.2692% of the time.
+
+These are calculated probabilities for known two-qubit alternatives. The ceiling covers finite-outcome separable measurements chosen using the entire previous classical record. Measuring both parities requires joint access to the two qubits. The result concerns source identification and gives no key-security guarantee.
+
 ## Can one table step change a conclusion?
 
 [**Start at 3,921 steps**](https://andrsbv.github.io/six-state-boundary/crossbasis.html?source=xy&h=3921&k=1.05095) · [Abrir en español](https://andrsbv.github.io/six-state-boundary/crossbasis.html?lang=es&source=xy&h=3921&k=1.05095)

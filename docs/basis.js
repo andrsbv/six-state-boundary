@@ -351,6 +351,7 @@
     for (const [el,en] of translations) el.textContent=tr(en,el.dataset.es);
     $("lang").textContent=tr("ES","EN");
     $("lang").setAttribute("aria-label",tr("Cambiar a español","Switch to English"));
+    $("parity").href="parity.html?gap=1"+tr("","&lang=es");
     $("audit").href="coincidences.html"+tr("","?lang=es");
     $("home").href=$("atlas").href="index.html"+tr("","?lang=es");
     for (const el of document.querySelectorAll("[data-source]")) press(el,el.dataset.source===source);

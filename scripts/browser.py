@@ -230,6 +230,7 @@ def check(browser, width):
     expect(page.locator("#finding")).to_contain_text("4 pasos")
     fits()
     check_crosscheck(page, width, fits)
+    check_parity(page, width, fits)
     page.close()
     print("Offline interaction and CSV replay OK at", width)
 
@@ -239,6 +240,7 @@ def check_crosscheck(page, width, fits):
     page.click("[data-source=xy]")
     expect(page.locator("#h")).to_have_value("5000")
     expect(page.locator("#resolution")).to_be_visible()
+    expect(page.locator("#parity")).to_have_attribute("href", "parity.html?gap=1&lang=es")
     expect(page.locator("#accuracy")).to_have_text("50,0798 %")
     expect(page.locator("#observedS")).to_have_text("507.844")
     page.click("#pointReplay summary")
@@ -379,6 +381,83 @@ def check_crosscheck(page, width, fits):
     expect(page.locator("#paste")).to_have_value("")
     expect(page.locator("#frame")).to_have_value("")
     page.click("#cancel")
+    fits()
+
+
+def check_parity(page, width, fits):
+    """Compare the ceilings on the same axis and replay decisions offline."""
+    from experiments.parity import Design
+
+    url = (ROOT / "docs/parity.html").as_uri()
+    page.goto(url + "?lang=es&gap=81&flip=0")
+    expect(page.locator("#achieved")).to_have_text("70,7669 %")
+    expect(page.locator("#upper")).to_have_text("≤ 68,7496 %")
+    expect(page.locator("#lead")).to_have_text("≥ 2,0173 pp")
+    expect(page.locator("#choice")).to_contain_text("→ B")
+    expect(page.locator("#command")).to_contain_text("--counts 3315240 1245149")
+    page.click("#before")
+    expect(page.locator("#choice")).to_contain_text("→ A")
+    page.fill("#plus", "6560001")
+    expect(page.locator("#choice")).to_contain_text("Ingresa conteos")
+    expect(page.locator("#command")).not_to_contain_text("--counts")
+    page.click("#cut")
+    expect(page.locator("#choice")).to_contain_text("→ B")
+    fits()
+    page.click("[data-flip='25']")
+    expect(page.locator("#achieved")).to_have_text("69,1058 %")
+    expect(page.locator("#result")).to_contain_text("Ventaja de la medición")
+    scale = page.locator("#scale").text_content()
+    page.click("[data-bound=score]")
+    expect(page.locator("#result")).to_have_text("Cota inconclusa")
+    expect(page.locator("#upper")).to_have_text("≤ 69,4910 %")
+    assert scale == page.locator("#scale").text_content()
+    fits()
+    page.click("[data-flip='50']")
+    expect(page.locator("#result")).to_have_text("Ventaja de medir solo XY")
+    expect(page.locator("#lead")).to_have_text("≥ 0,0191 pp")
+    page.click("[data-gap='1']")
+    page.click("[data-n='1000000']")
+    page.click("#lang")
+    expect(page.locator("#result")).to_have_text("XY alone leads")
+    page.fill("#minus", "12345")
+    link = page.locator("#share").get_attribute("href")
+    assert "12345" not in link and "counts" not in link
+    page.goto(link)
+    for key, value in (("n", "1000000"), ("gap", "1"), ("flip", "50"), ("bound", "score")):
+        expect(page.locator(f"[data-{key}='{value}']")).to_have_attribute("aria-pressed", "true")
+    expect(page.locator("#achieved")).to_have_text("50.0795%")
+    fits()
+
+    if width in (1366, 320):
+        # Audit all combinations in one browser call, then check the cutoffs in Python.
+        rows = page.evaluate("""() => {
+          const out = [], all = k => document.querySelectorAll("[data-" + k + "]");
+          for (const n of all("n")) for (const g of all("gap")) {
+            n.click(); g.click();
+            for (const f of all("flip")) {
+              f.click();
+              document.querySelector("#cut").click();
+              const row = [+n.dataset.n, +g.dataset.gap, +f.dataset.flip,
+                ...["plus", "minus"].map(id => document.getElementById(id).valueAsNumber)];
+              for (const c of all("bound")) {
+                c.click();
+                row.push(document.getElementById("result").textContent);
+                if (document.documentElement.scrollWidth > innerWidth + 1) throw Error("overflow");
+              }
+              out.push(row);
+            }
+          }
+          return out;
+        }""")
+        assert len(rows) == 72
+        assert sum(row[-2] == "Joint measurement leads" for row in rows) == 37
+        assert sum(row[-1] == "Joint measurement leads" for row in rows) == 54
+        assert sum(row[-1] == "XY alone leads" for row in rows) == 18
+        for n, gap, flip, x, y, *_ in rows:
+            spec = Design(n, gap, flip)
+            assert spec.classify(x, y) == "B" and spec.classify(x, y - 1) == "A"
+    page.goto(url + "?n=0&gap=3&bound=unknown&flip=99")
+    expect(page.locator("#lead")).to_have_text("≥ 2.0173 pp")
     fits()
 
 

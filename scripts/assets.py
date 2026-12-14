@@ -4,7 +4,8 @@ import hashlib
 from pathlib import Path
 import re
 
-from basis_data import DEST, bundle
+import basis_data
+import parity_data
 
 DOCS = Path(__file__).resolve().parents[1] / "docs"
 
@@ -28,10 +29,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
     check = parser.parse_args().check
-    if check and DEST.read_text(encoding="ascii") != bundle():
-        raise SystemExit("Refresh the control data with python scripts/assets.py")
-    if not check:
-        DEST.write_text(bundle(), encoding="ascii")
+    for data in (basis_data, parity_data):
+        expected = data.bundle()
+        if check and data.DEST.read_text(encoding="ascii") != expected:
+            raise SystemExit(f"Refresh {data.DEST.name} with python scripts/assets.py")
+        if not check:
+            data.DEST.write_text(expected, encoding="ascii")
+    refresh("parity.html", ("basis.css", "parity.css", "parity-data.js", "parity.js"), check)
     refresh("crossbasis.html", ("basis.css", "basis-data.js", "conditional.js", "resolution.js", "basis.js"), check)
     refresh("index.html", ("model.js", "app.js", "style.css"), check)
     refresh("coincidences.html", ("optics.js", "audit.js", "optics.css"), check)

@@ -1,5 +1,7 @@
 # A second parity can beat adaptive separable measurements
 
+[Explore both bounds](https://andrsbv.github.io/six-state-boundary/parity.html?flip=0) · [Comparar en español](https://andrsbv.github.io/six-state-boundary/parity.html?flip=0&lang=es)
+
 Consider a source that emits independent copies of one of two specified two-qubit states, with equal prior probabilities. Can an observer gain information by bringing the two qubits of each pair together, even if a separated observer can change measurements after every pair?
 
 **For the two examples below, yes, under the resource model specified here.** Our candidate measures each pair once, jointly reads two commuting parities and retains only a classical record. The comparison allows any adaptive sequence of finite-outcome separable measurements within each pair, with classical memory between pairs. The result concerns state identification. It does not give a key rate or certify an implementation.
