@@ -14,7 +14,7 @@
   const percent = q => q.map(v=>f(v*100)).join(" / ")+"%";
   const clamp = (x,a,b) => Math.min(b,Math.max(a,x));
   const side = z => Math.abs(z) <= S.EPS ? "boundary" : z > 0 ? "positive" : "negative";
-  const colors = {negative:"#a43810",positive:"#006b5c",boundary:"#172937"};
+  const colors = {negative:"#a43810",positive:"#164bb0",boundary:"#172937"};
   const rule = (a,b,c,d,color="#bccad2",extra="") =>
     '<line x1="'+a+'" y1="'+b+'" x2="'+c+'" y2="'+d+'" stroke="'+color+'" '+extra+'/>';
   const label = (a,b,t,align="middle") =>
@@ -35,6 +35,46 @@
     }
   }
   if(params.has("seed") && validSeed(Number(params.get("seed")))) seed=Number(params.get("seed"));
+
+  // A reference is a point on a specific mean-error slice. Its position
+  // on a different slice would be misleading, so only show deltas there.
+  let reference = null;
+  const snapshot = () => ({m, w:w.slice(), zoom, rates:q.slice()});
+  $("hold").onclick = () => { reference=snapshot(); comparison(); };
+  $("forget").onclick = () => {
+    reference=null;
+    comparison();
+    $("hold").focus();
+  };
+  $("exchange").onclick = () => {
+    if (!reference) return;
+    const saved=reference;
+    reference=snapshot();
+    setChannel(saved.m, saved.w, saved.zoom);
+  };
+
+  function comparison() {
+    const saved=reference;
+    $("ghost").replaceChildren();
+    $("memoryHint").hidden=!!saved;
+    for(const id of ["exchange","forget","deltas"]) $(id).hidden=!saved;
+    text("hold",saved ? tr("Replace pin","Volver a fijar") : tr("Pin channel","Fijar referencia"));
+    if(!saved) { text("deltas",""); return; }
+    const change=q.map((v,i)=>xs[i]+" "+signed(100*(v-saved.rates[i]),2));
+    const delta=S.margin(q)-S.margin(saved.rates);
+    let note="";
+    if(Math.abs(saved.m-m)>1e-12) {
+      note=tr("Different mean. Marker hidden.","Media distinta. Referencia fuera del mapa.");
+    } else if(S.slice(m).size>S.EPS) {
+      const [x,y]=point(saved.w), [a,b]=point(w);
+      if(x>=0 && y>=0 && x<=540 && y<=360) {
+        $("ghost").innerHTML=rule(x,y,a,b,"#fff",'stroke-width="2" stroke-dasharray="5 4"')+
+          '<rect x="'+(x-6)+'" y="'+(y-6)+'" width="12" height="12" fill="#152543" stroke="#fff" stroke-width="2"/>';
+      } else note=tr("Use the full map to see the pin.","Usa el mapa completo para ver la referencia.");
+    }
+    text("deltas",tr("Current minus pin","Actual menos referencia")+" · ΔD "+signed(delta,5)+
+      " · "+change.join(" / ")+" pp. "+note);
+  }
 
   function point(weights) {
     const xy = [0,1].map(i=>weights.reduce((a,v,j)=>a+v*vertices[j][i],0));
@@ -63,7 +103,7 @@
     const only=s.size<S.EPS;
     let land="",grid="",marker="";
     if (!only) {
-      land='<polygon points="'+tri(1)+'" fill="#125354" stroke="#89ddbc" stroke-width="1.6"/>';
+      land='<polygon points="'+tri(1)+'" fill="#244a92" stroke="#b2d7ff" stroke-width="1.6"/>';
       if (s.min<=S.EPS && s.radius>1e-10) {
         land+='<polygon points="'+tri(s.radius)+'" fill="url(#hatch)" stroke="#ffcb81" stroke-width="2"/>';
       }
@@ -78,7 +118,7 @@
           a[i]=b[i]=k/step;
           a[(i+1)%3]=b[(i+2)%3]=1-k/step;
           const [x1,y1]=point(a),[x2,y2]=point(b);
-          grid+=rule(x1,y1,x2,y2,"#a9e2d0",'opacity="'+(k%3===0?.31:.13)+'"');
+          grid+=rule(x1,y1,x2,y2,"#cbdefc",'opacity="'+(k%3===0?.31:.13)+'"');
         }
       }
       if (mapZoom===1) {
@@ -104,6 +144,7 @@
     const help = only ? tr("Only the symmetric channel is physical here.","Aquí solo el canal simétrico es físico.") :
       tr("Drag the marker or use the arrow keys. Moving toward a letter reduces that basis error. The mean stays fixed.",
          "Arrastra el punto o usa las flechas. Acercarte a una letra reduce el error de esa base. La media se mantiene.");
+    comparison();
     text("maphelp",help); text("mapDesc",help+" "+percent(q));
   }
 

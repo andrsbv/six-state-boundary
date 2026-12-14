@@ -14,7 +14,7 @@ DOCS = Path(__file__).resolve().parents[1] / "docs"
 def refresh(filename, assets, check):
     page = DOCS / filename
     original = source = page.read_text(encoding="utf-8")
-    for name in assets:
+    for name in (*assets, "instruments.css", "instruments.js"):
         digest = hashlib.sha256((DOCS / name).read_bytes()).hexdigest()[:12]
         pattern = r'((?:src|href)="' + re.escape(name) + r')(?:\?v=[a-f0-9]+)?"'
         source, hits = re.subn(pattern, r'\1?v=' + digest + '"', source)

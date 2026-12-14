@@ -9,7 +9,9 @@
 <title>Six-State Boundary · andrsbv</title>
 <link rel="stylesheet" href="style.css?v=51da737178c4">
 <script defer src="model.js?v=07ee46617b10"></script>
-<script defer src="app.js?v=a3965014b02b"></script>
+<script defer src="app.js?v=6afa3dc2e523"></script>
+<link rel="stylesheet" href="instruments.css?v=48756a2ce3b2">
+<script defer src="instruments.js?v=8c3ac8e027dd"></script>
 </head>
 <body>
 <header><div class="brand"><svg aria-hidden="true" viewBox="0 0 42 36"><path fill="currentColor" d="M21 0 42 36H0Z"/><path fill="#faf8f1" d="M21 8 34 31H8Z"/><path fill="#ba4d15" d="M21 16 28 28H14Z"/></svg>Six-State Boundary</div>
@@ -32,14 +34,23 @@
 <svg id="map" viewBox="0 0 540 360" tabindex="0" role="group" aria-labelledby="mapTitle mapDesc">
 <title id="mapTitle">Pauli channel map</title><desc id="mapDesc">Choose a channel with the pointer or arrow keys.</desc>
 <defs>
-<pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><rect width="7" height="7" fill="#8b482e"/><path d="M0 0V7" stroke="#efaf6a" stroke-width="1.5"/></pattern>
-<pattern id="paper" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#0a2728"/><circle cx="6" cy="6" r=".7" fill="#688883"/></pattern>
+<pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><rect width="7" height="7" fill="#943819"/><path d="M0 0V7" stroke="#ffc28a" stroke-width="1.5"/></pattern>
+<pattern id="paper" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#101e36"/><circle cx="6" cy="6" r=".7" fill="#688883"/></pattern>
 </defs>
 <rect width="540" height="360" fill="url(#paper)"/>
-<g id="land"></g><g id="guide"></g><g id="pin"></g>
+<g id="land"></g><g id="guide"></g><g id="ghost" aria-hidden="true"></g><g id="pin"></g>
 </svg>
 <div class="legend"><span class="key pos" data-es="Positivo">Positive</span><span class="key neg" data-es="No positivo">Nonpositive</span><span class="key selected" data-es="Tu canal">Selection</span></div>
 <figcaption id="maphelp"></figcaption>
+<div id="memory">
+<div class="tools">
+<button id="hold" data-es="Fijar referencia">Pin channel</button>
+<span id="memoryHint" data-es="Después, cambia de canal para comparar.">Then select a different channel to compare.</span>
+<button id="exchange" data-es="Intercambiar" hidden>Swap</button>
+<button id="forget" data-es="Quitar" hidden>Clear</button>
+</div>
+<output id="deltas" aria-live="polite" hidden></output>
+</div>
 </figure>
 <div class="inspector">
 <div class="topline"><label for="mean" data-es="Error medio (QBER)">Mean error (QBER)</label><output id="value" for="mean"></output></div>

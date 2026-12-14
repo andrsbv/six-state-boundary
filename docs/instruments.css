@@ -1,0 +1,92 @@
+/* The diagrams use the same ink, scales and axes on each sheet. */
+:root{--paper:#f8fafb;--ink:#131e37;--quiet:#43556c;--soft:#43556c;--slate:#43556c;--blue:#164bb0;--copper:#ac3511;--line:#c3cdd9;--faint:#c3cdd9;--rust:#a83612;--teal:#2051ac;--brick:#ae3f16;--grey:#dfe4ef}
+body{width:min(1170px,92%);font-family:Arial,Helvetica,sans-serif;font-variant-numeric:tabular-nums}
+body>header{border-bottom:0;padding:15px 0;gap:12px;flex-wrap:wrap}
+header .brand{color:var(--ink);font:700 18px/1.25 Arial,sans-serif;letter-spacing:-.04em}
+header .brand svg{color:var(--blue);width:26px}
+header nav{font:14px/1.4 Arial,sans-serif;gap:16px;flex-wrap:wrap}
+header nav a{color:var(--soft);text-decoration:none}
+header nav a:hover{text-decoration:underline}
+header #lang{color:var(--ink);border:1px solid var(--line);background:white;min-height:31px}
+header #lang:hover{color:white;background:var(--blue)}
+nav.instruments{display:grid;width:100%;background:#121e34;color:#e9f3ff;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px;align-items:stretch;overflow:visible}
+.instruments div{position:relative;display:grid;align-items:center}
+.instruments div+div{box-shadow:-1px 0 #425066}
+.instruments svg{position:absolute;left:13px;width:26px;fill:none;stroke:currentColor;stroke-width:1.35;stroke-linejoin:round;pointer-events:none}
+.instruments a{display:flex;height:100%;align-items:center;padding:14px 7px 14px 51px;color:inherit;text-decoration:none;font:600 14px/1.25 Arial,sans-serif}
+.instruments a:hover{background:#2a4166;color:white}
+.instruments a[aria-current]{background:var(--blue);color:white;box-shadow:inset 0 -3px #93cdff}
+.instruments a:focus-visible{outline:3px solid #ffb975;outline-offset:-3px}
+main h1{font:500 clamp(34px,4.2vw,62px)/1.02 Georgia,"Times New Roman",serif;letter-spacing:-.042em;text-wrap:balance}
+main h2{letter-spacing:-.025em}
+.title,.intro{margin:0;padding:29px 0}
+.title p,.intro p{font-size:16px;text-wrap:pretty}
+input[type=range],input[type=checkbox]{accent-color:var(--blue)}
+button{touch-action:manipulation}
+:focus-visible{outline:3px solid #cf5b1b}
+code{background:#e6eef9}
+#atlas .presets{border-block:1px solid var(--line);background:white}
+#atlas .presets button[aria-pressed=true]{background:var(--blue)}
+#atlas .intro{align-items:center}
+#atlas .verdict{border-color:currentColor}
+#atlas .legend{margin:10px 0}
+#atlas .inspector{border-left:1px solid var(--line);padding-left:6%}
+#atlas .bar i{background:var(--blue)}
+#atlas .key.pos:before{background:#244a92}
+#atlas .key.neg:before{background:repeating-linear-gradient(120deg,#943819 0 3px,#ffc28a 3px 4px)}
+#atlas #map text{stroke:#132342}
+#atlas #map{border:0}
+#atlas #pin{pointer-events:none}
+#memory{margin:12px 0 0;padding-block:10px;border-block:1px solid var(--line);font:13px/1.5 var(--mono)}
+#memory .tools{margin:0;gap:6px 13px}
+#memory button{font:600 14px Arial,sans-serif;min-height:32px;padding:5px 11px}
+#memory button:not([hidden]){display:inline-flex;align-items:center}
+#memory output{display:block;padding-top:7px;overflow-wrap:anywhere}
+#memory output[hidden]{display:none}
+#memory #hold{background:var(--blue);border-color:var(--blue);color:white}
+#memory #hold:hover{background:var(--ink)}
+#memoryHint{font:13px/1.35 Arial,sans-serif;color:var(--soft)}
+#pairing .eyebrow,.mapTitle>.eyebrow{letter-spacing:0;color:var(--blue);text-transform:none}
+#pairing{margin-top:30px}
+#pairing .match{border-color:var(--line)}
+#pairing .track{background-color:#fff}
+#matrix .win,.legend b.win{background:#204a9c}
+#matrix .open,.legend b.open{background:#e0e6ef}
+#matrix .loss,.legend b.loss{background:#aa401c}
+#matrix button[aria-pressed=true]{outline-offset:1px;z-index:1}
+#matrix button:hover{filter:brightness(.91);z-index:1}
+#matrix button{transition:none}
+#matrix button:focus-visible{outline:3px solid var(--ink)}
+#reading{border-color:var(--ink)}
+#reading #balanced{color:var(--blue)}
+#reading #command{margin-bottom:0}
+main details>summary{min-height:34px}
+@media(max-width:930px){
+ .instruments svg{width:20px;left:8px}
+ .instruments a{font-size:13px;padding:13px 5px 13px 34px}
+ #atlas .inspector{border:0;padding-left:0}
+}
+@media(max-width:790px){
+ nav.instruments{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:0}
+ .instruments div:nth-child(n+4){border-top:1px solid #425066}
+ .instruments a{min-height:42px}
+ .title,.intro{padding:20px 0}
+ header nav{gap:9px 15px;font-size:13px;width:auto}
+}
+@media(max-width:500px){
+ .instruments a{padding:11px 2px 10px 29px;font-size:12px}
+ .instruments svg{left:6px;width:18px}
+ body>header{padding:10px 0;gap:5px}
+ header .brand{font-size:16px}
+ header nav{gap:7px 14px;font-size:13px}
+ main h1{font-size:clamp(32px,9.5vw,44px)}
+ .title p,.intro p{font-size:15px}
+ #pairing{margin-top:19px}
+ #memoryHint{flex:1;min-width:110px}
+}
+@media(max-width:370px){
+ .instruments div{justify-items:center}
+ .instruments svg{left:auto;top:6px;width:17px}
+ .instruments a{padding:25px 0 6px;justify-content:center;font-size:12px;width:100%}
+}
+@media print{nav.instruments,#memory .tools{display:none}}
