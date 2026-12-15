@@ -5,25 +5,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Compare two pulse errors with the same average gate fidelity. Explore 88 worst-case bounds for identifying two quantum sources and replay a decision offline.">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; font-src data:; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>One pulse, two errors · Six-State Boundary</title>
-<link rel="stylesheet" href="basis.css?v=79e8c8502590">
-<link rel="stylesheet" href="pulse.css?v=455c11e889bd">
+<link rel="stylesheet" href="basis.css?v=de4316350771">
+<link rel="stylesheet" href="pulse.css?v=7a3ae5b307e4">
 <script defer src="pulse-data.js?v=555820a5cbc7"></script>
 <script defer src="pulse.js?v=11a39b050379"></script>
-<link rel="stylesheet" href="instruments.css?v=5cb9b52c3bd7">
-<script defer src="instruments.js?v=8c3ac8e027dd"></script>
+<link rel="stylesheet" href="type.css?v=8e063d7c4fb2">
+<link rel="stylesheet" href="instruments.css?v=1013a427a059">
+<script defer src="instruments.js?v=451bee386d4d"></script>
 </head>
 <body>
 <header>
-<a class="brand" id="home" href="index.html"><svg aria-hidden="true" viewBox="0 0 42 36"><path fill="currentColor" d="M21 0 42 36H0Z"/><path fill="#faf8f1" d="M21 8 34 31H8Z"/><path fill="#ba4d15" d="M21 16 28 28H14Z"/></svg>Six-State Boundary</a>
+<a class="brand" id="home" href="index.html"><svg viewBox="0 0 52 42" aria-hidden="true">
+        <path d="M3 36 23 3h6L9 36zm10 0L30.9 6.4 34 12 19.6 36zm10.7 0L36 15.4 48.4 36z" fill="currentColor"/>
+        <path d="M1 27.5h50" stroke="#e9eff2" stroke-width="5"/>
+        <path d="M1 27.5h50" stroke="#BD1638" stroke-width="2.7"/>
+      </svg>Six-State Boundary</a>
 <nav><a id="analyzer" href="axis.html" data-es="Analizador">Analyzer</a><a href="#map" data-es="Mapa">Map</a><a href="https://github.com/andrsbv/six-state-boundary/blob/main/docs/pulse.md" data-es="Demostración">Proof</a><button id="lang">ES</button></nav>
 </header>
 <main>
 <noscript>Enable JavaScript to compare pulses. Activa JavaScript para comparar pulsos.</noscript>
 <div id="pairing">
 <section class="lead">
-<p class="eyebrow" data-es="01  /  Dos errores por separado">01  /  Isolate each error</p>
 <h1 data-es="Un pulso, dos formas de fallar">One pulse, two ways to miss</h1>
 <p data-es="Un pulso puede girar el qubit demasiado o hacerlo alrededor de un eje desviado. Iguala la fidelidad promedio de ambos pulsos y compara qué tan bien permiten identificar la fuente.">A pulse can turn a qubit too far or turn it about a tilted axis. Match the average fidelity of the two pulses and compare how well they let you identify the source.</p>
 <label for="level" data-es="Error máximo del eje del pulso">Maximum pulse axis error</label>
@@ -54,7 +58,7 @@
 <p id="model" data-es="Se elige entre A y B con la misma probabilidad. La fuente elegida emite nueve millones de pares independientes. XY ideal mide X en un qubit e Y en el otro. La medición conjunta añade la paridad ZZ y admite hasta 3° de desvío del analizador por par.">One of two equally likely sources, A or B, emits nine million independent pairs. Ideal XY measures X on one qubit and Y on the other. The joint measurement adds ZZ parity and allows up to 3° of analyzer drift per pair.</p>
 <section id="map">
 <div class="mapTitle">
-<p class="eyebrow" data-es="02  /  Errores simultáneos">02  /  Combine the errors</p>
+<p class="eyebrow" data-es="Errores simultáneos">Combine the errors</p>
 <a href="pulse.html" id="share" data-es="Enlace a esta vista">Link to this view</a>
 </div>
 <div class="workspace">

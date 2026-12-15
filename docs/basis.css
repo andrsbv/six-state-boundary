@@ -1,6 +1,6 @@
-:root{--ink:#112f31;--blue:#125c67;--soft:#496261;--rust:#9e3717;--line:#bcc9c4;--paper:#faf9f3;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+:root{--ink:#112f31;--blue:#125c67;--soft:#496261;--rust:#9e3717;--line:#bcc9c4;--paper:#faf9f3;--mono:"Bench Text"}
 *{box-sizing:border-box}
-body{width:min(1130px,92%);margin:auto;background:var(--paper);color:var(--ink);font:16px/1.48 Arial,Helvetica,sans-serif;font-variant-numeric:tabular-nums}
+body{width:min(1130px,92%);margin:auto;background:var(--paper);color:var(--ink);font:16px/1.48 "Bench Text";font-variant-numeric:tabular-nums}
 a,button{color:inherit;font:inherit}
 a{text-underline-offset:.24em}
 a:hover{color:var(--rust)}
@@ -16,7 +16,7 @@ nav,footer,.links{font-size:14px}
 nav{gap:23px}
 nav button{padding:4px 9px;font:14px var(--mono);border-color:currentColor}
 h1,h2,p{margin:0}
-h1{font:normal clamp(32px,4.1vw,58px)/1.03 Georgia,serif;letter-spacing:-.04em}
+h1{font:700 clamp(32px,4.1vw,58px)/1.03 "Barlow Condensed";letter-spacing:-.04em}
 h2{font-size:18px;letter-spacing:-.02em}
 .title,.settings,.spread,.notes{display:grid;gap:4%;grid-template-columns:55% 41%}
 .title{align-items:center;margin:34px 0}
@@ -28,7 +28,7 @@ legend{color:var(--soft);margin-bottom:6px;padding:0}
 fieldset button+button{margin-left:-1px}
 fieldset button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink);z-index:1}
 #joint{margin:24px 0 28px;padding:14px 0;display:flex;gap:6px 20px;flex-wrap:wrap;align-items:baseline;border-block:1px solid var(--ink)}
-#verdict{font:bold 24px/1.2 Georgia,serif}
+#verdict{font:bold 24px/1.2 "Barlow Condensed"}
 [data-state=incompatible] #verdict,.out .flag,.out .interval,td:nth-child(3){color:var(--rust)}
 #margin{margin-left:auto;font-weight:bold;white-space:pre-wrap}
 .spread{align-items:start}
@@ -65,10 +65,10 @@ figcaption{font-size:14px;font-weight:bold}
 .ends{display:flex;justify-content:space-between;font:12px var(--mono);color:var(--soft);padding-top:5px}
 @media(max-width:380px){#inset span{font-size:11px;padding-inline:4px}}
 #sensitivity,#countPanel .note{font-size:14px}
-#finding{color:var(--ink);font-family:Georgia,serif;font-size:19px;line-height:1.45}
+#finding{color:var(--ink);font-family:"Barlow Condensed";font-size:19px;line-height:1.45}
 table{width:100%;border-collapse:collapse;font-size:15px;text-align:right}
 th,td{border-bottom:1px solid var(--line);padding:9px 3px}
-thead th{font:13px Arial,sans-serif;color:var(--soft);border-bottom:1px solid}
+thead th{font:13px "Bench Text";color:var(--soft);border-bottom:1px solid}
 th:first-child{text-align:left}
 tbody td:nth-child(2){background:#e6eeeb;font-weight:bold}
 #window{font:14px/1.5 var(--mono);color:var(--ink)}
@@ -159,7 +159,7 @@ input,textarea,select{font:inherit;color:inherit;background:#fff;border:1px soli
 #stops button:focus-visible{z-index:2}
 .path{display:grid;grid-template-columns:55% 41%;gap:4%;align-items:start}
 .path p{margin:8px 0;max-width:62ch}
-#answer{font-family:Georgia,serif;font-size:19px}
+#answer{font-family:"Barlow Condensed";font-size:19px}
 .metric{display:flex;align-items:baseline;justify-content:space-between;gap:6px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
 .metric strong{font:14px var(--mono)}
 #tracks{position:relative;height:22px;background:#edf0e9;margin:19px 0 0}
@@ -220,7 +220,7 @@ dialog .links{margin:0}
 .resInputs{display:flex;gap:10px 17px;flex-wrap:wrap}
 .resInputs label{flex:1 1 145px;font:13px var(--mono);color:var(--soft)}
 .resInputs label:first-child{flex-basis:210px}
-.resInputs select{display:block;margin:5px 0 0;padding:8px 5px;width:100%;font:15px Arial,sans-serif;color:var(--ink)}
+.resInputs select{display:block;margin:5px 0 0;padding:8px 5px;width:100%;font:15px "Bench Text";color:var(--ink)}
 .resFigure{margin:19px 10px 10px}
 .resFigure figcaption{display:flex;justify-content:space-between;gap:8px;font:13px var(--mono)}
 .resFigure figcaption span::before{display:inline-block;content:"";width:23px;border-top:3px solid;margin:0 6px 3px 0}
@@ -242,14 +242,14 @@ dialog .links{margin:0}
 #agreements::-moz-range-thumb{box-sizing:border-box;width:20px;height:20px;border:3px solid var(--paper);background:var(--ink);border-radius:50%}
 .readout{border-left:1px solid var(--line);padding-left:24px}
 .readout>span,.counter{font:14px var(--mono);color:var(--soft)}
-#accuracy{display:block;font:normal clamp(32px,4vw,48px)/1.2 Georgia,serif;letter-spacing:-.025em}
+#accuracy{display:block;font:700 clamp(32px,4vw,48px)/1.2 "Barlow Condensed";letter-spacing:-.025em}
 .readout p{font-size:15px;margin:8px 0}
 #resolution .note{font-size:14px}
 .counter{display:flex;gap:9px;align-items:center;flex-wrap:wrap;padding-top:14px;margin-top:16px;border-top:1px solid var(--line)}
 .counter button{min-height:37px;color:var(--ink)}
 .counter output{font-weight:bold;text-align:center;min-width:9ch;color:var(--ink)}
-#atCut{font:14px Arial,sans-serif}
-#inference{font:19px/1.35 Georgia,serif}
+#atCut{font:14px "Bench Text"}
+#inference{font:19px/1.35 "Barlow Condensed"}
 @media(max-width:860px){
  .resGrid{grid-template-columns:minmax(0,1fr)}
  .readout{border-left:0;border-top:1px solid var(--line);padding:12px 0 0}

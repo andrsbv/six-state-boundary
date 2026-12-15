@@ -353,7 +353,8 @@
     $("lang").setAttribute("aria-label",tr("Cambiar a español","Switch to English"));
     $("parity").href="parity.html?gap=1"+tr("","&lang=es");
     $("audit").href="coincidences.html"+tr("","?lang=es");
-    $("home").href=$("atlas").href="index.html"+tr("","?lang=es");
+    $("home").href="index.html"+tr("","?lang=es");
+    $("atlas").href="atlas.html"+tr("","?lang=es");
     for (const el of document.querySelectorAll("[data-source]")) press(el,el.dataset.source===source);
     for (const el of document.querySelectorAll("[data-family]")) press(el,+el.dataset.family===family);
     for (const el of document.querySelectorAll("[data-k]")) {

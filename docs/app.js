@@ -14,7 +14,7 @@
   const percent = q => q.map(v=>f(v*100)).join(" / ")+"%";
   const clamp = (x,a,b) => Math.min(b,Math.max(a,x));
   const side = z => Math.abs(z) <= S.EPS ? "boundary" : z > 0 ? "positive" : "negative";
-  const colors = {negative:"#a43810",positive:"#164bb0",boundary:"#172937"};
+  const colors = {negative:"#b21b3c",positive:"#155267",boundary:"#172937"};
   const rule = (a,b,c,d,color="#bccad2",extra="") =>
     '<line x1="'+a+'" y1="'+b+'" x2="'+c+'" y2="'+d+'" stroke="'+color+'" '+extra+'/>';
   const label = (a,b,t,align="middle") =>
@@ -133,13 +133,13 @@
     const only=s.size<S.EPS;
     let land="",grid="",marker="";
     if (!only) {
-      land='<polygon points="'+tri(1)+'" fill="#244a92" stroke="#b2d7ff" stroke-width="1.6"/>';
+      land='<polygon points="'+tri(1)+'" fill="#285467" stroke="#cbe2e8" stroke-width="1.6"/>';
       if (s.min<=S.EPS && s.radius>1e-10) {
-        land+='<polygon points="'+tri(s.radius)+'" fill="url(#hatch)" stroke="#ffcb81" stroke-width="2"/>';
+        land+='<polygon points="'+tri(s.radius)+'" fill="url(#hatch)" stroke="#ffc5d0" stroke-width="2"/>';
       }
       if (s.min>=-S.EPS && Math.abs(s.min)<S.EPS) {
         const [x,y]=point(base);
-        land+='<circle cx="'+x+'" cy="'+y+'" r="4" fill="#a0371c"/>';
+        land+='<circle cx="'+x+'" cy="'+y+'" r="4" fill="#bd1638"/>';
       }
       const step=mapZoom>1?36:9;
       for(let i=0;i<3;i++){
@@ -165,8 +165,8 @@
     const [x,y]=point(only?base:w);
     // The three continuous axes through the selection give its barycentric reading.
     if(!only) for(const [dx,dy] of [[800,0],[400,693.333],[400,-693.333]])
-      grid+=rule(x-dx,y-dy,x+dx,y+dy,"#fff4b6",'opacity=".65" stroke-dasharray="4,4"');
-    marker=rule(x-19,y,x+19,y,"#fcf8da")+rule(x,y-19,x,y+19,"#fcf8da")+
+      grid+=rule(x-dx,y-dy,x+dx,y+dy,"#ffe5ed",'opacity=".65" stroke-dasharray="4,4"');
+    marker=rule(x-19,y,x+19,y,"#fafcfd")+rule(x,y-19,x,y+19,"#fafcfd")+
       '<circle cx="'+x+'" cy="'+y+'" r="9" stroke="#102537" stroke-width="1.7" fill="#fff"/>'+
       '<circle cx="'+x+'" cy="'+y+'" r="5" fill="'+colors[side(d)]+'"/>';
     if(only)grid+=label(270,180,tr("One channel","Un solo canal"));
@@ -242,7 +242,7 @@
     svg+=rule(center,34,center,183,"#779c94",'stroke-dasharray="3 3"');
     for(const [i,v] of current.entries()){
       const y=60+52*i, end=center+(target[i]-q[i])*154/(length||1);
-      const x=center+(end-center)*part, color=end>=center?"#006b5c":"#a43810";
+      const x=center+(end-center)*part, color=end>=center?"#235667":"#b21b3c";
       svg+=label(16,y+5,xs[i],"start")+rule(52,y,376,y,"#c5d4ce")+
         rule(center,y,x,y,color,'stroke-width="4"')+
         rule(end,y-12,end,y+12,color,'stroke-width="2"')+
@@ -291,13 +291,13 @@
       chart+=rule(84,y(t),525,y(t),t?"#c8cfce":"#172937")+
         label(76,y(t)+5,signed(t,3),"end");
     }
-    chart+=rule(84,y(truth),525,y(truth),"#a63718",'stroke-dasharray="5,4" stroke-width="1.7"');
+    chart+=rule(84,y(truth),525,y(truth),"#b11a39",'stroke-dasharray="5,4" stroke-width="1.7"');
     for(let i=0;i<11;i++){
       const x=105+40*i;
       chart+=label(x,262,String(i+1));
       const r=run.rows[i];
       if(!r || r.low===null) continue;
-      const c=i===run.rows.length-1?"#064d48":"#328878";
+      const c=i===run.rows.length-1?"#122732":"#587380";
       chart+=rule(x,y(r.low),x,y(r.high),c,'stroke-width="3"');
       for(const value of [r.low,r.high])chart+=rule(x-9,y(value),x+9,y(value),c,'stroke-width="2.5"');
     }

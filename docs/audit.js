@@ -202,7 +202,8 @@
     document.title=tr("Coincidence audit","Análisis de coincidencias")+" · Six-State Boundary";
     $("lang").textContent=tr("ES","EN");
     $("lang").setAttribute("aria-label",tr("Cambiar a español","Switch to English"));
-    $("home").href=$("atlas").href=es?"index.html?lang=es":"index.html";
+    $("home").href=es?"index.html?lang=es":"index.html";
+    $("atlas").href=es?"atlas.html?lang=es":"atlas.html";
     calculate();
   }
   function download(filename,type,data){

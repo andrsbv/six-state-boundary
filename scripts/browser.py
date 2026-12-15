@@ -1,4 +1,5 @@
 """Run local-file tests in Chrome with a network request guard."""
+import csv
 from pathlib import Path
 import re
 import shutil
@@ -11,7 +12,51 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from sixstate import replay, verify_crosscheck  # noqa: E402
 
-URL = (ROOT / "docs/index.html").as_uri()
+URL = (ROOT / "docs/atlas.html").as_uri()
+
+
+def check_bench(page, fits):
+    """The home page and the atlas must agree after a round trip."""
+    home = URL.replace("atlas.html", "index.html")
+    page.goto(home)
+    expect(page.locator("#margin")).to_have_text("+0.01900")
+    page.click("#channelA")
+    expect(page.locator("#margin")).to_have_text("−0.00800")
+    page.click("#threshold")
+    expect(page.locator("#margin")).to_have_text("0.00000")
+    page.press("#wheel", "ArrowRight")
+    expect(page.locator("#margin")).to_have_text("+0.00001")
+    page.click("#threshold")
+    page.click("#lang")
+    expect(page.locator("#margin")).to_have_text("0,00000")
+    expect(page.locator("#transfer")).to_contain_text("1,68858")
+    fits()
+    page.click("#how")
+    with page.expect_download() as event:
+        page.click("#export")
+    rows = list(csv.DictReader(Path(event.value.path()).read_text().splitlines()))
+    assert len(rows) == 502
+    assert sum(r["sign"] == "boundary" for r in rows) == 1
+    assert abs(float(rows[169]["shift_pp"]) - 1.68857754045) < 1e-10
+    fits()
+    page.click("#back")
+    page.click("#compare")
+    expect(page.locator("#margin")).to_have_text("0,00000")
+    expect(page.locator("#forget")).to_be_visible()
+    page.goto(home + "?lang=es&avg=31&shift=2")
+    expect(page.locator("#outside")).to_contain_text("hasta B")
+    page.click("#threshold")
+    expect(page.locator("#margin")).to_have_text("0,00000")
+    expect(page.locator("#wheel")).to_have_attribute("aria-valuenow", "2")
+    page.press("#avg", "Home")
+    expect(page.locator("#outside")).to_contain_text("todo canal físico")
+    page.click("#reset")
+    expect(page.locator("#margin")).to_have_text("+0,01900")
+    fits()
+    page.goto(home + "?lang=es&seed=8&pin=0.23,0.28,0.33#sensitivity")
+    expect(page.locator("#margin")).to_have_text("−0,00800")
+    expect(page.locator("#forget")).to_be_visible()
+    assert urlsplit(page.url).fragment == "sensitivity"
 
 
 def check(browser, width):
@@ -26,6 +71,7 @@ def check(browser, width):
         assert not errors, errors
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), width
 
+    check_bench(page, fits)
     page.goto(URL)
     expect(page.locator("#margin")).to_have_text("−0.00800")
     expect(page.locator("#estimate")).to_have_text("+0.02557")
@@ -637,6 +683,8 @@ def check_axis(page, width, fits):
         }""")
         assert observations == ["win", "loss", "blind"]*18
     page.click("#home")
+    expect(page.locator("#wheel")).to_be_visible()
+    page.click("#atlasLink")
     expect(page.locator("#rotation")).to_have_attribute("href", "axis.html")
     fits()
 
@@ -662,7 +710,7 @@ def check_pulse(page, width, fits):
     page.click("#lang")
     expect(page.locator("#angle")).to_have_text("0,003°")
     expect(page.locator(".instruments [aria-current]")).to_have_text("Pulso")
-    expect(page.locator(".instruments a").first).to_have_attribute("href", "index.html?lang=es")
+    expect(page.locator(".instruments a").first).to_have_attribute("href", "atlas.html?lang=es")
     expect(page.locator("#probability")).to_contain_text("50,0317 %")
     # A space before the percent sign in Spanish must not split a tick label.
     assert page.locator(".scale").evaluate("""el => {
@@ -715,7 +763,7 @@ def check_pulse(page, width, fits):
     page.click("#pulses")
     expect(page.locator("#finding")).to_have_text("Ventaja conjunta")
     fits()
-    page.goto(URL.replace("index.html", "pulse.html?match=-1&g=2001&d=5001"))
+    page.goto(URL.replace("atlas.html", "pulse.html?match=-1&g=2001&d=5001"))
     expect(page.locator("#angle")).to_have_text("0.002°")
     expect(page.locator("#command")).to_contain_text("--rotation-mdeg 3000 --phase-udeg 0")
     fits()

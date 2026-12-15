@@ -5,18 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Reanalyse matched four-photon counts under bounded cell response. Compare binomial intervals and export a reproducible report locally.">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; font-src data:; script-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
 <title>Coincidence audit · Six-State Boundary</title>
-<link rel="stylesheet" href="optics.css?v=167a1f8fe6f9">
+<link rel="stylesheet" href="optics.css?v=2c6aa18237af">
 <script defer src="optics.js?v=2eb2b63f6cce"></script>
-<script defer src="audit.js?v=d264e3162428"></script>
-<link rel="stylesheet" href="instruments.css?v=5cb9b52c3bd7">
-<script defer src="instruments.js?v=8c3ac8e027dd"></script>
+<script defer src="audit.js?v=38cde532eb0b"></script>
+<link rel="stylesheet" href="type.css?v=8e063d7c4fb2">
+<link rel="stylesheet" href="instruments.css?v=1013a427a059">
+<script defer src="instruments.js?v=451bee386d4d"></script>
 </head>
 <body>
 <header>
-<a class="brand" id="home" href="index.html"><svg aria-hidden="true" viewBox="0 0 42 36"><path fill="currentColor" d="M21 0 42 36H0Z"/><path fill="#faf8f1" d="M21 8 34 31H8Z"/><path fill="#ba4d15" d="M21 16 28 28H14Z"/></svg>Six-State Boundary</a>
-<nav><a id="atlas" href="index.html" data-es="Atlas">Atlas</a><a href="https://github.com/andrsbv/six-state-boundary/blob/main/docs/coincidences.md" data-es="Método">Methods</a><a id="controls" href="crossbasis.html" data-es="Controles">Controls</a><button id="lang" aria-label="Cambiar a español">ES</button></nav>
+<a class="brand" id="home" href="index.html"><svg viewBox="0 0 52 42" aria-hidden="true">
+        <path d="M3 36 23 3h6L9 36zm10 0L30.9 6.4 34 12 19.6 36zm10.7 0L36 15.4 48.4 36z" fill="currentColor"/>
+        <path d="M1 27.5h50" stroke="#e9eff2" stroke-width="5"/>
+        <path d="M1 27.5h50" stroke="#BD1638" stroke-width="2.7"/>
+      </svg>Six-State Boundary</a>
+<nav><a id="atlas" href="atlas.html" data-es="Atlas">Atlas</a><a href="https://github.com/andrsbv/six-state-boundary/blob/main/docs/coincidences.md" data-es="Método">Methods</a><a id="controls" href="crossbasis.html" data-es="Controles">Controls</a><button id="lang" aria-label="Cambiar a español">ES</button></nav>
 </header>
 <main>
 <noscript>Enable JavaScript or use the Python CLI. Activa JavaScript o usa la versión en Python.</noscript>
@@ -24,14 +29,14 @@
 <p data-es="¿Cambia el signo del margen D si el equipo registra unos resultados mejor que otros? Compara dos métodos con los mismos conteos.">Does the sign of the margin D hold up if some outcomes register more efficiently than others? Compare two methods on the same counts.</p></div>
 <div class="bench">
 <section class="sheet">
-<div class="line"><h2 data-es="01 / Conteos por base">01 / Matched counts</h2>
+<div class="line"><h2 data-es="Conteos por base">Matched counts</h2>
 <label class="frame"><span data-es="Referencia">Reference</span>
 <select id="frame"><option value="phi+">Φ+</option><option value="phi-" selected>Φ−</option><option value="psi+">Ψ+</option><option value="psi-">Ψ−</option></select></label></div>
 <div class="source"><a id="paper" href="https://arxiv.org/pdf/1005.1258#page=9" data-es="Lavoie et al. · Tabla III">Lavoie et al. · Table III</a><span id="local" hidden data-es="Datos editados">Custom data</span><span id="total"></span></div>
 <table class="inputs"><thead><tr><th scope="col" data-es="Base">Axis</th><th scope="col">00</th><th scope="col">01</th><th scope="col">10</th><th scope="col">11</th></tr></thead>
 <tbody id="counts"></tbody></table>
 <p class="hint"><i></i><span data-es="Las celdas sombreadas cuentan como errores. Edita los valores o elige una base para ver sus dos celdas.">Shaded cells count as errors. Edit a count or choose a basis to inspect its two cells.</span></p>
-<div class="actions"><input hidden type="file" id="file" accept=".csv,text/csv"><button id="import" data-es="Abrir CSV">Open CSV</button><button id="csv" data-es="Guardar CSV ↓">Save CSV ↓</button><button id="restore" data-es="Restaurar ejemplo">Restore example</button></div>
+<div class="actions"><input hidden type="file" id="file" accept=".csv,text/csv"><button id="import" data-es="Abrir CSV">Open CSV</button><button id="csv" data-es="Guardar CSV">Save CSV</button><button id="restore" data-es="Restaurar ejemplo">Restore example</button></div>
 <p id="problem" role="alert" hidden></p>
 <div id="split">
 <div class="line"><h3 id="axisTitle"></h3><span id="balance" class="num"></span></div>
@@ -41,7 +46,7 @@
 </div>
 </section>
 <section class="plate">
-<div class="line"><h2 data-es="02 / Respuesta relativa">02 / Relative response</h2><label class="number">Γ <input type="number" id="gamma" value="1.17" min="1" max="100" step="any" aria-label="Gamma"></label></div>
+<div class="line"><h2 data-es="Respuesta relativa">Relative response</h2><label class="number">Γ <input type="number" id="gamma" value="1.17" min="1" max="100" step="any" aria-label="Gamma"></label></div>
 <p data-es="Γ limita la diferencia de respuesta dentro de cada base. Por ejemplo, 1,20 permite que una celda responda hasta un 20 % más que otra.">Γ limits the response ratio within a basis. For example, 1.20 allows one cell to respond up to 20% more than another.</p>
 <div id="plot">
 <div class="lanes"><div class="labels"><span data-es="Simétrico">Balanced</span><span data-es="Agrupado">Pooled</span></div>
@@ -55,7 +60,7 @@
 </section>
 </div>
 <section class="report">
-<div class="line"><h2 data-es="03 / Resultados bajo cada supuesto">03 / Results under each assumption</h2><button id="save" data-es="Descargar informe JSON ↓">Download JSON report ↓</button></div>
+<div class="line"><h2 data-es="Resultados bajo cada supuesto">Results under each assumption</h2><button id="save" data-es="Descargar informe JSON">Download JSON report</button></div>
 <p data-es="El modelo simétrico exige que los dos resultados ideales de cada paridad sean equiprobables. El agrupado solo usa los totales de paridad. Compara dónde aparece la primera solución física y cuándo el intervalo de D alcanza el cero.">The balanced model requires equally likely ideal outcomes within each parity. Pooling keeps only parity totals. Compare the first response bound that fits a physical channel with the first that allows D to reach zero.</p>
 <div id="results" role="table" aria-label="D">
 <div role="row" class="rhead"><span role="columnheader" data-es="Modelo">Model</span><span role="columnheader" data-es="Método">Method</span><span role="columnheader" data-es="Primer ajuste Γ">First fit Γ</span><span role="columnheader" data-es="Cero en Γ">Zero at Γ</span><span role="columnheader" data-es="Intervalo de D">D interval</span><span role="columnheader" data-es="Resultado">Decision</span></div>

@@ -14,7 +14,8 @@ DOCS = Path(__file__).resolve().parents[1] / "docs"
 def refresh(filename, assets, check):
     page = DOCS / filename
     original = source = page.read_text(encoding="utf-8")
-    for name in (*assets, "instruments.css", "instruments.js"):
+    common = () if filename == "index.html" else ("instruments.css", "instruments.js")
+    for name in (*assets, "type.css", *common):
         digest = hashlib.sha256((DOCS / name).read_bytes()).hexdigest()[:12]
         pattern = r'((?:src|href)="' + re.escape(name) + r')(?:\?v=[a-f0-9]+)?"'
         source, hits = re.subn(pattern, r'\1?v=' + digest + '"', source)
@@ -40,7 +41,8 @@ def main():
     refresh("axis.html", ("basis.css", "axis.css", "parity-data.js", "axis-test.js", "axis.js"), check)
     refresh("parity.html", ("basis.css", "parity.css", "parity-data.js", "parity.js"), check)
     refresh("crossbasis.html", ("basis.css", "basis-data.js", "conditional.js", "resolution.js", "basis.js"), check)
-    refresh("index.html", ("model.js", "app.js", "style.css"), check)
+    refresh("index.html", ("model.js", "bench-model.js", "bench.js", "bench.css"), check)
+    refresh("atlas.html", ("model.js", "app.js", "style.css"), check)
     refresh("coincidences.html", ("optics.js", "audit.js", "optics.css"), check)
 
 

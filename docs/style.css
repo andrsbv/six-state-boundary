@@ -1,6 +1,6 @@
-:root{--paper:#f7f8f3;--ink:#0a302e;--blue:#006758;--copper:#a63718;--line:#bdccc6;--quiet:#425e5a;--serif:Georgia,"Times New Roman",serif;--mono:ui-monospace,Consolas,"Liberation Mono",monospace}
+:root{--paper:#f7f8f3;--ink:#0a302e;--blue:#006758;--copper:#b11a39;--line:#bdccc6;--quiet:#425e5a;--serif:"Barlow Condensed";--mono:"Bench Text"}
 *{box-sizing:border-box}
-body{background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Arial,sans-serif;margin:0 auto;width:min(1120px,91%)}
+body{background:var(--paper);color:var(--ink);font:16px/1.55 "Bench Text";margin:0 auto;width:min(1120px,91%)}
 button,input,a{font:inherit;color:inherit}
 button,.primary{border:1px solid var(--ink);padding:9px 15px;border-radius:0;background:transparent;font-size:14px;cursor:pointer;font-weight:600}
 .primary{background:var(--ink);color:#fff;text-decoration:none}
@@ -13,13 +13,13 @@ a:hover,.textbutton:hover{color:var(--blue)}
 header,nav,.brand,.intro,.topline,.ends,.tools,.measure,.legend,.verdict,footer{display:flex;align-items:center;gap:18px}
 header,.intro,.topline,.ends,.measure,footer{justify-content:space-between}
 header{padding:19px 0;border-bottom:2px solid var(--ink)}
-.brand{font:600 19px Arial;gap:10px;letter-spacing:-.035em}
+.brand{font:600 19px "Bench Text";gap:10px;letter-spacing:-.035em}
 .brand svg{width:31px;color:var(--blue)}
 nav{gap:28px;font-size:14px}
 nav a{text-decoration:none}
 nav button{font:14px var(--mono);padding:4px 8px}
 h1,h2,p,figure{margin:0}
-h1,h2,.decision{font-family:Arial,sans-serif;font-weight:600;letter-spacing:-.05em;line-height:1.08}
+h1,h2,.decision{font-family:"Bench Text";font-weight:600;letter-spacing:-.05em;line-height:1.08}
 h1{font-size:clamp(39px,4.5vw,62px)}
 h2{font-size:clamp(34px,4vw,50px);margin:17px 0}
 .intro{padding:23px 0 20px;gap:2.5%}
@@ -30,13 +30,13 @@ h2{font-size:clamp(34px,4vw,50px);margin:17px 0}
 .presets button{display:flex;align-items:center;gap:10px;border:0;border-right:1px solid var(--line);border-radius:0;text-align:left;padding:11px 17px}
 .presets button:last-child{border-right:none}
 .presets button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
-.presets b{font:italic 23px var(--serif)}
+.presets b{font:700 23px var(--serif)}
 .presets small{margin-left:auto;font:13px var(--mono)}
 .columns{display:grid;grid-template-columns:minmax(0,1.37fr) minmax(0,1fr);gap:3.8%}
 figure,.inspector{min-width:0}
 .topline,footer,.ends,.measure,.legend{font:13px/1.4 var(--mono);font-variant-numeric:tabular-nums}
 .topline{min-height:30px;color:var(--quiet);font-weight:600}
-.topline>span:first-child,.topline>label{letter-spacing:.055em;text-transform:uppercase;font-size:12px}
+.topline>span:first-child,.topline>label{letter-spacing:.055em;text-transform:none;font-size:12px}
 .textbutton{font-size:14px;background:none!important;color:var(--blue);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;padding:3px 0;border:0;border-radius:0}
 #map,#history{width:100%;height:auto;display:block;margin:9px 0;border:1px solid var(--line)}
 #map{touch-action:none;cursor:crosshair;user-select:none}
@@ -76,7 +76,7 @@ section+section{margin-top:45px;padding-top:22px;border-top:2px solid var(--ink)
 .fine{max-width:820px;margin:22px 0 12px}
 table{width:100%;border-collapse:collapse;font:14px/1.45 var(--mono);font-variant-numeric:tabular-nums}
 th,td{text-align:right;border-bottom:1px solid var(--line);padding:9px 5px;position:relative}
-th{text-transform:uppercase;font-size:12px;color:var(--quiet)}
+th{text-transform:none;font-size:12px;color:var(--quiet)}
 th:first-child,td:first-child{text-align:left}
 th:nth-child(2){width:42%}
 .impact:after{content:"";position:absolute;left:33%;height:100%;top:0;border-left:1px solid var(--quiet)}
@@ -99,7 +99,7 @@ footer{font-size:12px;padding:25px 0 38px;color:var(--quiet)}
 #atlas figure .textbutton{color:#c3dfff}
 #atlas .legend{padding:0 17px}
 #atlas .pos:before{border-color:#c3dfff}
-#atlas .neg:before{border-color:#ffcb81}
+#atlas .neg:before{border-color:#ffc5d0}
 #atlas figcaption{padding:0 17px 15px;color:#c3d4ed}
 #atlas .inspector{padding:4px 0}
 #grid{display:grid;grid-template-columns:40px repeat(9,minmax(0,1fr));gap:3px;margin-top:10px}

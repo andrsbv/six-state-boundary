@@ -20,6 +20,9 @@ def js(source):
 
 @unittest.skipUnless(shutil.which("node"), "Node required for cross-language checks")
 class CrossCheck(unittest.TestCase):
+    def test_bench_and_inverse(self):
+        subprocess.run(["node", "tests/bench.cjs"], check=True, cwd=ROOT, capture_output=True)
+
     def test_slice_geometry(self):
         rows = json.loads(js("""
         const out = [];

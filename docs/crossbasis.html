@@ -5,19 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Compare two physical states with identical matched counts or check your aggregate CSV offline. Inspect the six controls and export a reproducible report.">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; font-src data:; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>The other six settings · Six-State Boundary</title>
-<link rel="stylesheet" href="basis.css?v=79e8c8502590">
+<link rel="stylesheet" href="basis.css?v=de4316350771">
 <script defer src="basis-data.js?v=efeec67d3ece"></script>
 <script defer src="conditional.js?v=a9b15f6349bf"></script>
 <script defer src="resolution.js?v=740ab8483109"></script>
-<script defer src="basis.js?v=28f333e36293"></script>
-<link rel="stylesheet" href="instruments.css?v=5cb9b52c3bd7">
-<script defer src="instruments.js?v=8c3ac8e027dd"></script>
+<script defer src="basis.js?v=fb405f25d726"></script>
+<link rel="stylesheet" href="type.css?v=8e063d7c4fb2">
+<link rel="stylesheet" href="instruments.css?v=1013a427a059">
+<script defer src="instruments.js?v=451bee386d4d"></script>
 </head>
 <body>
 <header>
-<a class="brand" id="home" href="index.html"><svg aria-hidden="true" viewBox="0 0 42 36"><path fill="currentColor" d="M21 0 42 36H0Z"/><path fill="#faf8f1" d="M21 8 34 31H8Z"/><path fill="#ba4d15" d="M21 16 28 28H14Z"/></svg>Six-State Boundary</a>
+<a class="brand" id="home" href="index.html"><svg viewBox="0 0 52 42" aria-hidden="true">
+        <path d="M3 36 23 3h6L9 36zm10 0L30.9 6.4 34 12 19.6 36zm10.7 0L36 15.4 48.4 36z" fill="currentColor"/>
+        <path d="M1 27.5h50" stroke="#e9eff2" stroke-width="5"/>
+        <path d="M1 27.5h50" stroke="#BD1638" stroke-width="2.7"/>
+      </svg>Six-State Boundary</a>
 <nav><a id="audit" href="coincidences.html" data-es="Conteos">Lab counts</a><a href="https://github.com/andrsbv/six-state-boundary/blob/main/docs/crossbasis.md" data-es="Método">Methods</a><button id="lang">ES</button></nav>
 </header>
 <main>
@@ -44,7 +49,7 @@
 <div class="steps"><label for="h" id="hLabel"></label><input type="range" min="0" max="5000" step="1" value="5000" id="h"><output for="h" id="rho"></output></div>
 <div id="stops" role="group" aria-labelledby="hLabel"></div>
 <p id="xyNote"></p>
-<a href="#resolution" id="samplingLink" data-es="Son conteos esperados. Compara lo que verías al repetir la medición ↓">These are expected counts. See what repeated measurements would look like ↓</a>
+<a href="#resolution" id="samplingLink" data-es="Son conteos esperados. Compara lo que verías al repetir la medición">These are expected counts. See what repeated measurements would look like</a>
 </section>
 <div id="own" hidden><span id="ownLabel"></span><button id="forget" data-es="Borrar y volver a Waterloo">Clear and return to Waterloo</button></div>
 <div id="joint" role="status"><strong id="verdict"></strong><span id="reason"></span><span id="margin"></span></div>
@@ -123,7 +128,7 @@
 <p class="note" data-es="La probabilidad para este conteo supone que cada estado tenía un 50 % de probabilidad inicial y que los detectores responden por igual. El acierto promedio considera todos los conteos posibles.">The probability for this count assumes equal prior odds and equal detector response. Average accuracy includes every possible count.</p>
 </div>
 </div>
-<p><a id="parity" href="parity.html" data-es="¿Qué cambia al medir XY y ZZ juntos? Compara las dos estrategias →">What changes if we measure XY and ZZ together? Compare the two strategies →</a></p>
+<p><a id="parity" href="parity.html" data-es="¿Qué cambia al medir XY y ZZ juntos? Compara las dos estrategias">What changes if we measure XY and ZZ together? Compare the two strategies</a></p>
 <details id="pointReplay">
 <summary data-es="Comprobar este punto en Python">Check this point in Python</summary>
 <p class="note" data-es="Desde el repositorio, con Python 3.12 y los paquetes de experiments/requirements.txt. El comando se actualiza al mover el marcador.">Run from the checkout with Python 3.12 and the packages in experiments/requirements.txt. The command follows the marker.</p>
@@ -139,7 +144,7 @@
 <div><h2 data-es="Reproducir el análisis de la tabla">Reproduce the table analysis</h2>
 <p data-es="El cálculo ocurre en esta pestaña. Guarda el CSV y el informe JSON en una misma carpeta. Este comando comprueba los conteos, los parámetros y los resultados con Python.">All calculations run in this tab. Save the CSV and JSON together. This command checks the counts, assumptions and results with Python.</p>
 <code id="cmd"></code><code id="replay"></code>
-<div class="links"><button id="save" data-es="Guardar CSV ↓">Save input CSV ↓</button><button id="report" data-es="Informe JSON ↓">Report JSON ↓</button><a id="pdf" href="basis-checks.pdf" data-es="Nota técnica · PDF">Note · PDF</a><a id="share" href="crossbasis.html" data-es="Enlace a esta vista">Link to this view</a></div>
+<div class="links"><button id="save" data-es="Guardar CSV">Save input CSV</button><button id="report" data-es="Informe JSON">Report JSON</button><a id="pdf" href="basis-checks.pdf" data-es="Nota técnica · PDF">Note · PDF</a><a id="share" href="crossbasis.html" data-es="Enlace a esta vista">Link to this view</a></div>
 </div>
 </section>
 </main>
@@ -156,6 +161,6 @@
 <p id="problem" role="alert"></p>
 <button id="apply" data-es="Calcular">Compute</button>
 </dialog>
-<footer><a href="https://github.com/andrsbv/six-state-boundary">andrsbv / six-state-boundary</a><a id="atlas" href="index.html" data-es="Atlas de canales">Channel atlas</a></footer>
+<footer><a href="https://github.com/andrsbv/six-state-boundary">andrsbv / six-state-boundary</a><a id="atlas" href="atlas.html" data-es="Atlas de canales">Channel atlas</a></footer>
 </body>
 </html>

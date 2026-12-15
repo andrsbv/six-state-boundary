@@ -1,9 +1,9 @@
 #pairing,.workspace{display:grid;gap:6%;grid-template-columns:minmax(0,35fr) minmax(0,59fr);align-items:start}
 #pairing{margin:38px 0 30px}
 .eyebrow,.mapTitle,#choice{font:13px/1.4 var(--mono);color:var(--soft)}
-.eyebrow{letter-spacing:.045em;text-transform:uppercase}
+.eyebrow{letter-spacing:.045em;text-transform:none}
 h1{margin:14px 0 18px;text-wrap:balance}
-h2{font:normal 29px/1.15 Georgia,serif;letter-spacing:-.024em}
+h2{font:700 29px/1.15 "Barlow Condensed";letter-spacing:-.024em}
 .small,#matchHint,.lead p:not(.eyebrow){color:var(--soft)}
 .small,#matchHint{font-size:14px;line-height:1.45}
 .lead label{display:inline-block;font-size:14px;font-weight:bold;margin-top:23px}
@@ -30,7 +30,7 @@ h2{font:normal 29px/1.15 Georgia,serif;letter-spacing:-.024em}
 .markers{margin:3px 0 13px;justify-content:flex-start;gap:5px 20px}
 .markers span{padding-left:8px;border-left:2px solid}
 #xy{border-style:none none none dashed}
-#meaning{font:21px/1.28 Georgia,serif;margin:8px 0 10px;text-wrap:pretty}
+#meaning{font:21px/1.28 "Barlow Condensed";margin:8px 0 10px;text-wrap:pretty}
 #model{padding:12px 0;text-wrap:pretty;border-block:1px solid;font-size:15px}
 #map{padding:25px 0}
 .mapTitle{margin-bottom:14px}
@@ -65,7 +65,7 @@ summary{cursor:pointer;font-size:17px;color:var(--blue);font-weight:bold}
 .counts label{font:14px var(--mono);color:var(--soft)}
 .counts input{width:100%;display:block;border:1px solid var(--line);background:transparent;font:17px var(--mono);padding:9px;margin-top:4px;color:var(--ink)}
 .answer{justify-content:flex-start;gap:10px 20px}
-#decision{font:19px Georgia,serif}
+#decision{font:19px "Barlow Condensed"}
 [hidden]{display:none!important}
 @media(max-width:940px){
  #pairing,.workspace{gap:4%}

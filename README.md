@@ -1,10 +1,16 @@
 # Six-State Boundary
 
-Two quantum channels can have **28% average error** and **0.58 Bell fidelity**, yet fall on opposite sides of a key-distillation threshold. Explore every physical error triple at the same mean, then see how many observations it takes to tell the two sides apart.
+[**Open the optical bench**](https://andrsbv.github.io/six-state-boundary/)  |  [Español](https://andrsbv.github.io/six-state-boundary/?lang=es)  |  [Derivation and scope](docs/bench.md)
 
-**[Open the channel atlas](https://andrsbv.github.io/six-state-boundary/?seed=8)**  ·  [Abrir en español](https://andrsbv.github.io/six-state-boundary/?lang=es&seed=8)  ·  [Analyze a CSV offline](https://andrsbv.github.io/six-state-boundary/crossbasis.html?source=local)  ·  [Derivation](docs/geometry.md)  ·  [Margin study](docs/projection.md)  ·  [Verification](https://github.com/andrsbv/six-state-boundary/actions/workflows/verify.yml)
+Two quantum channels have **28% mean error** and **0.58 Bell fidelity**. One permits a positive asymptotic classical secret-key rate under the six-state model. The other rules it out. Turn the dial to find where the margin changes sign.
 
-[![At mean error 28%, the symmetric channel has margin −0.008. Moving five percentage points from X to Z gives +0.019.](docs/slice.svg)](https://andrsbv.github.io/six-state-boundary/?seed=8)
+- [Start on the boundary](https://andrsbv.github.io/six-state-boundary/?avg=28&shift=edge). Step to 1.68 or 1.69 percentage points and watch the sign change.
+- [Try the inverse problem](https://andrsbv.github.io/six-state-boundary/?avg=31&shift=2). The crossing lies beyond the end of the dial. Choose **Set critical mean** to land on it without moving the dial.
+- Open **View math** to export the sweep, or **Compare in atlas** to keep the exact channel and a reference. The atlas covers every physical error triple in the modeled slice.
+
+**[Open the channel atlas](https://andrsbv.github.io/six-state-boundary/atlas.html?seed=8)**  ·  [Abrir en español](https://andrsbv.github.io/six-state-boundary/atlas.html?lang=es&seed=8)  ·  [Analyze a CSV offline](https://andrsbv.github.io/six-state-boundary/crossbasis.html?source=local)  ·  [Derivation](docs/geometry.md)  ·  [Margin study](docs/projection.md)  ·  [Verification](https://github.com/andrsbv/six-state-boundary/actions/workflows/verify.yml)
+
+[![At mean error 28%, the symmetric channel has margin −0.008. Moving five percentage points from X to Z gives +0.019.](docs/slice.svg)](https://andrsbv.github.io/six-state-boundary/atlas.html?seed=8)
 
 [**Inspect the 36-channel cost map**](https://andrsbv.github.io/six-state-boundary/?method=projected#study) · Start at the largest cost overrun. Select any cell, open it in the atlas, then simulate a fresh trace. Switch between the mixture and the projected band with the same seed. The study uses a separate Clopper–Pearson baseline.
 
@@ -123,12 +129,12 @@ The balanced KL calculation gives a negative interval. An equal-tail binomial ch
 
 ## Try to fool the first estimate
 
-1. Open the [atlas](https://andrsbv.github.io/six-state-boundary/?seed=8). Choose **A**, then **B**. Move the marker with the pointer or arrow keys. The mean and reference Bell overlap stay fixed.
+1. Open the [atlas](https://andrsbv.github.io/six-state-boundary/atlas.html?seed=8). Choose **A**, then **B**. Move the marker with the pointer or arrow keys. The mean and reference Bell overlap stay fixed.
 2. Go back to **A**, keep seed **8**, and choose **Measure this channel**. The first 3,000 matched observations suggest a positive margin of **+0.02557**. The true margin is negative. The confidence band still contains zero.
 3. Choose **Run to stop**. At 1,536,000 observations the band lies entirely below zero. Select **Inspect latest interval** and export the CSV.
 4. Try **Boundary**. With this seed the evidence stays inconclusive through the final batch. Abstention is a valid outcome.
 
-Seed 8 was chosen to illustrate a misleading first look. See the [binomial calculation](experiments/README.md#a-check-independent-of-monte-carlo) for the frequency of that error under A. The interactive experiment runs locally, including from a downloaded copy of `docs/index.html` with its adjacent files. No account, server or quantum hardware is needed.
+Seed 8 was chosen to illustrate a misleading first look. See the [binomial calculation](experiments/README.md#a-check-independent-of-monte-carlo) for the frequency of that error under A. The interactive experiment runs locally, from `docs/atlas.html` with its adjacent files. No account, server or quantum hardware is needed.
 
 ## Check the evidence yourself
 

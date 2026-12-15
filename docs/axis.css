@@ -5,7 +5,7 @@ h1{text-wrap:balance}
 #study{scroll-margin-top:15px}
 .toolbar,.actions,.legend,.legend>span{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
 .toolbar{gap:14px 26px;align-items:end;margin-bottom:24px}
-.toolbar h2,.work h2,.reading h2{font:normal 26px/1.15 Georgia,serif;letter-spacing:-.025em}
+.toolbar h2,.work h2,.reading h2{font:normal 26px/1.15 "Barlow Condensed";letter-spacing:-.025em}
 .toolbar h2{margin-right:auto;align-self:center}
 .toolbar fieldset{width:auto;margin:0}
 .entry label,.meta,.ruler,.cells label{font:13px/1.5 var(--mono);color:var(--soft)}
@@ -47,7 +47,7 @@ input:invalid{border-color:var(--rust)}
 .hint{font-size:14px}
 .reading{border-left:1px solid var(--line);padding-left:23px}
 .reading h2{margin:9px 0 2px}
-#range{font:normal clamp(26px,2.4vw,32px)/1.22 Georgia,serif;letter-spacing:-.03em;color:var(--blue);margin:9px 0}
+#range{font:700 clamp(26px,2.4vw,32px)/1.22 "Barlow Condensed";letter-spacing:-.03em;color:var(--blue);margin:9px 0}
 [data-result=loss] #range,[data-result=blind] #range{color:var(--rust)}
 dl{margin:14px 0 10px}
 dl div{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 9px;justify-content:space-between;border-top:1px solid var(--line);padding:8px 0}
