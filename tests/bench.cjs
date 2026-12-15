@@ -44,3 +44,37 @@ for(let j=0;j<=500;j++) {
   }
 }
 console.log("251001 points on the bench and 501 inverse roots verified.");
+
+// Check each range against the expanded polynomial, independently of slice().
+const rounded=B.bounds(28,1.69,.005);
+assert.equal(rounded.outcome,"both");
+near(rounded.low.D,-.0001298275);
+near(rounded.high.D,.0001443125);
+assert.equal(B.bounds(28,1.69,0).outcome,"positive");
+assert.equal(B.bounds(28,initial.cut,0).outcome,"touch");
+assert.equal(B.bounds(31,5,.5).outcome,"negative");
+assert.throws(()=>B.bounds(28,1,NaN));
+assert.throws(()=>B.bounds(28,1,-.005));
+assert.throws(()=>B.bounds(28,1,.51));
+let boxes=0;
+for(const radius of [.005,.05,.5]){
+  for(let i=0;i<=100;i++){
+    for(let j=0;j<=100;j++){
+      const mean=26+i/20, shift=j/20;
+      const {low,high}=B.bounds(mean,shift,radius);
+      const values=[];
+      for (const s of [-1,0,1]) for(const t of [-1,0,1]){
+        const m=Math.min(31,Math.max(26,mean+s*radius))/100;
+        const d=Math.min(5,Math.max(0,shift+t*radius))/100;
+        values.push(1-5*m+5*m*m+(1-2*m)*d+2*d*d);
+      }
+      near(low.D,Math.min(...values));near(high.D,Math.max(...values));
+      for(const c of [low,high]){
+        assert.ok(Math.abs(c.mean-mean)<=radius+1e-12 && Math.abs(c.shift-shift)<=radius+1e-12);
+        near(c.D,B.read(c.mean,c.shift).D);
+      }
+      boxes++;
+    }
+  }
+}
+console.log(boxes+" clipped tolerance windows checked.");

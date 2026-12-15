@@ -9,10 +9,10 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src data:; script-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Six-State Boundary | Optical bench</title>
 <link rel="stylesheet" href="type.css?v=8e063d7c4fb2">
-<link rel="stylesheet" href="bench.css?v=8643843a4a35">
+<link rel="stylesheet" href="bench.css?v=24241aeb0d04">
 <script defer src="model.js?v=07ee46617b10"></script>
-<script defer src="bench-model.js?v=d0ac09fb8d53"></script>
-<script defer src="bench.js?v=5f51f4302d73"></script>
+<script defer src="bench-model.js?v=3ad8cac6b218"></script>
+<script defer src="bench.js?v=c55f259c7188"></script>
 </head>
 <body>
 <a class="skip" href="#ensayo" data-es="Ir al instrumento">Skip to instrument</a>
@@ -170,6 +170,46 @@
       </div>
     </section>
     <section class="method" aria-labelledby="rationale">
+      <details id="precision">
+        <summary>
+          <span data-es="¿Puede el redondeo cambiar el signo?">Can rounding change the sign?</span>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h18"/><path class="vertical" d="M12 3v18"/></svg>
+        </summary>
+        <div class="insight">
+          <div>
+            <h2 data-es="Precisión de los controles">Control precision</h2>
+            <p data-es="Supón que la media y el desplazamiento pueden variar por separado alrededor de la lectura actual. Una centésima de precisión permite hasta medio paso de error a cada lado.">Let the mean and shift vary independently around this reading. Rounding to the nearest hundredth allows up to half a step on either side.</p>
+            <label for="tolerance" data-es="Variación máxima por control">Maximum change per control</label>
+            <select id="tolerance">
+              <option value="0.005" data-es="±0,005 pp">±0.005 pp</option>
+              <option value="0.05" data-es="±0,05 pp">±0.05 pp</option>
+              <option value="0.5" data-es="±0,5 pp">±0.5 pp</option>
+            </select>
+            <p data-es="Solo se consideran valores dentro de las escalas del instrumento. Los límites describen una tolerancia supuesta, sin asignar probabilidades.">Only settings within the dial and mean scales count. These are assumed tolerances. No probabilities are assigned.</p>
+            <button id="roundExample" class="secondary" data-es="Probar la lectura de 1,69 pp">Try the 1.69 pp reading</button>
+          </div>
+          <div>
+            <h2 id="rangeVerdict" role="status"></h2>
+            <p id="rangeText"></p>
+            <svg id="rangePlot" viewBox="0 0 400 78" aria-hidden="true">
+              <path d="M12 39H388" stroke="var(--aluminium)" stroke-width="2"/>
+              <g id="zeroTick"><path d="M0 24V62" stroke="currentColor" stroke-dasharray="3 3" stroke-width="2"/><text y="17" text-anchor="middle">0</text></g>
+              <path id="intervalBar" stroke="var(--ruby)" stroke-width="6" fill="none"/>
+              <circle id="pointMark" cy="39" r="7" fill="var(--glass)" stroke="var(--porcelain)" stroke-width="2"/>
+            </svg>
+            <table id="extrema">
+              <caption data-es="La marca indica tu lectura. La línea roja abarca los márgenes posibles.">The dot marks your reading. The red line spans the possible margins.</caption>
+              <thead><tr><th scope="col" data-es="Extremo">Limit</th><th scope="col" data-es="Media (%)">Mean (%)</th><th scope="col" data-es="Giro (pp)">Shift (pp)</th><th scope="col">D</th></tr></thead>
+              <tbody>
+                <tr id="minD"><th scope="row" data-es="Mínimo">Lowest</th><td></td><td></td><td></td></tr>
+                <tr id="maxD"><th scope="row" data-es="Máximo">Highest</th><td></td><td></td><td></td></tr>
+              </tbody>
+            </table>
+            <p data-es="El valor mínimo combina la media mayor con el desplazamiento menor. El máximo combina los extremos opuestos.">The highest mean and lowest shift give the minimum. The opposite corner gives the maximum.</p>
+            <a id="precisionLink" href="index.html" data-es="Enlace a este intervalo">Link to this interval</a>
+          </div>
+        </div>
+      </details>
       <details id="math">
         <summary id="rationale">
           <span data-es="¿Por qué cambia el resultado?">Why does the outcome change?</span>

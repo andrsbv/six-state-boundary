@@ -5,6 +5,7 @@
 Two quantum channels have **28% mean error** and **0.58 Bell fidelity**. One permits a positive asymptotic classical secret-key rate under the six-state model. The other rules it out. Turn the dial to find where the margin changes sign.
 
 - [Start on the boundary](https://andrsbv.github.io/six-state-boundary/?avg=28&shift=edge). Step to 1.68 or 1.69 percentage points and watch the sign change.
+- [Test the effect of rounding](https://andrsbv.github.io/six-state-boundary/?avg=28&shift=1.69&tol=0.005#precision). At 1.69 pp the nominal margin is positive. Allow each control to vary by half a hundredth of a point and both signs become possible. [Check the endpoints](docs/bench.md#when-the-displayed-precision-matters).
 - [Try the inverse problem](https://andrsbv.github.io/six-state-boundary/?avg=31&shift=2). The crossing lies beyond the end of the dial. Choose **Set critical mean** to land on it without moving the dial.
 - Open **View math** to export the sweep, or **Compare in atlas** to keep the exact channel and a reference. The atlas covers every physical error triple in the modeled slice.
 

@@ -31,6 +31,22 @@ const BenchModel = ((S) => {
       a.D<0 && b.D>0 ? clamp(edge,0,end) : null;
     return {a,b,edge,cut};
   }
+  // Independent bounded perturbations of the two *controls*, in pp.
+  // D decreases with mean and increases with shift throughout the bench.
+  function bounds(mean,shift,radius) {
+    check(mean,lo,hi);
+    check(shift,0,end);
+    check(radius,0,.5);
+    function corner(sign) {
+      const m=clamp(mean-sign*radius,lo,hi);
+      const d=clamp(shift+sign*radius,0,end);
+      return {mean:m, shift:d, D:read(m,d).D};
+    }
+    const low=corner(-1), high=corner(1);
+    const outcome=low.D>0 ? "positive" : high.D<0 ? "negative" :
+      low.D<0 && high.D>0 ? "both" : "touch";
+    return {low,high,outcome};
+  }
   function fromQuery(params) {
     const number=(key,fallback,min,max)=>{
       const s=params.get(key);
@@ -59,6 +75,6 @@ const BenchModel = ((S) => {
     const slot=Math.abs(x-Math.round(x))<1e-8 ? Math.round(x) : x;
     return clamp((direction>0?Math.floor(slot)+1:Math.ceil(slot)-1)/100,min,max);
   }
-  return Object.freeze({lo,hi,end,read,path,criticalMean,fromQuery,query,atlas,step});
+  return Object.freeze({lo,hi,end,read,path,criticalMean,bounds,fromQuery,query,atlas,step});
 })(typeof module !== "undefined" && module.exports ? require("./model.js") : SixState);
 if(typeof module !== "undefined" && module.exports) module.exports=BenchModel;

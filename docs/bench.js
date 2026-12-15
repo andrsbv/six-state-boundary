@@ -119,6 +119,53 @@
     on:tr("At the threshold, a positive key rate is still excluded.","En el umbral aún se excluye una tasa positiva de clave."),
     above:tr("The model permits a positive secret-key rate.","El modelo admite una tasa positiva de clave secreta.")
   };
+  const precision=$("precision"), tolerance=$("tolerance");
+  if([...tolerance.options].some(option=>option.value===params.get("tol"))){
+    tolerance.value=params.get("tol");
+    precision.open=true;
+  }
+  const outcomes={
+    positive:tr("D stays positive","D sigue positivo"),
+    negative:tr("D stays negative","D sigue negativo"),
+    both:tr("Both signs are possible","Ambos signos son posibles"),
+    touch:tr("The interval touches zero","El intervalo toca el cero")
+  };
+  function precisionView(pp,D){
+    const {low,high,outcome}=M.bounds(mean,pp,Number(tolerance.value));
+    $("rangeVerdict").textContent=outcomes[outcome];
+    $("rangeText").textContent=tr("At the selected settings, D is ","Con estos ajustes, D vale ")+margin(D)+
+      tr(". It can range from ",". Puede variar entre ")+margin(low.D)+tr(" to "," y ")+margin(high.D)+".";
+    for(const [id,p] of [["minD",low],["maxD",high]]){
+      const cells=$(id).querySelectorAll("td");
+      cells[0].textContent=n(p.mean,5);
+      cells[1].textContent=n(p.shift,5);
+      cells[2].textContent=margin(p.D);
+    }
+    // Include zero for context. Preserve the actual width even far from the cut.
+    const left=Math.min(0,low.D), right=Math.max(0,high.D);
+    const x=v=>12+376*(v-left)/(right-left);
+    $("zeroTick").setAttribute("transform","translate("+x(0)+" 0)");
+    $("intervalBar").setAttribute("d","M"+x(low.D)+" 39H"+x(high.D));
+    $("pointMark").setAttribute("cx",x(D));
+    $("precisionLink").href="index.html?"+M.query(mean,pp,locale)+"&tol="+tolerance.value+"#precision";
+  }
+  function readingLinks(pp) {
+    const extra=precision.open ? "&tol="+tolerance.value+"#precision" : "";
+    $("share").href="index.html?"+M.query(mean,pp,locale)+extra;
+    $("lang").href="index.html?"+M.query(mean,pp,es?"en":"es")+extra;
+  }
+  function refreshPrecision(){
+    readingLinks(current);
+    if(precision.open)precisionView(current,M.read(mean,current).D);
+  }
+  precision.addEventListener("toggle",refreshPrecision);
+  tolerance.addEventListener("change",refreshPrecision);
+  $("roundExample").onclick=()=>{
+    tolerance.value="0.005";
+    setMean(28);
+    change(1.69);
+    $("rangeVerdict").scrollIntoView({block:"nearest"});
+  };
   function show(pp,speak=true){
     current=pp;
     const {q,D}=M.read(mean,pp);
@@ -152,8 +199,8 @@
     wheel.setAttribute("aria-valuenow",String(pp));
     const spoken=format(pp)+tr(" percentage points from X to Z. Margin "," puntos porcentuales de X a Z. Margen ")+result+". "+language[state];
     wheel.setAttribute("aria-valuetext",spoken);
-    $("share").href="index.html?"+M.query(mean,pp,locale);
-    $("lang").href="index.html?"+M.query(mean,pp,es?"en":"es");
+    readingLinks(pp);
+    if(precision.open)precisionView(pp,D);
     $("compare").href=M.atlas(mean,pp,locale);
     if(speak){
       clearTimeout(report);
@@ -193,17 +240,29 @@
     if(path.cut===null)adjustMean(M.criticalMean(current));
     else show(path.cut);
   };
-  $("reset").onclick=()=>{setMean(28);change(end);};
+  $("reset").onclick=()=>{
+    tolerance.value="0.005";
+    precision.open=false;
+    setMean(28);
+    change(end);
+  };
   $("less").onclick=()=>change(M.step(current,-1));
   $("more").onclick=()=>change(M.step(current,1));
   $("export").onclick=()=>{
     const ticks=Array.from({length:501},(_,i)=>i/100);
     if(path.cut!==null && approx(path.cut))ticks.push(path.cut);
     ticks.sort((a,b)=>a-b);
-    const lines=["mean_percent,shift_pp,qx,qy,qz,margin_D,sign"];
+    const radius=precision.open ? Number(tolerance.value) : null;
+    const lines=["mean_percent,shift_pp,qx,qy,qz,margin_D,sign"+
+      (radius===null ? "" : ",tolerance_pp,min_D,max_D,range_status")];
     for(const d of ticks){
       const {q,D}=M.read(mean,d);
-      lines.push([mean,d,...q,D,D===0?"boundary":D<0?"negative":"positive"].join(","));
+      const row=[mean,d,...q,D,D===0?"boundary":D<0?"negative":"positive"];
+      if(radius!==null){
+        const {low,high,outcome}=M.bounds(mean,d,radius);
+        row.push(radius,low.D,high.D,outcome);
+      }
+      lines.push(row.join(","));
     }
     const a=document.createElement("a");
     a.href=URL.createObjectURL(new Blob([lines.join("\r\n")+"\r\n"],{type:"text/csv;charset=utf-8"}));

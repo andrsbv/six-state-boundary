@@ -48,3 +48,16 @@ The lens shows the slice in coordinates $x=K(q_Z-q_X)/2$ and $y=\sqrt{3}K(q_Y-m)
 ## Checks
 
 Run `node tests/bench.cjs` and `python scripts/browser.py` from the project root. The grid test evaluates 501 mean settings and 501 shifts at each mean. It compares the expanded polynomial with the atlas, reconstructs physical channels, and exercises the inverse at each shift. The browser test covers both languages, keyboard steps, CSV positions, legacy URLs and round trips to the atlas. These are implementation checks. They do not independently establish the underlying security criterion.
+
+## When the displayed precision matters
+
+[Open the rounding example](https://andrsbv.github.io/six-state-boundary/?avg=28&shift=1.69&tol=0.005#precision).
+A mean of 28.00% and a shift of 1.69 pp give $D=0.00000722$. If these are rounded inputs, a small positive value alone can be misleading. Allow each control to vary independently by 0.005 pp, including both endpoints. The lower and upper margins become $-0.0001298275$ and $+0.0001443125$. Both signs occur.
+
+In the units of the controls let $m_-$ and $m_+$ be the mean minus and plus the chosen radius, clipped to [26, 31]. Define $d_-$ and $d_+$ analogously on [0, 5]. From the derivative signs above, the attainable range is
+
+$$[D(m_+/100,d_-/100),\ D(m_-/100,d_+/100)].$$
+
+Both endpoints are attained at allowed settings. Continuity gives every value between them. The screen includes zero for scale and marks the nominal reading with a dot. Tolerance applies to **mean and shift**, so it differs from perturbing each basis rate separately in the [atlas calibration analysis](sensitivity.md). These are deterministic limits conditional on the chosen input ranges. No sampling distribution or coverage probability is implied.
+
+Open **Can rounding change the sign?** and choose 0.005, 0.05 or 0.5 pp. The controls remain centered on the current reading even when it has more digits. The interval link restores the precise center and the selected tolerance. With this panel open, **Download sweep CSV** adds `tolerance_pp`, `min_D`, `max_D` and `range_status`. The last can be `positive`, `negative`, `both` (strictly spans zero) or `touch` (includes zero at an endpoint), using the same numerical zero tolerance as the dial. Closing the panel restores the original seven columns.
