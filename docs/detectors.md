@@ -1,0 +1,68 @@
+# When the order of a JSON file changes a tomography fit
+
+[Analysis plan](https://github.com/andrsbv/six-state-boundary/blob/30616af4bad5311d147416ef5c178eaa9b7155f5/docs/detector-plan.md) · [KwiatLab proposal 71](https://github.com/KwiatLab/Quantum-Tomography/pull/71) · [Replay code](../experiments/detectors/replay.py) · [Base CSV](../experiments/detectors/base.csv) · [Proposed CSV](../experiments/detectors/pr71.csv)
+
+A two-qubit experiment records four outcomes at each of nine analyzer settings. A JSON export may list them in any order. In a test of the two-detector importer in Quantum-Tomography, **104 of 112 files changed the fitted matrix beyond tolerance on the base revision. All 112 reproduced their reference on the proposed revision.** The ordering fix is the work of the author of KwiatLab PR 71. This repository supplies independent fixtures, measurements and an additional check for ambiguous detector IDs.
+
+## What was measured
+
+For each source, fit a reference file in detector order. Permute the four outcomes the same way within every setting, using all 24 permutations including the reference. Then shuffle all 36 records together with 32 fixed seeds. Read each file with a fresh `Tomography` object via `import_data`, followed by `run_tomography` with default maximum likelihood estimation. Compare against the reference from the same revision and source.
+
+| Data and order | Cases | Base within tolerance | PR 71 within tolerance | Largest entry change, base | Largest entry change, PR 71 |
+|---|---:|---:|---:|---:|---:|
+| Illinois, within settings | 24 | 4 | 24 | 0.506963 | 0 |
+| Illinois, whole file | 32 | 0 | 32 | 0.506916 | 2.354 × 10⁻⁷ |
+| Waterloo, within settings | 24 | 4 | 24 | 0.174269 | 0 |
+| Waterloo, whole file | 32 | 0 | 32 | 0.174146 | 1.598 × 10⁻⁸ |
+
+The metric is the largest absolute complex entry of the difference between the two 4 × 4 density matrices, with an inclusive threshold of 0.0001. It is neither a fidelity nor an uncertainty interval. Nine base fits on shuffled Illinois data reached the solver's 3,400-call limit. These warnings remain in the CSV. Excluding all nine still leaves 95 changes among 103 files. No proposed-revision fit reached this limit on these inputs.
+
+A separate test checks that each imported row starts with the expected normalized pair of H, D or R vectors and contains the four matching counts in detector order. It allows whole settings to move. The base revision retained that exact layout in 2/112 cases. PR 71 did so in 112/112. The base also preserved the fit under three consistent outcome reversals per source despite changing the layout. Requiring the same array layout is stronger than requiring the same fitted matrix.
+
+## Data and assumptions
+
+* [Altepeter, James and Kwiat, Figure 7b, page 30](https://research.physics.illinois.edu/QI/Photonics/tomography-files/tomo_chapter_2004.pdf#page=30) gives [36 adjusted Illinois values](../experiments/detectors/illinois-adjusted.csv). The authors corrected for accidentals and detector efficiency. These values stay outside the project's confidence calculations for raw counts.
+* [Lavoie et al., Table III, page 9](https://arxiv.org/pdf/1005.1258#page=9) gives the [Waterloo values](../examples/waterloo.csv). The table combines multiple acquisitions. Treating them as a two-detector JSON fixture tests software interoperability. It does not reproduce the experimental acquisition protocol.
+* Detector IDs, unit exposures and zero singles are **synthetic**. Corrections and error estimation are off. H/V, D/A and R/L encode Z, X and Y. The library's example defines R by (1,i) and L by (1,−i). With this convention the ordered ID pairs (0,1), (0,3), (2,1) and (2,3) denote outcomes 00, 01, 10 and 11. This exercise only compares identical data under different serializations. It does not assign a physical handedness convention to the source experiments.
+
+## An additional ambiguous-input case
+
+Copy HH's `detectors_used` to HV in the library's two-detector example. Both records now name (0,1). On PR 71, exchanging their positions changes the first count row from [100, 0, 0, 100] to [0, 100, 0, 100]. For the Illinois fixture the first two values exchange 40,230 and 150. The sort has no way to distinguish the tied IDs.
+
+The [proposed three-line guard and regression test](../experiments/detectors/unique-detectors.patch) reject repeated detector tuples **within a simultaneous measurement**. Detector reuse across settings remains valid. This targets the current one-entry-per-outcome format. It does not aggregate repeat acquisitions or check every possible wiring error. The two new parameterized cases failed on the PR revision. With the guard, all seven tests in `Tests/test_2det_json_import.py` passed, all 112 valid files retained canonical counts and four invalid imports across both sources were rejected. This was a focused module run. The full upstream suite was not run.
+
+## Use the bridge with only Python
+
+Run from the root of Six-State Boundary with Python 3.10 or newer.
+
+```sh
+python -m sixstate.detectors examples/waterloo.csv > waterloo.json
+python -m unittest discover -s tests -p 'test_detectors.py'
+```
+
+`fixture(table)` and `restore(payload)` in [sixstate.detectors](../sixstate/detectors.py) support this narrow, lossless fixture convention. The inverse accepts arbitrary row order and rejects duplicate outcomes, incompatible detector IDs and unsupported calibration fields. Missing settings remain missing. Toronto cannot be exported as a complete fixture. Do not use the placeholders for accidental correction.
+
+## Reproduce the external fits
+
+These commands use a temporary directory and a separate Python 3.12 environment. The replay checks the Git blob IDs of the two changed library modules, so an unrelated installed version cannot silently replace either one. Each revision is loaded in its own process. The 32 shuffles use Python 3.12's `random.Random(seed).shuffle` with seeds 0–31. Solver results can vary slightly with numerical libraries. Compare classifications and warnings before comparing final decimal places.
+
+```sh
+work=$(mktemp -d)
+python3.12 -m venv "$work/env"
+py="$work/env/bin/python"
+"$py" -m pip install numpy==2.4.6 scipy==1.17.1 matplotlib==3.11.0 tomli-w==1.2.0 pytest==9.2.0
+git clone https://github.com/KwiatLab/Quantum-Tomography.git "$work/lab"
+git -C "$work/lab" fetch origin refs/pull/71/head
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+export PYTHONPATH="$work/lab/src"
+git -C "$work/lab" checkout --detach 7e7e24c3c6ca8855c8feba64a9999e8dff281aff
+"$py" experiments/detectors/replay.py base > "$work/base.csv"
+git -C "$work/lab" checkout --detach 42882d806274c6d52d5f36b9c49a376782eb4e73
+"$py" experiments/detectors/replay.py pr71 > "$work/pr71.csv"
+patch="$PWD/experiments/detectors/unique-detectors.patch"
+git -C "$work/lab" apply --check "$patch"
+git -C "$work/lab" apply "$patch"
+"$py" -m pytest -q "$work/lab/Tests/test_2det_json_import.py"
+```
+
+The base and proposed revisions are public research code. OpenAI Codex generated this independent replay, the proposed guard and the accompanying tests and notes. The patch uses [the upstream MIT license](../experiments/detectors/KWIAT-LICENSE.txt). This repository makes no claim of upstream acceptance.

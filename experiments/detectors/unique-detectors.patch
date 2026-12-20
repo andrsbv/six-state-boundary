@@ -1,0 +1,35 @@
+diff --git a/Tests/test_2det_json_import.py b/Tests/test_2det_json_import.py
+index 84232be..d885957 100644
+--- a/Tests/test_2det_json_import.py
++++ b/Tests/test_2det_json_import.py
+@@ -56,3 +56,16 @@ def test_missing_detectors_used_raises():
+         del datum["detectors_used"]
+     with pytest.raises(ValueError, match="detectors_used"):
+         run_json(data)
++
++
++@pytest.mark.parametrize("swap", [False, True])
++def test_duplicate_detector_pair_is_ambiguous(swap):
++    data = copy.deepcopy(TWO_DET)
++    records = data["data"]
++    # HH and HV now claim the same detector pair. A stable sort would keep
++    # their input order, assigning different counts to outcome 00 on swap.
++    records[1]["detectors_used"] = records[0]["detectors_used"].copy()
++    if swap:
++        records[0], records[1] = records[1], records[0]
++    with pytest.raises(ValueError, match="duplicate detectors_used"):
++        qLib.Tomography()._import_data(data)
+diff --git a/src/QuantumTomography/TomoClass.py b/src/QuantumTomography/TomoClass.py
+index 9b5ebee..d6479fb 100644
+--- a/src/QuantumTomography/TomoClass.py
++++ b/src/QuantumTomography/TomoClass.py
+@@ -297,6 +297,9 @@ class Tomography:
+             for measurement in simultaneous_measurements:
+                 # Order by detector so that count k is outcome k (transmit = 0, reflect = 1 per qubit)
+                 measurement.sort(key=lambda k: json_dict["data"][k]["detectors_used"])
++                pairs = {tuple(json_dict["data"][k]["detectors_used"]) for k in measurement}
++                if len(pairs) != len(measurement):
++                    raise ValueError("duplicate detectors_used within one simultaneous measurement")
+                 # Get the projectors corresponding to the measurement from simultaneous_measurements
+                 measurements.append([all_meas_projectors[k] for k in measurement])
+                 # Get all the data corresponding to the measurements that happened

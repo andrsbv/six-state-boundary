@@ -17,6 +17,12 @@ Two quantum channels have **28% mean error** and **0.58 Bell fidelity**. One per
 
 [**Open a paired comparison**](https://andrsbv.github.io/six-state-boundary/?pin=0.23,0.28,0.33&seed=8) · The circle is A and the square is the reference B. Swap them to reverse the change in margin from −0.027 to +0.027. When the means differ, the atlas keeps the numerical differences and hides the reference marker. **Copy comparison** includes the two channels, zoom settings, seed, language and simulation method in the URL. Simulation progress resets on opening the link. Clear the pin to share just the current channel.
 
+## Should the order of a JSON file change a tomography fit?
+
+[Reproduce the KwiatLab comparison](docs/detectors.md) · [Export a two-detector file](sixstate/detectors.py) · [Proposed input check and tests](experiments/detectors/unique-detectors.patch)
+
+Two published tables, 24 outcome orders and 32 whole-file shuffles per table. The earlier importer changed the fit beyond a 0.0001 tolerance in 104 of 112 cases. The author's proposed fix in [KwiatLab PR 71](https://github.com/KwiatLab/Quantum-Tomography/pull/71) preserved all 112. A separate test catches two outcomes assigned the same detector pair.
+
 ## Two pulses with identical fidelity. Which one would you use?
 
 [**Compare the pulses**](https://andrsbv.github.io/six-state-boundary/pulse.html) · [Probar en español](https://andrsbv.github.io/six-state-boundary/pulse.html?lang=es) · [Explore both errors together](https://andrsbv.github.io/six-state-boundary/pulse.html?d=3000&g=500#map)
