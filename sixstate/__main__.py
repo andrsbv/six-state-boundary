@@ -8,6 +8,7 @@ from . import __version__, assess, channel, envelope, replay, projected, sensiti
 from .crossbasis import crosscheck, read_settings
 from .coincidences import PARITY, read_table
 from .verification import verify_crosscheck
+from .marginals import marginals
 
 
 def main(argv=None):
@@ -35,6 +36,8 @@ def main(argv=None):
                        help="preselected Bell reference, e.g. phi-")
     audit.add_argument("--gamma", type=float, required=True,
                        help="largest allowed within-basis gain ratio [1, 100]")
+    local = sub.add_parser("marginals", help="compare local shares across partner settings")
+    local.add_argument("file", help="setting,n00,n01,n10,n11 CSV filename or - for stdin")
     cross = sub.add_parser("crosscheck", help="check matched inference against other basis pairs")
     cross.add_argument("file", help="setting,n00,n01,n10,n11 CSV filename or - for stdin")
     cross.add_argument("--frame", choices=PARITY, required=True, help="preselected Bell reference")
@@ -67,6 +70,8 @@ def main(argv=None):
                             table = read_settings(csv_file)
                     return verify_crosscheck(stream, table=table, frame=a.frame,
                                              k=a.k, family=a.family)
+                if a.task == "marginals":
+                    return marginals(read_settings(stream))
                 if a.task == "crosscheck":
                     return crosscheck(read_settings(stream), frame=a.frame, k=a.k, family=a.family)
                 if a.task == "coincidences":

@@ -1,0 +1,13 @@
+source,station,axis,setting_1,setting_2,zero_1,one_1,zero_2,one_2,delta_pp,or_lower,or_upper,status
+waterloo,first,X,XY,XZ,6325,6710,6283,6446,-0.8365230,0.889507553,1.051405743,contains_one
+waterloo,first,Y,YX,YZ,6465,6238,6767,6574,0.1701556,0.926487152,1.094144997,contains_one
+waterloo,first,Z,ZX,ZY,6248,7007,6168,7003,0.3067723,0.932060326,1.099650015,contains_one
+waterloo,second,X,YX,ZX,6344,6359,6658,6597,-0.2891430,0.909507238,1.074353041,contains_one
+waterloo,second,Y,XY,ZY,6593,6442,6681,6490,-0.1458680,0.915107064,1.080087261,contains_one
+waterloo,second,Z,XZ,YZ,6505,6224,6826,6515,-0.0618010,0.917957791,1.083999996,contains_one
+toronto,first,X,XY,XZ,79850,82853,71671,70632,-1.2879132,0.926996119,0.973130759,different
+toronto,first,Y,YX,YZ,76223,84176,,,,,,missing
+toronto,first,Z,ZX,ZY,83885,71223,82933,74001,1.2358898,1.025996163,1.076473030,different
+toronto,second,X,YX,ZX,74524,85875,67124,87984,3.1859832,1.110575192,1.165101144,different
+toronto,second,Y,XY,ZY,89418,73285,87382,69552,-0.7229255,0.948327551,0.994572138,different
+toronto,second,Z,XZ,YZ,63489,78814,,,,,,missing

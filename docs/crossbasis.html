@@ -9,12 +9,13 @@
 <title>The other six settings · Six-State Boundary</title>
 <link rel="stylesheet" href="basis.css?v=de4316350771">
 <script defer src="basis-data.js?v=efeec67d3ece"></script>
-<script defer src="conditional.js?v=a9b15f6349bf"></script>
+<script defer src="conditional.js?v=85bf9e9f85ca"></script>
 <script defer src="resolution.js?v=740ab8483109"></script>
-<script defer src="basis.js?v=fb405f25d726"></script>
+<script defer src="basis.js?v=b6bba6c87864"></script>
 <link rel="stylesheet" href="type.css?v=8e063d7c4fb2">
 <link rel="stylesheet" href="instruments.css?v=1013a427a059">
 <script defer src="instruments.js?v=451bee386d4d"></script>
+<link rel="stylesheet" href="marginals.css?v=2dfb31888df9">
 </head>
 <body>
 <header>
@@ -41,6 +42,7 @@
 <fieldset id="budget"><legend data-es="Riesgo del 1 % repartido entre">Split 1% risk across</legend>
 <button data-family="9" data-es="9 · una tabla">9 · one table</button><button data-family="18" data-es="18 · ambas">18 · both</button></fieldset>
 </div>
+<a id="mLink" href="#marginals" data-es="Comparar las proporciones entre configuraciones">Compare local shares between settings</a>
 <p class="note" id="kHint" hidden></p>
 <section id="experiment" hidden>
 <div class="rule"><h2 data-es="Mismos conteos en XX, YY y ZZ">Identical counts in XX, YY and ZZ</h2>
@@ -93,6 +95,33 @@
 <p class="note" id="overlap"></p>
 </div>
 </div></section>
+<section id="marginals" aria-labelledby="mTitle">
+  <div class="rule">
+    <h2 id="mTitle" data-es="¿Cambia la proporción local al mover el otro analizador?">Does the local share change when the other analyzer moves?</h2>
+    <button id="mExport" data-es="Guardar resultados JSON">Save comparison JSON</button>
+  </div>
+  <div class="mSources">
+    <button data-mtable="waterloo">Waterloo</button><button data-mtable="toronto">Toronto</button>
+    <span id="mCurrent"></span>
+  </div>
+  <p id="mIntro" data-es="Fija la base de un analizador y compara la frecuencia del resultado 0 cuando el otro usa sus dos bases restantes. Elige una fila para ver los conteos.">Hold one basis fixed. Compare the share of outcome 0 as the other analyzer switches between its two remaining bases. Choose a row to see the counts.</p>
+  <div class="mLayout">
+    <div>
+      <div class="mAxis" aria-hidden="true"><span data-es="Lado y base">Side and basis</span><span data-es="Diferencia en puntos">Difference in points</span><span id="mUnit"></span></div>
+      <div id="mRows" role="group" aria-describedby="mIntro"></div>
+      <p class="note" id="mSummary"></p>
+    </div>
+    <div class="mDetail" aria-live="polite">
+      <h3 id="mPair"></h3>
+      <div id="mCounts"></div>
+      <p id="mOdds"></p>
+      <p id="mExplanation"></p>
+    </div>
+  </div>
+  <p class="note" data-es="La línea central marca diferencia cero. El rojo indica que el intervalo de la razón de productos cruzados excluye 1. Esta prueba reparte un riesgo del 1 % entre 12 comparaciones. K y el selector de 9 o 18 no la modifican.">The center marks zero difference. Red marks an odds interval excluding one. This check reserves 1% across 12 contrasts. K and the 9 or 18 setting control do not change it.</p>
+  <p class="note" data-es="Comparamos solo coincidencias registradas. Los intervalos suponen muestras binomiales independientes entre las dos configuraciones de cada fila. Una diferencia no demuestra señalización física.">The intervals assume independent binomial samples across the two settings in each row. We compare recorded coincidences only. A difference cannot establish physical signaling.</p>
+  <a href="https://github.com/andrsbv/six-state-boundary/blob/main/docs/marginals.md" data-es="Leer el método y reproducir la comparación">Read the method and reproduce the comparison</a>
+</section>
 <section id="resolution" aria-labelledby="resHeading" hidden>
 <div class="rule"><h2 id="resHeading" data-es="¿Cuál de los dos estados produjo los datos?">Which state produced the data?</h2>
 <a href="https://github.com/andrsbv/six-state-boundary/blob/main/docs/resolution.md" data-es="Cálculo y límites">Calculation and bounds</a></div>

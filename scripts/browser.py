@@ -1,5 +1,6 @@
 """Run local-file tests in Chrome with a network request guard."""
 import csv
+import json
 from pathlib import Path
 import re
 import shutil
@@ -279,7 +280,6 @@ def check(browser, width):
     page.locator("#steps button").nth(1).click()
     with page.expect_download() as saved:
         page.click("#save")
-    import json
     report = json.loads(Path(saved.value.path()).read_text())
     assert report["gamma"] == 1.17 and report["frame"] == "phi-"
     assert report["methods"]["kl"]["balanced"]["decision"] == "negative"
@@ -332,6 +332,19 @@ def check(browser, width):
         assert item["x"]+item["width"] <= scale["x"]+scale["width"]+1
     expect(page.locator("#counts tr").first).to_contain_text("3,556")
     expect(page.locator("#rows button.out")).to_have_count(1)
+    page.click("#mLink")
+    expect(page.locator('#mRows button[data-status="contains_one"]')).to_have_count(6)
+    page.click('[data-mtable="toronto"]')
+    expect(page.locator('#mRows button[data-status="different"]')).to_have_count(4)
+    expect(page.locator('#mRows button[data-status="missing"]')).to_have_count(2)
+    expect(page.locator("#mPair")).to_contain_text("YX / ZX")
+    with page.expect_download() as saved:
+        page.click("#mExport")
+    margins = json.loads(Path(saved.value.path()).read_text())
+    assert margins["contrasts"][3]["counts"] == [[74524, 85875], [67124, 87984]]
+    page.locator("#mRows button").nth(1).click()
+    expect(page.locator("#mExplanation")).to_contain_text("Both settings are required")
+    page.click('[data-mtable="waterloo"]')
     fits()
     page.click("[data-family='18']")
     expect(page.locator("#eighteen")).to_have_class("chosen")
@@ -474,6 +487,8 @@ def check_crosscheck(page, width, fits):
     page.click("#apply")
     expect(page.locator("#verdict")).to_have_text("Positive")
     expect(page.locator("#share")).to_be_hidden()
+    expect(page.locator('[data-mtable="waterloo"]')).to_be_hidden()
+    expect(page.locator("#mCurrent")).to_have_text("Local counts")
     expect(page.locator("#experiment")).to_be_hidden()
     expect(page.locator("#resolution")).to_be_hidden()
     expect(page.locator("#paper")).to_be_hidden()

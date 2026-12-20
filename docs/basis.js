@@ -44,11 +44,98 @@
   const publicTable=()=>!local() && !synthetic();
   const frame=()=>local()?custom.frame:source==="waterloo"?"phi-":"phi+";
 
+  let marginalReport, marginalSelection=0;
+  const mSide=row=>(row.station==="first"?tr("First","Primero"):tr("Second","Segundo"))+" "+row.axis;
+  function drawMarginals() {
+    const items=marginalReport.contrasts;
+    for(const button of document.querySelectorAll("[data-mtable]")){
+      button.hidden=!publicTable();
+      press(button,button.dataset.mtable===source);
+      button.onclick=()=>{
+        select(button.dataset.mtable);
+        $("marginals").scrollIntoView({block:"start"});
+      };
+    }
+    $("mCurrent").textContent=publicTable()?tr("Published counts","Conteos publicados"):
+      local()?tr("Local counts","Conteos locales"):tr("Synthetic XY example","Ejemplo XY simulado");
+    const flagged=items.filter(x=>x.status==="different").length;
+    const measured=items.filter(x=>["contains_one","different"].includes(x.status)).length;
+    const missing=items.filter(x=>x.status==="missing").length;
+    const empty=items.length-measured-missing;
+    const scale=Math.max(1,Math.ceil(Math.max(...items.map(x=>Math.abs(x.delta_pp||0)))*2)/2);
+    $("mUnit").textContent="±"+number(scale,scale%1?1:0)+" pp";
+    $("mSummary").textContent=tr(
+      flagged+" of "+measured+" informative contrasts exclude equal odds. "+missing+" missing. "+empty+" without variation.",
+      flagged+" de "+measured+" intervalos informativos excluyen 1. "+missing+" sin datos. "+empty+" sin variación.");
+    const names={
+      different:tr("Excludes one","Excluye 1"),
+      contains_one:tr("Includes one","Incluye 1"),
+      missing:tr("Missing","Sin datos"),
+      uninformative:tr("No variation","Sin variación")
+    };
+    const buttons=items.map((row,i)=>{
+      const b=document.createElement("button"), name=document.createElement("span");
+      name.textContent=mSide(row);
+      b.dataset.status=row.status;
+      b.setAttribute("aria-pressed",String(i===marginalSelection));
+      const space=document.createElement("span"), bar=document.createElement("i");
+      space.className="mScale";
+      if(row.delta_pp!==null) {
+        bar.style.width=(50*Math.abs(row.delta_pp)/scale)+"%";
+        bar.style.left=(50+50*Math.min(0,row.delta_pp)/scale)+"%";
+        space.append(bar);
+      }
+      const value=document.createElement("b");
+      value.textContent=row.delta_pp===null?names.missing:sign(row.delta_pp,3);
+      b.setAttribute("aria-label",name.textContent+", "+row.settings.join(", ")+", "+
+        value.textContent+(row.delta_pp===null?"":" pp, "+names[row.status]));
+      b.append(name,space,value);
+      b.onclick=()=>{
+        marginalSelection=i;
+        buttons.forEach((el,j)=>el.setAttribute("aria-pressed",String(i===j)));
+        showContrast();
+      };
+      return b;
+    });
+    $("mRows").replaceChildren(...buttons);
+    function showContrast(){
+      const row=items[marginalSelection];
+      $("mPair").textContent=mSide(row)+"   "+row.settings.join(" / ");
+      $("mCounts").replaceChildren();
+      row.counts.forEach((v,j)=>{
+        const line=document.createElement("div");
+        const label=document.createElement("strong"), counts=document.createElement("span");
+        label.textContent=row.settings[j];
+        counts.textContent=v?number(v[0])+" / "+number(v[0]+v[1])+"  ("+number(100*v[0]/(v[0]+v[1]),3)+"%)":names.missing;
+        line.append(label,counts);
+        $("mCounts").append(line);
+      });
+      const format=v=>v===null?"∞":Math.abs(v-1)<.000005&&v!==1?
+        (v<1?"< 1":"> 1"):value(v,5);
+      $("mOdds").textContent=row.odds?tr("Odds ratio interval ","Intervalo de la razón de productos cruzados ")+
+        "["+row.odds.map(format).join(tr(", "," a "))+"]":"";
+      $("mExplanation").textContent={
+        different:tr("The interval excludes equal odds. The difference is the first share minus the second.",
+          "El intervalo excluye 1. La diferencia se obtiene al restar la segunda proporción de la primera."),
+        contains_one:tr("Equal odds remain compatible with the data. This does not establish equality.",
+          "Los datos permiten que las proporciones sean iguales. Esto no demuestra igualdad."),
+        missing:tr("Both settings are required. No counts were imputed.",
+          "Se requieren las dos configuraciones. No se imputaron conteos."),
+        uninformative:tr("Both settings recorded only one outcome. The conditional interval is uninformative.",
+          "Ambas configuraciones registraron un único resultado. El intervalo no es informativo.")
+      }[row.status];
+    }
+    showContrast();
+  }
+
   function calculate() {
     const key=[source,family,synthetic()?h:0].join("/");
     if (!engine || key!==engineKey) {
       const data=local()?custom.table:synthetic()?Conditional.synthetic(h):Conditional.parse(BASIS[source].csv);
       engine=Conditional.prepare(data,frame(),family);
+      marginalReport=Conditional.marginals(data);
+      marginalSelection=marginalReport.contrasts.reduce((best,row,i,all)=>
+        Math.abs(row.delta_pp??0)>Math.abs(all[best].delta_pp??0)?i:best,0);
       engineKey=key;
       currentKey="";
     }
@@ -374,6 +461,7 @@
     verdict();
     detail(report.settings[pair]);
     study();
+    drawMarginals();
     links();
   }
 
@@ -408,6 +496,7 @@
   $("plusOne").onclick=()=>moveSample(observed+1);
   $("save").onclick=()=>save(Conditional.csv(Object.fromEntries(
     Object.entries(report.settings).map(([key,row])=>[key,row.counts]))),"csv","text/csv");
+  $("mExport").onclick=()=>save(JSON.stringify(marginalReport,null,2)+"\n","marginals.json","application/json");
   $("report").onclick=()=>save(JSON.stringify(report,null,2)+"\n","json","application/json");
   $("lang").onclick=()=>{es=!es;draw();};
   function select(next) {

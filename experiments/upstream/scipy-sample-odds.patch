@@ -1,0 +1,35 @@
+diff --git a/scipy/stats/_odds_ratio.py b/scipy/stats/_odds_ratio.py
+--- a/scipy/stats/_odds_ratio.py
++++ b/scipy/stats/_odds_ratio.py
+@@ -16,7 +16,9 @@
+     """
+     # table must be a 2x2 numpy array.
+     if table[1, 0] > 0 and table[0, 1] > 0:
+-        oddsratio = table[0, 0] * table[1, 1] / (table[1, 0] * table[0, 1])
++        # Multiply Python integers so the cross-products cannot overflow int64.
++        (a, b), (c, d) = table.tolist()
++        oddsratio = np.float64((a * d) / (b * c))
+     elif table[0, 0] == 0 or table[1, 1] == 0:
+         oddsratio = np.nan
+     else:
+diff --git a/scipy/stats/tests/test_odds_ratio.py b/scipy/stats/tests/test_odds_ratio.py
+--- a/scipy/stats/tests/test_odds_ratio.py
++++ b/scipy/stats/tests/test_odds_ratio.py
+@@ -83,6 +83,17 @@
+         ci = result.confidence_interval()
+         assert_equal((ci.low, ci.high), (0, np.inf))
+ 
++    @pytest.mark.parametrize("expected", [4., 0.25])
++    def test_sample_large_counts(self, expected):
++        # All counts fit int64, but one cross-product does not.
++        n = 2_000_000_000
++        table = np.array([[2*n, n], [n, 2*n]], dtype=np.int64)
++        if expected < 1:
++            table = table[:, ::-1]
++        with np.errstate(over="raise"):
++            res = odds_ratio(table, kind="sample")
++        assert_equal(res.statistic, expected)
++
+     @pytest.mark.parametrize("case",
+                              [[0.95, 'two-sided', 0.4879913, 2.635883],
+                               [0.90, 'two-sided', 0.5588516, 2.301663]])

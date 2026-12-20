@@ -153,6 +153,35 @@ const Conditional = (() => {
     return hi;
   }
 
+  // Contrast marginal odds across settings, independently of the interaction
+  // bound and Bell reference. The budget covers six slots in each of two tables.
+  function marginals(table) {
+    for (const [key,row] of Object.entries(table)) validate(key,row);
+    if (!matched.every(key=>Object.hasOwn(table,key))) throw Error("missing");
+    const family=12, tail=risk/(2*family), contrasts=[], cache=new Map();
+    for (const station of ["first","second"]) {
+      const first=station==="first";
+      for (const axis of "XYZ") {
+        const settings=[..."XYZ"].filter(p=>p!==axis).map(p=>first?axis+p:p+axis);
+        const counts=settings.map(key=>{
+          if (!Object.hasOwn(table,key)) return null;
+          const [a,b,c,d]=table[key];
+          return first?[a+b,c+d]:[a+c,b+d];
+        });
+        const item={station,axis,settings,counts,delta_pp:null,odds:null,status:"missing"};
+        contrasts.push(item);
+        if (counts.includes(null)) continue;
+        const cells=counts.flat(), token=cells.join(",");
+        if (!cache.has(token)) cache.set(token,[lower(cells,tail),lower(swap(cells),tail)]);
+        const [lo,inv]=cache.get(token), [a,b,c,d]=cells;
+        item.delta_pp=100*(a*d-b*c)/((a+b)*(c+d));
+        item.odds=[lo,inv?1/inv:null];
+        item.status=!lo&&!inv?"uninformative":max(lo,inv)>1?"different":"contains_one";
+      }
+    }
+    return {schema:"sixstate.marginals.v1",family,risk,tail,contrasts};
+  }
+
   function prepare(table,frame,family=9) {
     if (!Object.hasOwn(frames,frame) || typeof frame!=="string") throw Error("frame");
     if (![9,18].includes(family)) throw Error("family");
@@ -218,6 +247,6 @@ const Conditional = (() => {
     return [high(1),high(r.sensitivity.first_undecided_matched)];
   }
 
-  return {parse,csv,synthetic,prepare,breaks};
+  return {parse,csv,synthetic,prepare,breaks,marginals};
 })();
 if (typeof module!=="undefined") module.exports=Conditional;

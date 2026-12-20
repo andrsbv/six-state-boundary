@@ -1,4 +1,4 @@
-"""Regenerate and numerically compare all 16 research tables in a temp folder."""
+"""Check marginal contrasts and reproduce the 16 pilot and validation tables."""
 import csv
 import math
 from pathlib import Path
@@ -51,6 +51,7 @@ def regenerate(directory, pilot_seed, matched_seed, projection_seed):
 
 
 if __name__ == "__main__":
+    subprocess.run([sys.executable, str(BASE/"marginal_study.py"), "--check"], check=True)
     with tempfile.TemporaryDirectory() as d:
         regenerate(Path(d)/"pilot-data", 20261211, 794351, 168237)
         regenerate(Path(d)/"validation-data", 8459317, 446207, 954863)

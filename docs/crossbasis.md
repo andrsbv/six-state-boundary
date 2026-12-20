@@ -6,6 +6,8 @@ Consider nine pairs of Pauli measurements. Three matched settings estimate a six
 
 [Three-page technical note (PDF)](basis-checks.pdf) · [Interactive figure](https://andrsbv.github.io/six-state-boundary/crossbasis.html) · [Plan and inputs at commit 71f0510](https://github.com/andrsbv/six-state-boundary/blob/71f05102dbc7f568b9bdb644c7a68d81f5127058/docs/basis-plan.md) · [All intervals](../experiments/cross-basis/settings.csv) · [Decisions](../experiments/cross-basis/decisions.csv) · [Matched comparison](../experiments/cross-basis/matched.csv)
 
+[Compare marginal shares across settings](marginals.md) for a separate check on the same observations.
+
 ## Two different questions
 
 First, repeat the earlier [bounded cell response analysis](coincidences.md) on both tables, keeping only XX, YY and ZZ. The two methods use the same observations and different interval constructions. For the balanced model each row lists the first feasible response ratio $\Gamma$ and the first ratio admitting $D=0$. Between the two values the model has a strict sign, up to numerical tolerance.

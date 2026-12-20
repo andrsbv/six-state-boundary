@@ -93,6 +93,14 @@ six-state verify-crosscheck crosscheck.json --input crosscheck.csv
 
 The [verifier](docs/crossbasis.md#verify-a-saved-result) can also require your original frame, K and comparison family. Both downloads contain the full counts. The browser keeps imported data out of shared links and runs locally from a checkout of `docs/`.
 
+## Does a local outcome change when the other analyzer moves?
+
+[**Compare the recorded shares**](https://andrsbv.github.io/six-state-boundary/crossbasis.html?source=toronto#marginals) · [En español](https://andrsbv.github.io/six-state-boundary/crossbasis.html?source=toronto&lang=es#marginals) · [Plan, results and limits](docs/marginals.md)
+
+Hold one analyzer fixed and change its partner's basis. The six informative Waterloo intervals include equal odds. All four informative Toronto intervals exclude equal odds under the stated sampling assumptions. Two Toronto contrasts cannot be calculated. These are checks on recorded coincidences. They cannot show physical signaling.
+
+Run `python -m sixstate marginals examples/toronto.csv` to reproduce the comparison or use your own aggregate CSV. The [reference tables](experiments/cross-basis/marginals.csv) include missing rows. A separate [SciPy regression case and proposed patch](experiments/upstream/README.md) cover large synthetic counts.
+
 ## Can the other six settings overturn the conclusion?
 
 [**Inspect the six controls**](https://andrsbv.github.io/six-state-boundary/crossbasis.html) · [Abrir en español](https://andrsbv.github.io/six-state-boundary/crossbasis.html?lang=es) · [Technical note · PDF](docs/basis-checks.pdf) · [Methods](docs/crossbasis.md) · [Analysis plan](docs/basis-plan.md) · [Conditional intervals](experiments/cross-basis/settings.csv) · [Sensitivity table](experiments/cross-basis/decisions.csv)
