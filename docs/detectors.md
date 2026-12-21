@@ -4,18 +4,24 @@
 
 A two-qubit experiment records four outcomes at each of nine analyzer settings. A JSON export may list them in any order. In a test of the two-detector importer in Quantum-Tomography, **104 of 112 files changed the fitted matrix beyond tolerance on the base revision. All 112 reproduced their reference on the proposed revision.** The ordering fix is the work of the author of KwiatLab PR 71. This repository supplies independent fixtures, measurements and an additional check for ambiguous detector IDs.
 
+## Data correction
+
+In the [original replay](https://github.com/andrsbv/six-state-boundary/blob/06015c399a461d8aa3664b0a555709ad5459dca4/docs/detectors.md), I transcribed DV as 17,906. [Figure 7(b), p. 30](https://research.physics.illinois.edu/QI/Photonics/tomography-files/tomo_chapter_2004.pdf#page=30) reports **19,706**. This is XZ outcome 01. The corrected XZ total is 78,901. The [cell check](../tests/test_detectors.py) now compares all 72 outcomes by polarization label in both source tables. Both revisions were rerun for every file.
+
+The correction leaves all 112 classifications on each revision unchanged. The base solver now reaches its evaluation limit on ten files instead of nine. The largest change for PR 71 is now 5.294 × 10⁻⁷, previously 2.354 × 10⁻⁷. All Waterloo results are unchanged. See [the correction record](https://github.com/andrsbv/six-state-boundary/issues/2).
+
 ## What was measured
 
 For each source, fit a reference file in detector order. Permute the four outcomes the same way within every setting, using all 24 permutations including the reference. Then shuffle all 36 records together with 32 fixed seeds. Read each file with a fresh `Tomography` object via `import_data`, followed by `run_tomography` with default maximum likelihood estimation. Compare against the reference from the same revision and source.
 
 | Data and order | Cases | Base within tolerance | PR 71 within tolerance | Largest entry change, base | Largest entry change, PR 71 |
 |---|---:|---:|---:|---:|---:|
-| Illinois, within settings | 24 | 4 | 24 | 0.506963 | 0 |
-| Illinois, whole file | 32 | 0 | 32 | 0.506916 | 2.354 × 10⁻⁷ |
+| Illinois, within settings | 24 | 4 | 24 | 0.504848 | 0 |
+| Illinois, whole file | 32 | 0 | 32 | 0.506868 | 5.294 × 10⁻⁷ |
 | Waterloo, within settings | 24 | 4 | 24 | 0.174269 | 0 |
 | Waterloo, whole file | 32 | 0 | 32 | 0.174146 | 1.598 × 10⁻⁸ |
 
-The metric is the largest absolute complex entry of the difference between the two 4 × 4 density matrices, with an inclusive threshold of 0.0001. It is neither a fidelity nor an uncertainty interval. Nine base fits on shuffled Illinois data reached the solver's 3,400-call limit. These warnings remain in the CSV. Excluding all nine still leaves 95 changes among 103 files. No proposed-revision fit reached this limit on these inputs.
+The metric is the largest absolute complex entry of the difference between the two 4 × 4 density matrices, with an inclusive threshold of 0.0001. It is neither a fidelity nor an uncertainty interval. Ten base fits on shuffled Illinois data reached the solver's 3,400-call limit. These warnings remain in the CSV. Excluding all ten still leaves 94 changes among 102 files. No proposed-revision fit reached this limit on these inputs.
 
 A separate test checks that each imported row starts with the expected normalized pair of H, D or R vectors and contains the four matching counts in detector order. It allows whole settings to move. The base revision retained that exact layout in 2/112 cases. PR 71 did so in 112/112. The base also preserved the fit under three consistent outcome reversals per source despite changing the layout. Requiring the same array layout is stronger than requiring the same fitted matrix.
 
