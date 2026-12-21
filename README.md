@@ -17,11 +17,19 @@ Two quantum channels have **28% mean error** and **0.58 Bell fidelity**. One per
 
 [**Open a paired comparison**](https://andrsbv.github.io/six-state-boundary/?pin=0.23,0.28,0.33&seed=8) · The circle is A and the square is the reference B. Swap them to reverse the change in margin from −0.027 to +0.027. When the means differ, the atlas keeps the numerical differences and hides the reference marker. **Copy comparison** includes the two channels, zoom settings, seed, language and simulation method in the URL. Simulation progress resets on opening the link. Clear the pin to share just the current channel.
 
+## Which measurements change the picture?
+
+[**Compare three optical tables**](https://andrsbv.github.io/six-state-boundary/residuals.html) · [Probar en español](https://andrsbv.github.io/six-state-boundary/residuals.html?lang=es) · [Method and controls](docs/residuals.md) · [Exact results](experiments/residuals/summary.csv)
+
+In the Toronto transcription, station B accounts for **43.84%** of the discrepancy from equal outcome probabilities. [Remove the ZY measurement](https://andrsbv.github.io/six-state-boundary/residuals.html?source=toronto&omit=ZY) and parity takes the lead at **41.68%**. Switch to a separate total for each row and the reversal persists. The missing YZ measurement stays blank.
+
+The experiment splits each score into four exact terms. It checks 624 small count tables, 136 cases with explicit projectors and the scoring helper in [KwiatLab PR 90](https://github.com/KwiatLab/Quantum-Tomography/pull/90).
+
 ## Should the order of a JSON file change a tomography fit?
 
 [Replay the detector order](https://andrsbv.github.io/six-state-boundary/detectors.html) · [Reproduce the KwiatLab comparison](docs/detectors.md) · [Export a two-detector file](sixstate/detectors.py) · [Proposed input check and tests](experiments/detectors/unique-detectors.patch)
 
-Two published tables, 24 outcome orders and 32 whole-file shuffles per table. The earlier importer changed the fit beyond a 0.0001 tolerance in 104 of 112 cases. The author's proposed fix in [KwiatLab PR 71](https://github.com/KwiatLab/Quantum-Tomography/pull/71) preserved all 112. A separate test catches two outcomes assigned the same detector pair.
+Two published tables, 24 outcome orders and 32 whole-file shuffles per table. The earlier importer changed the fit beyond a 0.0001 tolerance in 104 of 112 cases. The detector sort merged in [KwiatLab PR 71](https://github.com/KwiatLab/Quantum-Tomography/pull/71) preserved all 112. [KwiatLab PR 91](https://github.com/KwiatLab/Quantum-Tomography/pull/91) adds a separate check for two outcomes assigned the same detector pair.
 
 ## Two pulses with identical fidelity. Which one would you use?
 

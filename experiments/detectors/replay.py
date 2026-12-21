@@ -34,6 +34,16 @@ REVISIONS = {
         "5e3f7f716b18bd2c9e8323794072e0d3283455f9",
         "d9c8b0f92a47238bd2f0c2901010ba752c22b5a5",
     ),
+    "merged": (
+        "225dee004af8e2082e8a72b2f60eb53b1d78cd37",
+        "3c90cccf12907bf4bc82ea0c918b6812ce4f60d4",
+        "91dc27f9dbe7c88bdcc26406e331ff1d03087acd",
+    ),
+    "guard": (
+        "225dee004af8e2082e8a72b2f60eb53b1d78cd37 + detector tuple check",
+        "03383cb13967aa81daf042c0a59ed64df7785d03",
+        "91dc27f9dbe7c88bdcc26406e331ff1d03087acd",
+    ),
     "pr71": (
         "42882d806274c6d52d5f36b9c49a376782eb4e73",
         "9b5ebee84f2e987ccb74fc025dbbf6f36804f35e",
@@ -99,7 +109,7 @@ def read_input(path, payload):
     return tomo
 
 
-def compare(path, source):
+def compare(path, source, *, require_guard=False):
     with INPUTS[source].open(encoding="utf-8", newline="") as stream:
         table = read_settings(stream)
     payload = fixture(table)
@@ -140,8 +150,12 @@ def compare(path, source):
     for label in ("HH-first", "HV-first"):
         try:
             counts = read_input(path, bad).counts[0].tolist()
+            if require_guard:
+                raise AssertionError(f"{source} {label} accepted a duplicate detector tuple")
             print(source, label, "duplicate detector accepted", counts, file=sys.stderr)
         except ValueError as exc:
+            if require_guard and "duplicate detectors_used" not in str(exc):
+                raise
             print(source, label, "duplicate rejected", exc, file=sys.stderr)
         bad["data"][:2] = bad["data"][1::-1]
 
@@ -168,11 +182,11 @@ def main():
         output.writeheader()
         failed = 0
         for source in INPUTS:
-            for row in compare(Path(root) / "input.json", source):
+            for row in compare(Path(root) / "input.json", source, require_guard=args.revision == "guard"):
                 output.writerow(row)
                 failed += not (row["mapping"] and row["same_fit"])
         print("Failed valid cases", failed, file=sys.stderr)
-        if args.revision == "pr71" and failed:
+        if args.revision != "base" and failed:
             raise SystemExit(1)
 
 
