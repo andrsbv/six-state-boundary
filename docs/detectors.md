@@ -1,6 +1,6 @@
 # When the order of a JSON file changes a tomography fit
 
-[Analysis plan](https://github.com/andrsbv/six-state-boundary/blob/30616af4bad5311d147416ef5c178eaa9b7155f5/docs/detector-plan.md) · [KwiatLab proposal 71](https://github.com/KwiatLab/Quantum-Tomography/pull/71) · [Replay code](../experiments/detectors/replay.py) · [Base CSV](../experiments/detectors/base.csv) · [Proposed CSV](../experiments/detectors/pr71.csv)
+[Interactive replay](https://andrsbv.github.io/six-state-boundary/detectors.html) · [Analysis plan](https://github.com/andrsbv/six-state-boundary/blob/30616af4bad5311d147416ef5c178eaa9b7155f5/docs/detector-plan.md) · [KwiatLab proposal 71](https://github.com/KwiatLab/Quantum-Tomography/pull/71) · [Replay code](../experiments/detectors/replay.py) · [Base CSV](../experiments/detectors/base.csv) · [Proposed CSV](../experiments/detectors/pr71.csv)
 
 A two-qubit experiment records four outcomes at each of nine analyzer settings. A JSON export may list them in any order. In a test of the two-detector importer in Quantum-Tomography, **104 of 112 files changed the fitted matrix beyond tolerance on the base revision. All 112 reproduced their reference on the proposed revision.** The ordering fix is the work of the author of KwiatLab PR 71. This repository supplies independent fixtures, measurements and an additional check for ambiguous detector IDs.
 
