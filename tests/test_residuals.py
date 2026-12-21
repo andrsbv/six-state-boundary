@@ -102,3 +102,27 @@ class Residuals(unittest.TestCase):
             detail = list(csv.DictReader(f))
         self.assertEqual(len(detail), 36)
         self.assertEqual([r["setting"] for r in detail if not r["score"]], ["YZ", "YZ"])
+
+    def test_published_rounding(self):
+        with (ROOT / "experiments/residuals/summary.csv").open() as f:
+            rows = list(csv.DictReader(f))
+        report = (ROOT / "docs/residuals.md").read_text(encoding="utf-8")
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+
+        def share(row, key):
+            # Round once from the exact ratio, including after a deletion.
+            return f"{float(100 * F(row[key + '_share'])):.2f}%"
+
+        for row in rows:
+            if not row["omit"]:
+                label = {"first": "A", "second": "B", "parity": "Parity"}[row["largest"]]
+                fields = [row["source"].title(), row["reference"].title()]
+                fields += [f"{float(F(row[k])):,.2f}" if F(row[k]) else "0"
+                           for k in ("total", "first", "second", "parity", "score")]
+                fields += [share(row, "total"), label + " " + share(row, row["largest"])]
+                self.assertIn("| " + " | ".join(fields) + " |", report)
+            if row["source"] == "toronto" and row["omit"] == "ZY":
+                self.assertIn(share(row, "parity"), report)
+                self.assertIn(share(row, "second"), report)
+                if row["reference"] == "shared":
+                    self.assertIn(share(row, "parity"), readme)

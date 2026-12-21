@@ -35,15 +35,15 @@ A shared reference uses the arithmetic mean of the included off-axis totals with
 | Source | Reference | Total term | Station A | Station B | Parity | Score | Total share | Largest share |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Waterloo | Shared | 13.97 | 58.93 | 9.16 | 10.37 | 92.43 | 15.11% | A 63.76% |
-| Waterloo | Local | 0 | 58.35 | 9.14 | 10.26 | 77.75 | 0% | A 75.05% |
+| Waterloo | Local | 0 | 58.35 | 9.14 | 10.26 | 77.75 | 0.00% | A 75.05% |
 | Illinois | Shared | 5.66 | 91.84 | 99.83 | 546.96 | 744.30 | 0.76% | Parity 73.49% |
-| Illinois | Local | 0 | 91.91 | 100.00 | 545.34 | 737.24 | 0% | Parity 73.97% |
+| Illinois | Local | 0 | 91.91 | 100.00 | 545.34 | 737.24 | 0.00% | Parity 73.97% |
 | Toronto | Shared | 811.16 | 1,007.96 | 4,428.03 | 3,853.81 | 10,100.96 | 8.03% | B 43.84% |
-| Toronto | Local | 0 | 999.68 | 4,442.25 | 3,927.14 | 9,369.07 | 0% | B 47.41% |
+| Toronto | Local | 0 | 999.68 | 4,442.25 | 3,927.14 | 9,369.07 | 0.00% | B 47.41% |
 
 ## Exploratory sensitivity
 
-Remove each of 17 observed pairs in turn and recompute both references. Of 34 comparisons, 32 retain the same largest term. The two changes both come from Toronto ZY. With the shared mean, the remaining parity share is 41.68% and B accounts for 40.05%. With local totals those shares are 46.44% and 43.99%. This deletion exercise describes influence. It supplies no reason to discard the observation.
+Remove each of 17 observed pairs in turn and recompute both references. Of 34 comparisons, 32 retain the same largest term. The two changes both come from Toronto ZY. With the shared mean, the remaining parity share is 41.67% and B accounts for 40.05%. With local totals those shares are 46.44% and 43.99%. This deletion exercise describes influence. It supplies no reason to discard the observation.
 
 ## Reproduce
 

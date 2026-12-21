@@ -21,7 +21,7 @@ Two quantum channels have **28% mean error** and **0.58 Bell fidelity**. One per
 
 [**Compare three optical tables**](https://andrsbv.github.io/six-state-boundary/residuals.html) · [Probar en español](https://andrsbv.github.io/six-state-boundary/residuals.html?lang=es) · [Method and controls](docs/residuals.md) · [Exact results](experiments/residuals/summary.csv)
 
-In the Toronto transcription, station B accounts for **43.84%** of the discrepancy from equal outcome probabilities. [Remove the ZY measurement](https://andrsbv.github.io/six-state-boundary/residuals.html?source=toronto&omit=ZY) and parity takes the lead at **41.68%**. Switch to a separate total for each row and the reversal persists. The missing YZ measurement stays blank.
+In the Toronto transcription, station B accounts for **43.84%** of the discrepancy from equal outcome probabilities. [Remove the ZY measurement](https://andrsbv.github.io/six-state-boundary/residuals.html?source=toronto&omit=ZY) and parity takes the lead at **41.67%**. Switch to a separate total for each row and the reversal persists. The missing YZ measurement stays blank.
 
 The experiment splits each score into four exact terms. It checks 624 small count tables, 136 cases with explicit projectors and the scoring helper in [KwiatLab PR 90](https://github.com/KwiatLab/Quantum-Tomography/pull/90).
 
