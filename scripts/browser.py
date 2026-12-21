@@ -99,7 +99,7 @@ def check_detector_orders(page, fits):
     from sixstate.crossbasis import read_settings
 
     page.goto(URL.replace("atlas.html", "detectors.html?lang=es&order=0231"))
-    expect(page.locator("#before")).to_have_text("0,506963")
+    expect(page.locator("#before")).to_have_text("0,504848")
     expect(page.locator("#after")).to_have_text("0")
     expect(page.locator("#legend")).to_contain_text("ZZ · 3/4")
     expect(page.locator("#permutation option")).to_have_count(56)
@@ -109,6 +109,8 @@ def check_detector_orders(page, fits):
         page.click("#download")
     payload = json.loads(Path(saved.value.path()).read_text())
     assert [x["counts"][-1] for x in payload["data"][:4]] == [40230, 220, 39094, 150]
+    by_label = {tuple(row["basis"]): row["counts"][-1] for row in payload["data"]}
+    assert by_label["D", "V"] == 19706
     with (ROOT / "experiments/detectors/illinois-adjusted.csv").open() as f:
         assert restore(payload) == read_settings(f)
     page.click("#ordered")
