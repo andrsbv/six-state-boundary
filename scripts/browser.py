@@ -135,6 +135,73 @@ def check_detector_orders(page, fits):
     fits()
 
 
+def check_residuals(page, width, fits):
+    from io import StringIO
+    from urllib.parse import unquote
+    from sixstate.residuals import TERMS, analyze
+    sys.path.insert(0, str(ROOT / "experiments"))
+    from residuals.study import tables
+
+    page.goto(URL.replace("atlas.html", "residuals.html?lang=es&source=toronto&omit=YZ"))
+    expect(page.locator("#omit")).to_have_value("")
+    expect(page.locator("#data .skip")).to_have_text("Sin datos")
+    expect(page.locator("#focus")).to_have_text("Toronto")
+    expect(page.locator("#parts")).to_contain_text("43,8%")
+    page.click("#example")
+    expect(page.locator("#finding")).to_contain_text("Sin ZY · Paridad")
+    expect(page.locator("#data .skip")).to_have_count(2)
+    page.click("#local")
+    page.click("#lang")
+    link = page.locator("#link").evaluate("el => el.href")
+    assert "omit=ZY" in link and "lang=en" in link and "reference=local" in link
+    page.goto(link)
+    expect(page.locator("#finding")).to_contain_text("Without ZY · Parity")
+    expect(page.locator("#local")).to_have_attribute("aria-pressed", "true")
+    expect(page.locator("#parts")).to_contain_text("46.4%")
+    fits()
+    page.click("#example")
+    expect(page.locator("#omit")).to_have_value("")
+    page.click('[data-source="illinois"]')
+    expect(page.locator("#data .skip")).to_have_count(0)
+    fits()
+    if width != 1366:
+        return
+    with page.expect_download() as saved:
+        page.click("#export")
+    content = unquote(page.locator("#export").get_attribute("href").split(",", 1)[1])
+    assert Path(saved.value.path()).read_bytes() == content.encode("ascii")
+    # Check the CSV linked in all six primary and 34 deletion cases.
+    for name, table in tables():
+        page.click(f'[data-source="{name}"]')
+        for mode in ("shared", "local"):
+            page.click("#"+mode)
+            for omit in [None, *analyze(table)["rows"]]:
+                page.select_option("#omit", omit or "")
+                expected = analyze(table, mode, omit)
+                link = page.locator("#export").get_attribute("href")
+                records = list(csv.DictReader(StringIO(unquote(link.split(",", 1)[1]))))
+                assert len(records) == 6
+                assert {r["setting"] for r in records} == set(expected["rows"]) | set(expected["missing"]) | ({omit} if omit else set())
+                for r in records:
+                    assert None not in r and None not in r.values()
+                    assert r["source"] == name and r["reference"] == mode
+                    axis = r["setting"]
+                    if axis not in expected["rows"]:
+                        assert r["status"] == ("omitted" if axis == omit else "missing")
+                        assert r["score"] == "" and (r["n00"] != "") == (axis == omit)
+                        continue
+                    detail = expected["rows"][axis]
+                    assert r["status"] == "included"
+                    assert int(r["n_c_minus_a_b"]) == detail["centered_numerator"]
+                    assert abs(float(r["score"]) - float(detail["score"])) < 1e-9
+                    for term in TERMS:
+                        assert abs(float(r[term]) - float(detail["parts"][term])) < 1e-9
+                displayed = page.locator("#parts b").all_text_contents()
+                for key, percent in zip(TERMS, displayed, strict=True):
+                    assert abs(float(percent[:-1]) - 100*float(expected["shares"][key])) <= 0.050001
+    fits()
+
+
 def check(browser, width):
     page = browser.new_page(viewport={"width": width, "height": 950},
                             accept_downloads=True, reduced_motion="reduce")
@@ -148,6 +215,7 @@ def check(browser, width):
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), width
 
     check_detector_orders(page, fits)
+    check_residuals(page, width, fits)
     check_bench(page, fits)
     page.goto(URL)
     expect(page.locator("#margin")).to_have_text("−0.00800")

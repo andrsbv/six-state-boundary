@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Inspect the four parts of an optical discrepancy in three tables. Leave out one setting and compare the result.">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; font-src data:; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Off-axis counts · Six-State Boundary</title>
+<link rel="stylesheet" href="type.css?v=8e063d7c4fb2">
+<link rel="stylesheet" href="basis.css?v=de4316350771">
+<link rel="stylesheet" href="instruments.css?v=1013a427a059">
+<link rel="stylesheet" href="residuals.css?v=51a25830c98d">
+<script defer src="instruments.js?v=451bee386d4d"></script>
+<script defer src="residual-data.js?v=f33c9f43d65d"></script>
+<script defer src="residuals.js?v=2c198cbfa51c"></script>
+</head>
+<body>
+<header>
+<a class="brand" id="home" href="index.html"><svg viewBox="0 0 52 42" aria-hidden="true">
+        <path d="M3 36 23 3h6L9 36zm10 0L30.9 6.4 34 12 19.6 36zm10.7 0L36 15.4 48.4 36z" fill="currentColor"/>
+        <path d="M1 27.5h50" stroke="#e9eff2" stroke-width="5"/>
+        <path d="M1 27.5h50" stroke="#BD1638" stroke-width="2.7"/>
+      </svg>Six-State Boundary</a>
+<nav><a id="methods" href="https://github.com/andrsbv/six-state-boundary/blob/main/docs/residuals.md" data-es="Método y resultados">Method and results</a>
+<button type="button" id="lang" aria-label="Español">ES</button></nav>
+</header>
+<main>
+<noscript>Enable JavaScript to explore the measurements. Activa JavaScript para explorar las mediciones.</noscript>
+<section class="title">
+  <h1 data-es="¿Qué cambia al quitar un par de ejes?">What changes if you drop one axis pair?</h1>
+  <p data-es="Con ejes distintos, nuestro modelo de referencia predice cuatro resultados equiprobables. Elige una tabla para ver dónde se desvían los conteos.">On different axes our reference model predicts four equally likely outcomes. Select a table to see where the observed counts depart from that pattern.</p>
+</section>
+<div class="controls">
+  <fieldset><legend data-es="Total esperado por par de ejes">Expected total per axis pair</legend>
+    <button id="shared" type="button" data-es="Media de la tabla">Table mean</button>
+    <button id="local" type="button" data-es="Total observado">Observed total</button>
+  </fieldset>
+  <button type="button" id="example" data-es="Probar Toronto sin ZY">Try Toronto without ZY</button>
+  <label for="omit"><span data-es="Excluir de la tabla elegida">Omit from selected table</span>
+    <select id="omit"></select>
+  </label>
+</div>
+<div class="comparison">
+  <section class="scope" aria-labelledby="scope-title">
+    <h2 id="scope-title" data-es="Composición de la discrepancia">What makes up the discrepancy?</h2>
+    <div class="scale" aria-hidden="true"><i>0</i><i>25</i><i>50</i><i>75</i><i>100%</i></div>
+    <div id="bars">
+      <button type="button" data-source="waterloo">Waterloo</button>
+      <button type="button" data-source="illinois">Illinois</button>
+      <button type="button" data-source="toronto">Toronto</button>
+    </div>
+    <p data-es="Cada barra suma el 100 % de su propia tabla. El tramo más grande identifica el término que más aporta.">Each bar covers 100% of its own table’s score. The widest segment is its largest contribution.</p>
+  </section>
+  <section class="breakdown" aria-live="polite" aria-atomic="true">
+    <h2 id="focus"></h2>
+    <div id="parts"></div>
+    <p id="finding"></p>
+  </section>
+</div>
+<section class="ledger">
+  <div class="rule"><h2 id="settingsTitle"></h2><span id="score"></span></div>
+  <p id="method"></p>
+  <div class="scroll" tabindex="0" role="region" aria-labelledby="settingsTitle">
+    <table aria-labelledby="settingsTitle">
+      <thead><tr><th scope="col" data-es="Ejes">Axes</th><th scope="col">00</th><th scope="col">01</th><th scope="col">10</th><th scope="col">11</th><th scope="col">N − μ</th><th scope="col">A</th><th scope="col">B</th><th scope="col">C</th><th scope="col" data-es="Puntaje">Score</th></tr></thead>
+      <tbody id="data"></tbody>
+    </table>
+  </div>
+  <div class="access">
+    <a id="link" href="residuals.html" data-es="Enlace a esta vista">Link to this view</a>
+    <a id="export" data-es="Descargar CSV">Download CSV</a>
+    <a id="detectors" href="detectors.html" data-es="Orden de los detectores">Detector order</a>
+  </div>
+</section>
+<section class="notes">
+  <div>
+    <h2 data-es="Cómo leer las columnas">Reading the columns</h2>
+    <p data-es="N es el total observado y μ el esperado. A y B miden cuántos ceros más que unos registró cada estación. C compara resultados iguales con distintos. Cada término aporta su cuadrado dividido por 2μ.">N is the observed total and μ the expected total. A and B count excess zeros over ones at each station. C counts agreements minus disagreements. Each term contributes its square divided by 2μ.</p>
+    <p data-es="En la fila 9, 3, 3, 1 la paridad C vale 4 aunque los resultados son independientes. El CSV incluye NC − AB, que en este ejemplo vale cero.">In the row 9, 3, 3, 1 the parity contrast C is 4 even though the outcomes are independent. The CSV includes NC − AB, which is zero in this example.</p>
+  </div>
+  <div>
+    <h2 data-es="Qué se puede concluir">What the comparison can tell us</h2>
+    <p data-es="La referencia es una mezcla de estados de Bell con ejes de Pauli ideales. El puntaje describe diferencias. Por sí solo no permite atribuir una causa física, demostrar entrelazamiento ni clasificar equipos.">The reference is a mixture of Bell states measured along ideal Pauli axes. The score describes differences. It cannot identify a physical cause, establish entanglement or rank instruments.</p>
+    <p data-es="Illinois incluye ajustes experimentales. En Toronto falta YZ. Al excluir un par de ejes se recalcula la media con los pares restantes.">Illinois includes experimental adjustments. Toronto lacks YZ. Omitting a pair recomputes the mean from the remaining pairs.</p>
+  </div>
+</section>
+</main>
+<footer><a href="https://github.com/andrsbv/six-state-boundary/tree/main/experiments/residuals" data-es="Tablas exactas y código">Exact tables and code</a><a href="https://github.com/KwiatLab/Quantum-Tomography/pull/90" data-es="Pruebas en KwiatLab · #90">KwiatLab tests · #90</a></footer>
+</body>
+</html>

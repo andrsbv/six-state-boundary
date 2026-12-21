@@ -88,9 +88,10 @@
     }
     $('solver').hidden=!(warn||warnNext);
     $('meaning').textContent=base>1e-4?
-      tr('Only the proposed revision stays within tolerance.','Solo la propuesta se mantiene dentro de la tolerancia.'):
+      tr('Only PR 71 stays within tolerance.','Solo el PR 71 se mantiene dentro de la tolerancia.'):
       key==='0123'?tr('Reference order for both fits.','Orden de referencia de ambos ajustes.'):
       tr('Both fits agree with their references despite the reordered rows.','Ambos ajustes coinciden con sus referencias pese al cambio de orden.');
+    $('residuals').href='residuals.html?'+new URLSearchParams({source,lang:es?'es':'en'});
     $('link').href='detectors.html?'+new URLSearchParams({source,order:key,axes:pair,lang:es?'es':'en'});
   }
   $('lang').onclick=()=>{es=!es;layout()};

@@ -1,6 +1,6 @@
 # When the order of a JSON file changes a tomography fit
 
-[Interactive replay](https://andrsbv.github.io/six-state-boundary/detectors.html) · [Analysis plan](https://github.com/andrsbv/six-state-boundary/blob/30616af4bad5311d147416ef5c178eaa9b7155f5/docs/detector-plan.md) · [KwiatLab proposal 71](https://github.com/KwiatLab/Quantum-Tomography/pull/71) · [Replay code](../experiments/detectors/replay.py) · [Base CSV](../experiments/detectors/base.csv) · [Proposed CSV](../experiments/detectors/pr71.csv)
+[Interactive replay](https://andrsbv.github.io/six-state-boundary/detectors.html) · [Analysis plan](https://github.com/andrsbv/six-state-boundary/blob/30616af4bad5311d147416ef5c178eaa9b7155f5/docs/detector-plan.md) · [KwiatLab PR 71](https://github.com/KwiatLab/Quantum-Tomography/pull/71) · [Replay code](../experiments/detectors/replay.py) · [Base CSV](../experiments/detectors/base.csv) · [Proposed CSV](../experiments/detectors/pr71.csv)
 
 A two-qubit experiment records four outcomes at each of nine analyzer settings. A JSON export may list them in any order. In a test of the two-detector importer in Quantum-Tomography, **104 of 112 files changed the fitted matrix beyond tolerance on the base revision. All 112 reproduced their reference on the proposed revision.** The ordering fix is the work of the author of KwiatLab PR 71. This repository supplies independent fixtures, measurements and an additional check for ambiguous detector IDs.
 
@@ -35,7 +35,15 @@ A separate test checks that each imported row starts with the expected normalize
 
 Copy HH's `detectors_used` to HV in the library's two-detector example. Both records now name (0,1). On PR 71, exchanging their positions changes the first count row from [100, 0, 0, 100] to [0, 100, 0, 100]. For the Illinois fixture the first two values exchange 40,230 and 150. The sort has no way to distinguish the tied IDs.
 
-The [proposed three-line guard and regression test](../experiments/detectors/unique-detectors.patch) reject repeated detector tuples **within a simultaneous measurement**. Detector reuse across settings remains valid. This targets the current one-entry-per-outcome format. It does not aggregate repeat acquisitions or check every possible wiring error. The two new parameterized cases failed on the PR revision. With the guard, all seven tests in `Tests/test_2det_json_import.py` passed, all 112 valid files retained canonical counts and four invalid imports across both sources were rejected. This was a focused module run. The full upstream suite was not run.
+The [proposed three-line guard and regression test](../experiments/detectors/unique-detectors.patch) reject repeated detector tuples **within a simultaneous measurement**. Detector reuse across settings remains valid. This targets the current one-entry-per-outcome format. It does not aggregate repeat acquisitions or check every possible wiring error. The two new parameterized cases failed on the PR revision. With the guard, all seven tests in `Tests/test_2det_json_import.py` passed, all 112 valid files retained canonical counts and four invalid imports across both sources were rejected. That first run covered just the importer module.
+
+## After the upstream merge
+
+KwiatLab merged [Timur Javid’s ordering fix](https://github.com/KwiatLab/Quantum-Tomography/pull/71) as [de94020](https://github.com/KwiatLab/Quantum-Tomography/commit/de940201087b089c7194dc6f3d2f9b47d8810707). The [independent replay and duplicate example](https://github.com/KwiatLab/Quantum-Tomography/pull/71#issuecomment-7900875827) are separate from that implementation.
+
+[PR 91](https://github.com/KwiatLab/Quantum-Tomography/pull/91) applies the detector tuple check to [225dee0](https://github.com/KwiatLab/Quantum-Tomography/commit/225dee004af8e2082e8a72b2f60eb53b1d78cd37). It looks up HH and HV by basis in the regression test. Both new cases failed on that parent. The complete suite passed 68 tests on the parent and 70 with the check, with 15 warnings on each run. The two replays produced byte-identical CSV files for the 112 valid inputs, also matching the [archived PR 71 CSV](../experiments/detectors/pr71.csv) in this environment. On the parent, all four malformed inputs were accepted. The new check rejected all four.
+
+To inspect differences in the counts themselves, [compare off-axis settings](residuals.md). This is a separate analysis with fixed outcome labels.
 
 ## Use the bridge with only Python
 
@@ -71,4 +79,17 @@ git -C "$work/lab" apply "$patch"
 "$py" -m pytest -q "$work/lab/Tests/test_2det_json_import.py"
 ```
 
-The base and proposed revisions are public research code. OpenAI Codex generated this independent replay, the proposed guard and the accompanying tests and notes. The patch uses [the upstream MIT license](../experiments/detectors/KWIAT-LICENSE.txt). This repository makes no claim of upstream acceptance.
+For the post-merge check, continue in the same temporary environment. The first command restores the single historical patch in this scratch checkout.
+
+~~~sh
+git -C "$work/lab" apply -R "$patch"
+git -C "$work/lab" fetch origin refs/pull/91/head
+git -C "$work/lab" checkout --detach 225dee004af8e2082e8a72b2f60eb53b1d78cd37
+"$py" experiments/detectors/replay.py merged > "$work/merged.csv"
+git -C "$work/lab" checkout --detach cb698de7fc2a99d41b42e5ae7d0db699568913f9
+"$py" experiments/detectors/replay.py guard > "$work/guard.csv"
+cmp "$work/merged.csv" "$work/guard.csv"
+(cd "$work/lab" && "$py" -m pytest -q Tests)
+~~~
+
+The base and proposed revisions are public research code. OpenAI Codex generated this independent replay, the proposed guard and the accompanying tests and notes. The patch uses [the upstream MIT license](../experiments/detectors/KWIAT-LICENSE.txt). The PR links above track the status of each change.
