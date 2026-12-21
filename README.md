@@ -19,7 +19,7 @@ Two quantum channels have **28% mean error** and **0.58 Bell fidelity**. One per
 
 ## Should the order of a JSON file change a tomography fit?
 
-[Reproduce the KwiatLab comparison](docs/detectors.md) · [Export a two-detector file](sixstate/detectors.py) · [Proposed input check and tests](experiments/detectors/unique-detectors.patch)
+[Replay the detector order](https://andrsbv.github.io/six-state-boundary/detectors.html) · [Reproduce the KwiatLab comparison](docs/detectors.md) · [Export a two-detector file](sixstate/detectors.py) · [Proposed input check and tests](experiments/detectors/unique-detectors.patch)
 
 Two published tables, 24 outcome orders and 32 whole-file shuffles per table. The earlier importer changed the fit beyond a 0.0001 tolerance in 104 of 112 cases. The author's proposed fix in [KwiatLab PR 71](https://github.com/KwiatLab/Quantum-Tomography/pull/71) preserved all 112. A separate test catches two outcomes assigned the same detector pair.
 

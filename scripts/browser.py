@@ -93,6 +93,46 @@ def check_bench(page, fits):
     assert urlsplit(page.url).fragment == "sensitivity"
 
 
+def check_detector_orders(page, fits):
+    """The exported JSON order and the measured MLE results must agree."""
+    from sixstate.detectors import restore
+    from sixstate.crossbasis import read_settings
+
+    page.goto(URL.replace("atlas.html", "detectors.html?lang=es&order=0231"))
+    expect(page.locator("#before")).to_have_text("0,506963")
+    expect(page.locator("#after")).to_have_text("0")
+    expect(page.locator("#legend")).to_contain_text("ZZ · 3/4")
+    expect(page.locator("#permutation option")).to_have_count(56)
+    expect(page.locator("#wires .move")).to_have_count(3)
+    fits()
+    with page.expect_download() as saved:
+        page.click("#download")
+    payload = json.loads(Path(saved.value.path()).read_text())
+    assert [x["counts"][-1] for x in payload["data"][:4]] == [40230, 220, 39094, 150]
+    with (ROOT / "experiments/detectors/illinois-adjusted.csv").open() as f:
+        assert restore(payload) == read_settings(f)
+    page.click("#ordered")
+    expect(page.locator("#before")).to_have_text("0")
+    page.click("#next")
+    expect(page.locator("#permutation")).to_have_value("0132")
+    page.select_option("#permutation", "seed-5")
+    expect(page.locator("#solver")).to_be_visible()
+    page.select_option("#setting", "XY")
+    page.select_option("#dataset", "waterloo")
+    page.click("#lang")
+    expect(page.locator("#solver")).to_be_hidden()
+    target = page.locator("#link").evaluate("el => el.href")
+    assert "axes=XY" in target and "order=seed-5" in target and "lang=en" in target
+    page.goto(target)
+    expect(page.locator("#setting")).to_have_value("XY")
+    with page.expect_download() as saved:
+        page.click("#download")
+    shuffled = json.loads(Path(saved.value.path()).read_text())
+    with (ROOT / "examples/waterloo.csv").open() as f:
+        assert restore(shuffled) == read_settings(f)
+    fits()
+
+
 def check(browser, width):
     page = browser.new_page(viewport={"width": width, "height": 950},
                             accept_downloads=True, reduced_motion="reduce")
@@ -105,6 +145,7 @@ def check(browser, width):
         assert not errors, errors
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), width
 
+    check_detector_orders(page, fits)
     check_bench(page, fits)
     page.goto(URL)
     expect(page.locator("#margin")).to_have_text("−0.00800")

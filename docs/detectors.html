@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Trace the effect of JSON detector order on 112 published tomography test cases.">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; font-src data:; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Detector order · Six-State Boundary</title>
+<link rel="stylesheet" href="type.css?v=8e063d7c4fb2">
+<link rel="stylesheet" href="basis.css?v=de4316350771">
+<link rel="stylesheet" href="instruments.css?v=1013a427a059">
+<link rel="stylesheet" href="detectors.css?v=a03c11a58a23">
+<script defer src="instruments.js?v=451bee386d4d"></script>
+<script defer src="detector-data.js?v=93ffe935ecf9"></script>
+<script defer src="detectors.js?v=db75d1ea6c27"></script>
+</head>
+<body>
+<header>
+<a class="brand" id="home" href="index.html"><svg viewBox="0 0 52 42" aria-hidden="true">
+        <path d="M3 36 23 3h6L9 36zm10 0L30.9 6.4 34 12 19.6 36zm10.7 0L36 15.4 48.4 36z" fill="currentColor"/>
+        <path d="M1 27.5h50" stroke="#e9eff2" stroke-width="5"/>
+        <path d="M1 27.5h50" stroke="#BD1638" stroke-width="2.7"/>
+      </svg>Six-State Boundary</a>
+<nav><a id="methods" href="https://github.com/andrsbv/six-state-boundary/blob/main/docs/detectors.md" data-es="Método y resultados">Method and results</a>
+<button type="button" id="lang" aria-label="Español">ES</button></nav>
+</header>
+<main>
+<noscript>Enable JavaScript for this local replay. Activa JavaScript para esta demostración.</noscript>
+<section class="title">
+<h1 data-es="Cuatro detectores, ¿qué orden?">Four detectors, which order?</h1>
+<p data-es="Cambia el orden de las filas de un archivo sin tocar sus valores. Sigue cada conteo hasta la columna que le corresponde y comprueba si cambia la matriz reconstruida.">Reorder a file without changing its values. Follow each count to its detector column and check whether the reconstructed matrix changes.</p>
+</section>
+<div class="toolbar">
+ <label><span data-es="Tabla">Table</span><select id="dataset"><option value="illinois">Illinois</option><option value="waterloo">Waterloo</option></select></label>
+ <label><span data-es="Orden del archivo">File order</span><select id="permutation"></select></label>
+ <button id="next" data-es="Siguiente orden">Next order</button>
+ <button id="ordered" data-es="Orden original">Original order</button>
+</div>
+<div class="deck">
+ <section class="stage">
+   <div class="band"><h2 data-es="Ruta de los conteos">Count routing</h2>
+   <label><span data-es="Ejes">Axes</span> <select id="setting"></select></label></div>
+   <div class="labels"><span data-es="Filas del archivo">File rows</span><span data-es="Columna por detector">Detector column</span></div>
+   <div id="routes">
+     <div id="rowsIn"></div>
+     <svg id="wires" viewBox="0 0 200 200" preserveAspectRatio="none" aria-hidden="true"></svg>
+     <div id="rowsOut"></div>
+   </div>
+   <p id="legend"></p>
+ </section>
+ <section class="results">
+   <h2 data-es="Cambio máximo en la matriz">Largest matrix change</h2>
+   <p data-es="Diferencia absoluta máxima entre las 16 entradas y las del archivo original, en cada versión.">Largest absolute difference across 16 entries, relative to the original file on each revision.</p>
+   <dl id="measures" aria-live="polite">
+    <div><dt data-es="Versión base">Base revision</dt><dd id="before"></dd></div>
+    <div><dt data-es="Propuesta 71">Proposal 71</dt><dd id="after"></dd></div>
+   </dl>
+   <div class="threshold"><span data-es="Tolerancia">Tolerance</span><b id="threshold"></b></div>
+   <p id="meaning"></p>
+   <p id="solver" hidden data-es="El ajuste original llegó al límite de evaluaciones. Interpreta el resultado con cautela.">The base fit reached the solver evaluation limit. Interpret this result with caution.</p>
+ </section>
+</div>
+<div class="outputs">
+ <button id="download" data-es="Descargar JSON de prueba">Download test JSON</button>
+ <a id="link" href="detectors.html" data-es="Enlace a esta vista">Link to this view</a>
+ <a href="https://github.com/KwiatLab/Quantum-Tomography/pull/71" data-es="Ver la propuesta de KwiatLab">KwiatLab proposal</a>
+</div>
+<section class="reading">
+ <div><h2 data-es="Qué cambió en 112 pruebas">What changed in 112 trials</h2>
+ <p data-es="En cada tabla se probaron 24 órdenes comunes a los nueve ajustes y 32 mezclas completas. La versión base superó la tolerancia en 104 archivos. La propuesta conservó los 112 resultados.">Each table has 24 orders repeated across nine settings and 32 full-file shuffles. The base exceeded tolerance for 104 files. The proposal preserved all 112 results.</p>
+ <p data-es="La figura conecta cada registro con su posición por detector. El resultado usa los 36 registros del archivo. Cambiar los ejes solo elige qué cuatro filas se ven.">The diagram connects each record to its detector position. Both fits use all 36 records. Changing axes only selects the four rows on display.</p>
+ </div>
+ <div><h2 data-es="Qué contiene la descarga">Inside the download</h2>
+ <p data-es="El archivo conserva los valores publicados y el orden elegido. Los identificadores, tiempos y conteos individuales son de prueba. No actives correcciones de coincidencias accidentales. Illinois ya tiene correcciones aplicadas.">The download preserves the published values and selected order. Detector IDs, exposure times and singles are placeholders. Leave accidental correction off. Illinois already includes corrections.</p>
+ <p data-es="Los resultados se calcularon en Python y se reproducen aquí sin enviar datos.">Python computed the recorded fits. The replay runs offline.</p>
+ <a id="paper" data-es="Consultar la fuente" href="https://research.physics.illinois.edu/QI/Photonics/tomography-files/tomo_chapter_2004.pdf#page=30">View the source table</a></div>
+</section>
+</main>
+<footer><a href="https://github.com/andrsbv/six-state-boundary/tree/main/experiments/detectors">andrsbv / six-state-boundary</a><a href="https://github.com/andrsbv/six-state-boundary/blob/main/experiments/detectors/unique-detectors.patch" data-es="Prueba de identificadores duplicados">Duplicate ID check</a></footer>
+</body>
+</html>

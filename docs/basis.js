@@ -434,6 +434,7 @@
   function draw() {
     calculate();
     document.documentElement.lang=es?"es":"en";
+    $("detectorLink").href="detectors.html"+(es?"?lang=es":"");
     document.title=tr("The other six settings","Las otras seis mediciones")+" · Six-State Boundary";
     for (const [el,en] of translations) el.textContent=tr(en,el.dataset.es);
     $("lang").textContent=tr("ES","EN");
