@@ -49,8 +49,8 @@ def fixture(table):
     }
 
 
-def restore(payload):
-    """Invert this exact fixture schema in any order. Reject ambiguous metadata."""
+def _parse(payload):
+    """Validate the shared schema, leaving the detector assignment to the caller."""
     template = fixture({s: (1, 0, 0, 0) for s in ORDER})
     schema = template.pop("data")
     if not isinstance(payload, dict) or set(payload) != set(template) | {"data"}:
@@ -67,7 +67,8 @@ def restore(payload):
         raise ValueError("need exactly 36 detector records")
     expected = {tuple(r["basis"]): (i, r) for i, r in enumerate(schema)}
     cells = [None] * 36
-    for row in rows:
+    assignments = []
+    for number, row in enumerate(rows, 1):
         labels = row.get("basis") if isinstance(row, dict) else None
         if (
             not isinstance(labels, list)
@@ -80,7 +81,8 @@ def restore(payload):
         if cells[i] is not None:
             raise ValueError("duplicate outcome in setting " + ORDER[i // 4])
         ids, counts = row.get("detectors_used"), row.get("counts")
-        if ids != reference["detectors_used"] or not all(type(x) is int for x in ids):
+        if (not isinstance(ids, list) or not all(type(x) is int for x in ids)
+                or tuple(ids) not in DETECTORS):
             raise ValueError("inconsistent detectors_used for " + "".join(labels))
         if (
             not isinstance(counts, list)
@@ -95,8 +97,18 @@ def restore(payload):
                 "only unit-exposure fixtures with zero singles are supported"
             )
         cells[i] = counts[2]
+        assignments.append((ORDER[i // 4], number, "".join(labels), tuple(ids), DETECTORS[i % 4]))
     table = {s: tuple(cells[4 * i : 4 * i + 4]) for i, s in enumerate(ORDER)}
     _validate(table)
+    return table, assignments
+
+
+def restore(payload):
+    """Invert this exact fixture schema in any order. Reject ambiguous metadata."""
+    table, assignments = _parse(payload)
+    for _, _, basis, ids, expected in assignments:
+        if ids != expected:
+            raise ValueError("inconsistent detectors_used for " + basis)
     return table
 
 

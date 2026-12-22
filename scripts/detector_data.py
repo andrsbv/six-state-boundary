@@ -15,6 +15,17 @@ DATA = ROOT / "experiments/detectors"
 DEST = ROOT / "docs/detector-data.js"
 
 
+def collision_totals(revision):
+    with (DATA / f"{revision}-collisions.csv").open(encoding="ascii", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    if sorted((r["source"], r["setting"]) for r in rows) != sorted(
+        itertools.product(("illinois", "waterloo"), ORDER)
+    ):
+        raise ValueError("incomplete detector collision study")
+    return {key: sum(int(r[key]) for r in rows)
+            for key in ("unchanged", "changed", "rejected", "preserved")}
+
+
 def bundle():
     orders = {}
     for perm in itertools.permutations(range(4)):
@@ -44,6 +55,7 @@ def bundle():
             if orders.keys() != readings.keys():
                 raise ValueError("incomplete permutation inventory")
             sources[name][revision] = readings
-    out = {"sources": sources, "settings": ORDER, "orders": orders}
-    return "// Generated from the two archived fit tables by scripts/detector_data.py.\n" + \
+    out = {"sources": sources, "settings": ORDER, "orders": orders,
+           "merged": collision_totals("merged"), "guard": collision_totals("guard")}
+    return "// Generated from archived fits and import trials by scripts/detector_data.py.\n" + \
         "const DETECTORS = " + json.dumps(out, separators=(",", ":")) + ";\n"

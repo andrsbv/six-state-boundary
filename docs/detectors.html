@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Trace the effect of JSON detector order on 112 published tomography test cases.">
+<meta name="description" content="Swap two photon counts, trace a duplicated detector ID or replay 112 tomography fits.">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; font-src data:; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Detector order · Six-State Boundary</title>
 <link rel="stylesheet" href="type.css?v=8e063d7c4fb2">
 <link rel="stylesheet" href="basis.css?v=de4316350771">
 <link rel="stylesheet" href="instruments.css?v=1013a427a059">
-<link rel="stylesheet" href="detectors.css?v=a03c11a58a23">
+<link rel="stylesheet" href="detectors.css?v=ba62d61d6416">
 <script defer src="instruments.js?v=451bee386d4d"></script>
-<script defer src="detector-data.js?v=189d2507fb1e"></script>
-<script defer src="detectors.js?v=07dd2a54d78a"></script>
+<script defer src="detector-data.js?v=d38bd1400bd4"></script>
+<script defer src="detectors.js?v=d3bb5c74ea33"></script>
 </head>
 <body>
 <header>
@@ -27,20 +27,29 @@
 </header>
 <main>
 <noscript>Enable JavaScript for this local replay. Activa JavaScript para esta demostración.</noscript>
-<section class="title">
+<section class="title" data-valid>
 <h1 data-es="Cuatro detectores, ¿qué orden?">Four detectors, which order?</h1>
 <p data-es="Cambia el orden de las filas de un archivo sin tocar sus valores. Sigue cada conteo hasta la columna que le corresponde y comprueba si cambia la matriz reconstruida.">Reorder a file without changing its values. Follow each count to its detector column and check whether the reconstructed matrix changes.</p>
 </section>
+<section class="title" data-duplicate hidden>
+<h1 data-es="Dos filas, un solo par de detectores">Two rows, one detector pair</h1>
+<p data-es="Dos resultados distintos tienen el mismo identificador. Intercambia las filas para ver qué conteo queda primero. El total de fotones no cambia.">Two different outcomes share an ID. Swap the rows to see which count lands in the first column. The total stays the same.</p>
+</section>
 <div class="toolbar">
+ <div id="mode">
+  <button id="valid" aria-pressed="true" data-es="Archivo válido">Valid file</button>
+  <button id="duplicate" aria-pressed="false" data-es="ID duplicado">Duplicate ID</button>
+ </div>
  <label><span data-es="Tabla">Table</span><select id="dataset"><option value="illinois">Illinois</option><option value="waterloo">Waterloo</option></select></label>
- <label><span data-es="Orden del archivo">File order</span><select id="permutation"></select></label>
- <button id="next" data-es="Siguiente orden">Next order</button>
- <button id="ordered" data-es="Orden original">Original order</button>
+ <label data-valid><span data-es="Orden del archivo">File order</span><select id="permutation"></select></label>
+ <button id="next" data-valid data-es="Siguiente orden">Next order</button>
+ <button id="ordered" data-valid data-es="Orden original">Original order</button>
+ <button id="swap" data-duplicate hidden data-es="Intercambiar filas">Swap tied rows</button>
 </div>
-<div class="deck">
+<div class="deck" data-valid>
  <section class="stage">
-   <div class="band"><h2 data-es="Ruta de los conteos">Count routing</h2>
-   <label><span data-es="Ejes">Axes</span> <select id="setting"></select></label></div>
+   <div class="band" id="orderBand"><h2 data-es="Ruta de los conteos">Count routing</h2>
+   <label id="axesLabel"><span data-es="Ejes">Axes</span> <select id="setting"></select></label></div>
    <div class="labels"><span data-es="Filas del archivo">File rows</span><span data-es="Columna por detector">Detector column</span></div>
    <div id="routes">
      <div id="rowsIn"></div>
@@ -61,12 +70,45 @@
    <p id="solver" hidden data-es="El ajuste original llegó al límite de evaluaciones. Interpreta el resultado con cautela.">The base fit reached the solver evaluation limit. Interpret this result with caution.</p>
  </section>
 </div>
-<div class="outputs">
- <button id="download" data-es="Descargar JSON de prueba">Download test JSON</button>
- <a id="link" href="detectors.html" data-es="Enlace a esta vista">Link to this view</a>
- <a href="https://github.com/KwiatLab/Quantum-Tomography/pull/71" data-es="Ver PR 71 integrado">Merged PR 71</a>
+<div class="deck" id="collision" data-duplicate hidden>
+ <section class="stage">
+  <div class="band" id="copyBand"><h2 data-es="Registro de coincidencias">Coincidence records</h2></div>
+  <div id="records" aria-live="polite"></div>
+  <div class="trace"><span data-es="Conteo de referencia">Reference counts</span><div id="reference"></div></div>
+  <div class="trace"><span data-es="Después de ordenar por ID">After sorting by ID</span><div id="sorted"></div></div>
+  <p id="verdict" role="status"></p>
+ </section>
+ <section class="results">
+  <h2 data-es="Lo que oculta el orden">What the order can hide</h2>
+  <p id="conflict"></p>
+  <p id="proposal" data-es="El PR 91 propone detener la importación antes del ajuste. Se puede reutilizar el mismo par con otros ejes.">PR 91 would stop the import before fitting. The same pair can still be reused at other settings.</p>
+  <div id="study">
+   <strong id="fraction"></strong>
+   <span data-es="de los ensayos con un ID duplicado conservaron los conteos originales.">of trials with a duplicate ID still returned the original counts.</span>
+  </div>
+  <div id="bar" aria-hidden="true"><div></div></div>
+  <p id="tally"></p>
+ </section>
 </div>
-<section class="reading">
+<div class="outputs">
+ <button id="download" data-valid data-es="Descargar JSON de prueba">Download test JSON</button>
+ <button id="broken" data-duplicate hidden data-es="Descargar JSON con error">Download invalid JSON fixture</button>
+ <a id="link" href="detectors.html" data-es="Enlace a esta vista">Link to this view</a>
+ <a data-valid href="https://github.com/KwiatLab/Quantum-Tomography/pull/71" data-es="Ver PR 71 integrado">Merged PR 71</a>
+ <a data-duplicate hidden href="https://github.com/KwiatLab/Quantum-Tomography/pull/91" data-es="Ver propuesta 91">View PR 91</a>
+</div>
+<section class="reading" data-duplicate hidden>
+ <div><h2 data-es="Verifica el archivo">Check the file yourself</h2>
+  <p data-es="Descarga el ejemplo con error en la carpeta de Six-State Boundary. Ejecuta este comando para localizar las dos filas y el identificador que falta.">Download the affected example into the Six-State Boundary checkout. Run this command to locate both rows and the missing ID.</p>
+  <code id="audit"></code>
+  <a href="https://github.com/andrsbv/six-state-boundary/blob/main/docs/detectors.md#checking-for-duplicate-detector-ids" data-es="Código y resultados por ajuste">Code and results by setting</a>
+ </div>
+ <div><h2 data-es="Alcance del ensayo">What this test covers</h2>
+  <p data-es="El navegador reproduce el orden del importador de KwiatLab en la revisión 225dee0. La descarga contiene 36 registros con un solo ID copiado. No se estima una matriz con esos datos.">The browser models the sort in KwiatLab revision 225dee0. The download contains 36 records with one copied ID. No matrix is fitted to these data.</p>
+  <p data-es="Los conteos provienen de dos tablas publicadas. Los identificadores y el error son simulados. El porcentaje describe estas pruebas, no la frecuencia de fallos reales.">The counts come from two published tables. The IDs and the fault are synthetic. This percentage describes the test design, not a laboratory failure rate.</p>
+ </div>
+</section>
+<section class="reading" data-valid>
  <div><h2 data-es="Qué cambió en 112 pruebas">What changed in 112 trials</h2>
  <p data-es="En cada tabla se probaron 24 órdenes comunes a los nueve ajustes y 32 mezclas completas. La versión base superó la tolerancia en 104 archivos. El PR 71 conservó los 112 resultados.">Each table has 24 orders repeated across nine settings and 32 full-file shuffles. The base exceeded tolerance for 104 files. PR 71 preserved all 112 results.</p>
  <p data-es="La figura conecta cada registro con su posición por detector. El resultado usa los 36 registros del archivo. Cambiar los ejes solo elige qué cuatro filas se ven.">The diagram connects each record to its detector position. Both fits use all 36 records. Changing axes only selects the four rows on display.</p>
@@ -78,6 +120,6 @@
  <a id="paper" data-es="Consultar la fuente" href="https://research.physics.illinois.edu/QI/Photonics/tomography-files/tomo_chapter_2004.pdf#page=30">View the source table</a></div>
 </section>
 </main>
-<footer><a href="https://github.com/andrsbv/six-state-boundary/tree/main/experiments/detectors">andrsbv / six-state-boundary</a><a href="https://github.com/andrsbv/six-state-boundary/blob/main/experiments/detectors/unique-detectors.patch" data-es="Prueba de identificadores duplicados">Duplicate ID check</a></footer>
+<footer><a href="https://github.com/andrsbv/six-state-boundary/tree/main/experiments/detectors">andrsbv / six-state-boundary</a><a href="https://github.com/andrsbv/six-state-boundary/blob/main/sixstate/detector_audit.py" data-es="Prueba de identificadores duplicados">Duplicate ID check</a></footer>
 </body>
 </html>

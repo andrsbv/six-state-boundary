@@ -25,11 +25,17 @@ In the Toronto transcription, station B accounts for **43.84%** of the discrepan
 
 The experiment splits each score into four exact terms. It checks 624 small count tables, 136 cases with explicit projectors and the scoring helper in [KwiatLab PR 90](https://github.com/KwiatLab/Quantum-Tomography/pull/90).
 
-## Should the order of a JSON file change a tomography fit?
+## Can a broken file return the right counts?
 
-[Replay the detector order](https://andrsbv.github.io/six-state-boundary/detectors.html) · [Reproduce the KwiatLab comparison](docs/detectors.md) · [Export a two-detector file](sixstate/detectors.py) · [Proposed input check and tests](experiments/detectors/unique-detectors.patch)
+[**Swap two photon counts**](https://andrsbv.github.io/six-state-boundary/detectors.html?mode=duplicate) · [Probar en español](https://andrsbv.github.io/six-state-boundary/detectors.html?mode=duplicate&lang=es) · [Check a file offline](docs/detectors.md#inspect-a-fixture-offline) · [Reproduce the experiment](docs/detectors.md#checking-for-duplicate-detector-ids)
 
-Two published tables, 24 outcome orders and 32 whole-file shuffles per table. The earlier importer changed the fit beyond a 0.0001 tolerance in 104 of 112 cases. The detector sort merged in [KwiatLab PR 71](https://github.com/KwiatLab/Quantum-Tomography/pull/71) preserved all 112. [KwiatLab PR 91](https://github.com/KwiatLab/Quantum-Tomography/pull/91) adds a separate check for two outcomes assigned the same detector pair.
+Two outcomes claim the same detector pair. In **1,296 of 5,184** deliberately malformed trials the importer still returned the expected counts. Swapping just the tied rows changed the result in **2,592 of 2,592** paired comparisons. The [proposed check](https://github.com/KwiatLab/Quantum-Tomography/pull/91) rejected every duplicated pair and preserved all 432 controls. This test measures imports before fitting.
+
+### Should the order of a JSON file change a tomography fit?
+
+[Replay the detector order](https://andrsbv.github.io/six-state-boundary/detectors.html) · [Reproduce the KwiatLab comparison](docs/detectors.md) · [Export a two-detector file](sixstate/detectors.py)
+
+Two published tables, 24 outcome orders and 32 whole-file shuffles per table. The earlier importer changed the fit beyond a 0.0001 tolerance in 104 of 112 cases. The detector sort merged in [KwiatLab PR 71](https://github.com/KwiatLab/Quantum-Tomography/pull/71) preserved all 112.
 
 ## Two pulses with identical fidelity. Which one would you use?
 

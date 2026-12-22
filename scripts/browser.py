@@ -95,6 +95,7 @@ def check_bench(page, fits):
 
 def check_detector_orders(page, fits):
     """The exported JSON order and the measured MLE results must agree."""
+    from sixstate.detector_audit import audit
     from sixstate.detectors import restore
     from sixstate.crossbasis import read_settings
 
@@ -132,6 +133,48 @@ def check_detector_orders(page, fits):
     shuffled = json.loads(Path(saved.value.path()).read_text())
     with (ROOT / "examples/waterloo.csv").open() as f:
         assert restore(shuffled) == read_settings(f)
+    fits()
+
+    # The duplicate example is independent of the selected valid-file shuffle.
+    page.click("#duplicate")
+    expect(page.locator("#measures")).to_be_hidden()
+    expect(page.locator("#download")).to_be_hidden()
+    expect(page.locator("#fraction")).to_have_text("25%")
+    expect(page.locator("#sorted .diff")).to_have_count(0)
+    expect(page.locator("#sorted b").first).to_have_text("3,208")
+    page.click("#swap")
+    expect(page.locator("#sorted b").first).to_have_text("3,117")
+    expect(page.locator("#sorted .diff")).to_have_count(2)
+    expect(page.locator("#conflict")).to_contain_text("DR and DL")
+    fits()
+    page.click("#lang")
+    target = page.locator("#link").evaluate("el => el.href")
+    assert "swap=1" in target and "mode=duplicate" in target and "lang=es" in target
+    page.goto(target)
+    expect(page.locator("#dataset")).to_have_value("waterloo")
+    expect(page.locator("#setting")).to_have_value("XY")
+    expect(page.locator("#verdict")).to_contain_text("cambiaron de lugar")
+    with page.expect_download() as saved:
+        page.click("#broken")
+    invalid = json.loads(Path(saved.value.path()).read_text())
+    expect(page.locator("#audit")).to_contain_text(saved.value.suggested_filename)
+    assert audit(invalid)["collisions"] == [{
+        "setting": "XY", "detectors": [0, 1],
+        "records": [{"row": 21, "basis": "DL"}, {"row": 22, "basis": "DR"}],
+    }]
+    page.select_option("#setting", "ZZ")
+    page.select_option("#dataset", "illinois")
+    expect(page.locator("#sorted b").first).to_have_text("150")
+    page.click("#swap")
+    expect(page.locator("#sorted b").first).to_have_text("40.230")
+    expect(page.locator("#sorted .diff")).to_have_count(0)
+    fits()
+    page.click("#valid")
+    expect(page.locator("#measures")).to_be_visible()
+    expect(page.locator("#broken")).to_be_hidden()
+    with page.expect_download() as saved:
+        page.click("#download")
+    assert audit(json.loads(Path(saved.value.path()).read_text()))["valid"]
     fits()
 
 
