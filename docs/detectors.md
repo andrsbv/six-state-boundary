@@ -41,9 +41,43 @@ The [proposed three-line guard and regression test](../experiments/detectors/uni
 
 KwiatLab merged [Timur Javid’s ordering fix](https://github.com/KwiatLab/Quantum-Tomography/pull/71) as [de94020](https://github.com/KwiatLab/Quantum-Tomography/commit/de940201087b089c7194dc6f3d2f9b47d8810707). The [independent replay and duplicate example](https://github.com/KwiatLab/Quantum-Tomography/pull/71#issuecomment-7900875827) are separate from that implementation.
 
-[PR 91](https://github.com/KwiatLab/Quantum-Tomography/pull/91) applies the detector tuple check to [225dee0](https://github.com/KwiatLab/Quantum-Tomography/commit/225dee004af8e2082e8a72b2f60eb53b1d78cd37). It looks up HH and HV by basis in the regression test. Both new cases failed on that parent. The complete suite passed 68 tests on the parent and 70 with the check, with 15 warnings on each run. The two replays produced byte-identical CSV files for the 112 valid inputs, also matching the [archived PR 71 CSV](../experiments/detectors/pr71.csv) in this environment. On the parent, all four malformed inputs were accepted. The new check rejected all four.
+[PR 91](https://github.com/KwiatLab/Quantum-Tomography/pull/91) applies the detector tuple check to [225dee0](https://github.com/KwiatLab/Quantum-Tomography/commit/225dee004af8e2082e8a72b2f60eb53b1d78cd37). It looks up HH and HV by basis in the regression test. Both new cases failed on that parent. The initial run passed 68 tests on the parent and 70 with the check at cb698de, with 15 warnings on each run. The two replays produced byte-identical CSV files for the 112 valid inputs, also matching the [archived PR 71 CSV](../experiments/detectors/pr71.csv) in this environment. On the parent, all four malformed inputs were accepted. The new check rejected all four.
 
 To inspect differences in the counts themselves, [compare off-axis settings](residuals.md). This is a separate analysis with fixed outcome labels.
+
+## Checking for duplicate detector IDs
+
+[Swap two records](https://andrsbv.github.io/six-state-boundary/detectors.html?mode=duplicate) · [Run the comparison](../experiments/detectors/collisions.py) · [Original importer](../experiments/detectors/merged-collisions.csv) · [Proposed check](../experiments/detectors/guard-collisions.csv)
+
+**A correct count array can hide a bad assignment.** Give both HH and HV detector pair (0,1). In the Illinois ZZ setting the importer returns 40,230 then 150 when HH comes first. Those are the expected counts. Put HV first and the two values trade places. The total stays the same.
+
+This second experiment tests the **imported counts** before any fit. For each of two published tables and nine settings, leave eight settings alone. Try all 24 permutations of the remaining four records. Each permutation supplies one valid control and 12 faulty inputs, one for each way to copy a detector pair onto a different record. The totals count trials. The identity permutation repeats the original file for each setting.
+
+| Result | [KwiatLab 225dee0](https://github.com/KwiatLab/Quantum-Tomography/commit/225dee004af8e2082e8a72b2f60eb53b1d78cd37) | [PR 91 at ac6a86c](https://github.com/andrsbv/Quantum-Tomography/commit/ac6a86cc1e2adeb8743241bc6aca21ce68915cd3) |
+| --- | ---: | ---: |
+| Valid trials with correct settings and counts | 432 / 432 | 432 / 432 |
+| Faults accepted with unchanged counts | 1,296 | 0 |
+| Faults accepted with different counts | 3,888 | 0 |
+| Faults rejected for a duplicate pair | 0 | 5,184 |
+
+**Why exactly one quarter?** The four counts in each setting are distinct. A copied ID can preserve the original sequence only if the tied slots are neighbors in detector order. Six of the 12 directed copies meet that condition. For each of those six, the stable sort preserves the desired order in 12 of 24 permutations. That gives 72 out of 288 trials per setting. This fraction follows from the design and says nothing about real-world error rates.
+
+Pair each accepted input with the version that exchanges only the tied records. On the parent revision, **all 2,592 pairs** yielded different arrays. A single comparison against the expected counts would miss 1,296 faulty inputs. The proposed check rejects both orders. An additional upstream test interleaves two settings with eight distinct counts to verify that legitimate reuse still works. The full suite at ac6a86c passed 71 tests locally with 15 warnings. The 112 valid fit results still match the archived PR 71 CSV exactly in this environment.
+
+### Inspect a fixture offline
+
+Download an example from the [duplicate ID view](https://andrsbv.github.io/six-state-boundary/detectors.html?mode=duplicate) into the checkout, or pipe the exporter straight into the [audit](../sixstate/detector_audit.py).
+
+```sh
+python -m sixstate.detectors examples/waterloo.csv | python -m sixstate.detector_audit -
+python -m sixstate.detector_audit illinois-ZZ-duplicate-0.json
+```
+
+Exit code 0 means the fixture follows this project's convention. Code 1 reports mismatched assignments, repeated IDs and missing pairs as JSON. Row numbers start at one in the file's `data` array. Code 2 reports an unreadable file or unsupported schema. The audit never rewrites records.
+
+A one-to-one swap of two IDs has no duplicates. The audit can flag it because these fixtures specify the expected wiring. The proposed upstream check detects repeated tuples only within one simultaneous measurement and makes no such wiring assumption. Neither tool infers how a physical instrument was wired.
+
+The browser models just the stable sort on the two affected records and their two neighbors. It reads totals from the archived CSVs. [Offline tests](../tests/test_detector_audit.py) check coverage and the combinatorial prediction. Use the external commands below to repeat the actual imports.
 
 ## Use the bridge with only Python
 
@@ -86,7 +120,11 @@ git -C "$work/lab" apply -R "$patch"
 git -C "$work/lab" fetch origin refs/pull/91/head
 git -C "$work/lab" checkout --detach 225dee004af8e2082e8a72b2f60eb53b1d78cd37
 "$py" experiments/detectors/replay.py merged > "$work/merged.csv"
-git -C "$work/lab" checkout --detach cb698de7fc2a99d41b42e5ae7d0db699568913f9
+"$py" experiments/detectors/collisions.py merged > "$work/merged-collisions.csv"
+cmp "$work/merged-collisions.csv" experiments/detectors/merged-collisions.csv
+git -C "$work/lab" checkout --detach ac6a86cc1e2adeb8743241bc6aca21ce68915cd3
+"$py" experiments/detectors/collisions.py guard > "$work/guard-collisions.csv"
+cmp "$work/guard-collisions.csv" experiments/detectors/guard-collisions.csv
 "$py" experiments/detectors/replay.py guard > "$work/guard.csv"
 cmp "$work/merged.csv" "$work/guard.csv"
 (cd "$work/lab" && "$py" -m pytest -q Tests)

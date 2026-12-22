@@ -40,8 +40,8 @@ REVISIONS = {
         "91dc27f9dbe7c88bdcc26406e331ff1d03087acd",
     ),
     "guard": (
-        "225dee004af8e2082e8a72b2f60eb53b1d78cd37 + detector tuple check",
-        "03383cb13967aa81daf042c0a59ed64df7785d03",
+        "ac6a86cc1e2adeb8743241bc6aca21ce68915cd3",
+        "e9ae798ec6a1bca4c5ef87218cc6351a6a84a3d5",
         "91dc27f9dbe7c88bdcc26406e331ff1d03087acd",
     ),
     "pr71": (
