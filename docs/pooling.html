@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Compare pooled and conditional mutual information under 64 local outcome labelings.">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; font-src data:; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Pooling optical counts · Six-State Boundary</title>
+<link rel="stylesheet" href="type.css?v=8e063d7c4fb2">
+<link rel="stylesheet" href="basis.css?v=de4316350771">
+<link rel="stylesheet" href="instruments.css?v=1013a427a059">
+<link rel="stylesheet" href="pooling.css?v=eecfcfa4f243">
+<script defer src="instruments.js?v=451bee386d4d"></script>
+<script defer src="residual-data.js?v=f33c9f43d65d"></script>
+<script defer src="pooling.js?v=b8b837b0cc36"></script>
+</head>
+<body>
+<header>
+<a class="brand" id="home" href="index.html"><svg viewBox="0 0 52 42" aria-hidden="true">
+        <path d="M3 36 23 3h6L9 36zm10 0L30.9 6.4 34 12 19.6 36zm10.7 0L36 15.4 48.4 36z" fill="currentColor"/>
+        <path d="M1 27.5h50" stroke="#e9eff2" stroke-width="5"/>
+        <path d="M1 27.5h50" stroke="#BD1638" stroke-width="2.7"/>
+      </svg>Six-State Boundary</a>
+<nav><a id="methods" href="https://github.com/andrsbv/six-state-boundary/blob/main/docs/pooling.md" data-es="Método y resultados">Method and results</a>
+<button type="button" id="lang" aria-label="Español">ES</button></nav>
+</header>
+<main>
+<noscript>Enable JavaScript to explore the measurements. Activa JavaScript para explorar las mediciones.</noscript>
+<section class="title">
+  <h1 data-es="¿Qué cambia al juntar los conteos?">What changes when you pool the counts?</h1>
+  <p data-es="Invierte las etiquetas 0 y 1 de un eje. Los mismos conteos pueden mostrar una asociación muy distinta cuando se pierde el par de ejes.">Swap the 0 and 1 labels on one axis. The very same counts can show a different association once you discard the axis pair.</p>
+</section>
+<div class="toolbar">
+  <fieldset id="sources"><legend data-es="Tabla de origen">Source table</legend>
+    <button data-source="waterloo">Waterloo</button><button data-source="illinois">Illinois</button><button data-source="toronto">Toronto</button>
+  </fieldset>
+  <label><span data-es="Omitir un par">Leave out a pair</span> <select id="omit"></select></label>
+  <p id="scope"></p>
+</div>
+<div class="pool">
+  <section class="panel">
+    <h2 data-es="Invertir 0 y 1">Swap 0 and 1</h2>
+    <fieldset><legend data-es="Estación A">Station A</legend>
+      <button data-bit="0">X</button><button data-bit="1">Y</button><button data-bit="2">Z</button>
+    </fieldset>
+    <fieldset><legend data-es="Estación B">Station B</legend>
+      <button data-bit="3">X</button><button data-bit="4">Y</button><button data-bit="5">Z</button>
+    </fieldset>
+    <p id="toggleHelp" data-es="Cada cambio se aplica a todos los pares con ese eje en esa estación.">Each switch applies to every pair using that axis at that station.</p>
+    <div class="choice">
+      <button id="original" data-es="Original">Original</button>
+      <button id="low" data-es="Mínimo">Minimum</button>
+      <button id="high" data-es="Máximo">Maximum</button>
+    </div>
+  </section>
+  <section class="chart" aria-live="polite" aria-atomic="true">
+    <h2 data-es="Información mutua observada">Observed mutual information</h2>
+    <p data-es="Microbits por conteo · escala común desde cero">Microbits per count · shared scale from zero</p>
+    <div class="reading"><span data-es="Por par de ejes">By axis pair</span><strong id="within"></strong></div>
+    <div class="track"><i id="kept"></i></div>
+    <div class="reading"><span data-es="Conteos juntos">Pooled counts</span><strong id="mixed"></strong></div>
+    <div class="track"><i id="merged"></i></div>
+    <p id="compare"></p>
+  </section>
+</div>
+<div class="lower">
+  <section>
+    <h2 data-es="Conteos después del cambio">Counts after relabeling</h2>
+    <div class="gridwrap" role="region" aria-labelledby="caption" tabindex="0">
+      <table>
+        <caption id="caption" data-es="El balance es la diferencia entre acuerdos y desacuerdos dividida por el total de la fila.">Balance is agreements minus disagreements, divided by the row total.</caption>
+        <thead><tr><th data-es="Ejes">Axes</th><th>00</th><th>01</th><th>10</th><th>11</th><th data-es="Balance">Balance</th></tr></thead>
+        <tbody id="rows"></tbody>
+        <tfoot id="combined"></tfoot>
+      </table>
+    </div>
+  </section>
+  <aside>
+    <h2 data-es="Prueba el eje Y">Try the Y axis</h2>
+    <p data-es="En Illinois, invierte Y en la estación A. Cambian YX e YZ. La información por par se mantiene porque cada fila solo intercambia sus etiquetas.">In Illinois, flip Y at station A. YX and YZ change. The information by pair stays fixed because each row only permutes its labels.</p>
+    <button id="example" data-es="Ver el ejemplo de Illinois">Show the Illinois example</button>
+    <p data-es="Al agrupar se suman las cuatro columnas antes de calcular la información. Por par se usa un promedio ponderado por conteos. En otros datos, agrupar puede aumentar o reducir el valor.">Pooling adds the four columns before computing information. Keeping the pairs gives a count-weighted average. In other data, pooling can raise or lower the value.</p>
+    <p id="caution"></p>
+  </aside>
+</div>
+</main>
+<footer>
+  <a id="link" href="pooling.html" data-es="Enlace a esta vista">Link to this view</a>
+  <a id="export" data-es="Descargar las 64 variantes en CSV">Download all 64 codes as CSV</a>
+  <a id="back" href="residuals.html" data-es="Desglosar la discrepancia">Decompose the discrepancy</a>
+</footer>
+</body>
+</html>

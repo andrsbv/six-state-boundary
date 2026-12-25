@@ -245,6 +245,55 @@ def check_residuals(page, width, fits):
     fits()
 
 
+def check_pooling(page, width, fits):
+    from io import StringIO
+    from urllib.parse import unquote
+    from experiments.residuals.study import tables
+    from sixstate.pooling import scan
+    from sixstate.residuals import OFF_AXIS
+
+    page.goto(URL.replace("atlas.html", "pooling.html?source=toronto&omit=YZ&code=bad"))
+    expect(page.locator("#omit")).to_have_value("")
+    expect(page.locator("#rows .skip")).to_have_text("Missing")
+    page.click("#example")
+    expect(page.locator("#mixed")).to_have_text("773.5763")
+    expect(page.locator("#rows .changed th")).to_have_text(["YX", "YZ"])
+    page.click("[data-bit='1']")
+    expect(page.locator("#mixed")).to_have_text("0.2103")
+    page.click("#high")
+    page.click("#lang")
+    page.goto(page.locator("#link").evaluate("el => el.href"))
+    expect(page.locator("#mixed")).to_have_text("773,5763")
+    expect(page.locator("[data-bit='1']")).to_have_attribute("aria-pressed", "true")
+    page.click("#low")
+    expect(page.locator("#mixed")).to_have_text("0,0145")
+    page.click("#original")
+    expect(page.locator("#within")).to_have_text("1.664,2679")
+    fits()
+    if width != 1366:
+        return
+    page.click("#lang")
+    with page.expect_download() as download:
+        page.click("#export")
+    href = page.locator("#export").get_attribute("href")
+    assert Path(download.value.path()).read_bytes() == unquote(href.split(",", 1)[1]).encode("ascii")
+    for name, table in tables():
+        page.click(f'[data-source="{name}"]')
+        for omit in [None] + [k for k in OFF_AXIS if k in table]:
+            page.select_option("#omit", omit or "")
+            reference, report = scan(table, omit)
+            href = page.locator("#export").get_attribute("href")
+            data = list(csv.DictReader(StringIO(unquote(href.split(",", 1)[1]))))
+            assert len(data) == 64
+            for item, (code, (counts, value)) in zip(data, report.items(), strict=True):
+                assert item["source"] == name and item["omit"] == (omit or "")
+                assert item["code_AX_AY_AZ_BX_BY_BZ"] == code
+                assert tuple(int(item[k]) for k in ("n00", "n01", "n10", "n11")) == counts
+                assert abs(float(item["conditional_bits"]) - float(reference)) < 2e-15
+                assert abs(float(item["pooled_bits"]) - float(value)) < 2e-15
+    fits()
+
+
 def check(browser, width):
     page = browser.new_page(viewport={"width": width, "height": 950},
                             accept_downloads=True, reduced_motion="reduce")
@@ -259,6 +308,7 @@ def check(browser, width):
 
     check_detector_orders(page, fits)
     check_residuals(page, width, fits)
+    check_pooling(page, width, fits)
     check_bench(page, fits)
     page.goto(URL)
     expect(page.locator("#margin")).to_have_text("−0.00800")

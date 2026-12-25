@@ -17,6 +17,12 @@ Two quantum channels have **28% mean error** and **0.58 Bell fidelity**. One per
 
 [**Open a paired comparison**](https://andrsbv.github.io/six-state-boundary/?pin=0.23,0.28,0.33&seed=8) · The circle is A and the square is the reference B. Swap them to reverse the change in margin from −0.027 to +0.027. When the means differ, the atlas keeps the numerical differences and hides the reference marker. **Copy comparison** includes the two channels, zoom settings, seed, language and simulation method in the URL. Simulation progress resets on opening the link. Clear the pin to share just the current channel.
 
+## What changes when an axis label disappears?
+
+[**Compare the same 475,705 counts**](https://andrsbv.github.io/six-state-boundary/pooling.html) · [Probar en español](https://andrsbv.github.io/six-state-boundary/pooling.html?lang=es) · [Method and counterexamples](docs/pooling.md) · [All 192 labelings](experiments/pooling/codes.csv)
+
+In the adjusted Illinois data, [swap 0 and 1 on station A’s Y axis](https://andrsbv.github.io/six-state-boundary/pooling.html?source=illinois&code=010000). Pooled mutual information rises from **0.2103 to 773.5763 microbits per count**. Keeping the axis pairs separate gives **1,664.2679** under every labeling. Try all six switches or remove one measurement. The comparison describes how data are grouped.
+
 ## Which measurements change the picture?
 
 [**Compare three optical tables**](https://andrsbv.github.io/six-state-boundary/residuals.html) · [Probar en español](https://andrsbv.github.io/six-state-boundary/residuals.html?lang=es) · [Method and controls](docs/residuals.md) · [Exact results](experiments/residuals/summary.csv)
