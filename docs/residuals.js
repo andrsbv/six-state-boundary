@@ -129,6 +129,7 @@
     const query = new URLSearchParams({lang,source:selected,reference});
     if (omit) query.set("omit",omit);
     $("link").href = "residuals.html?"+query;
+    $("pooling").href = "pooling.html?"+query;
     $("detectors").href = "detectors.html?lang="+lang+(selected==="toronto"?"":"&source="+selected);
     updateExport();
   }
