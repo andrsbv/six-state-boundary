@@ -17,6 +17,12 @@ Two quantum channels have **28% mean error** and **0.58 Bell fidelity**. One per
 
 [**Open a paired comparison**](https://andrsbv.github.io/six-state-boundary/?pin=0.23,0.28,0.33&seed=8) · The circle is A and the square is the reference B. Swap them to reverse the change in margin from −0.027 to +0.027. When the means differ, the atlas keeps the numerical differences and hides the reference marker. **Copy comparison** includes the two channels, zoom settings, seed, language and simulation method in the URL. Simulation progress resets on opening the link. Clear the pin to share just the current channel.
 
+## How much weight flips the pooled association?
+
+[**Move one unit of weight**](https://andrsbv.github.io/six-state-boundary/weights.html?source=illinois&give=YX&take=ZY&k=1591) · [Probar en español](https://andrsbv.github.io/six-state-boundary/weights.html?lang=es) · [Method and limits](docs/weights.md) · [80 directions](experiments/pooling/weights.csv)
+
+In the adjusted Illinois table, moving **1,591** units of weight from YX to ZY leaves the pooled association negative. Press **+** once to make it positive. The total weight and all within-pair frequencies stay fixed. This sensitivity test explores hypothetical weights for three optical tables.
+
 ## What changes when an axis label disappears?
 
 [**Compare the same 475,705 counts**](https://andrsbv.github.io/six-state-boundary/pooling.html) · [Probar en español](https://andrsbv.github.io/six-state-boundary/pooling.html?lang=es) · [Method and counterexamples](docs/pooling.md) · [All 192 labelings](experiments/pooling/codes.csv)

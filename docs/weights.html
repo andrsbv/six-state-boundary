@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Move statistical weight between optical settings and measure the sign of the pooled association across 80 directions.">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; font-src data:; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Reweighting optical counts · Six-State Boundary</title>
+<link rel="stylesheet" href="type.css?v=8e063d7c4fb2">
+<link rel="stylesheet" href="basis.css?v=de4316350771">
+<link rel="stylesheet" href="instruments.css?v=1013a427a059">
+<link rel="stylesheet" href="weights.css?v=b2799d2a5bdd">
+<script defer src="instruments.js?v=451bee386d4d"></script>
+<script defer src="residual-data.js?v=f33c9f43d65d"></script>
+<script defer src="weights.js?v=339a3926d770"></script>
+</head>
+<body>
+<header>
+<a class="brand" id="home" href="index.html"><svg viewBox="0 0 52 42" aria-hidden="true">
+        <path d="M3 36 23 3h6L9 36zm10 0L30.9 6.4 34 12 19.6 36zm10.7 0L36 15.4 48.4 36z" fill="currentColor"/>
+        <path d="M1 27.5h50" stroke="#e9eff2" stroke-width="5"/>
+        <path d="M1 27.5h50" stroke="#BD1638" stroke-width="2.7"/>
+      </svg>Six-State Boundary</a>
+<nav><a id="methods" href="https://github.com/andrsbv/six-state-boundary/blob/main/docs/weights.md" data-es="Método y resultados">Method and results</a>
+<button type="button" id="lang" aria-label="Español">ES</button></nav>
+</header>
+<main>
+<noscript>Enable JavaScript to explore the measurements. Activa JavaScript para explorar las mediciones.</noscript>
+<section class="title">
+  <h1 data-es="¿Puede una asociación cambiar de signo al variar los pesos?">Can reweighting change the sign of an association?</h1>
+  <p data-es="Transfiere peso de un par de ejes a otro. El total y las proporciones de cada par se mantienen. Solo cambian los pesos de este ejemplo hipotético.">Shift weight between two pairs of axes. The total stays fixed, as do the four outcome proportions within each pair. The new weights are hypothetical.</p>
+</section>
+<div class="toolbar">
+  <fieldset><legend data-es="Tabla de origen">Source table</legend>
+    <button data-source="waterloo">Waterloo</button><button data-source="illinois">Illinois</button><button data-source="toronto">Toronto</button>
+  </fieldset>
+  <p id="overview"></p>
+</div>
+<div class="boards">
+  <section class="map">
+    <h2 id="caption" data-es="Primer cambio de signo · % del peso total">First reversal · % of total weight</h2>
+    <p data-es="La fila cede peso y la columna lo recibe. Elige una celda para probar ese cambio.">The row gives weight to the column. Choose a cell to try that transfer.</p>
+    <table aria-labelledby="caption"><thead id="columns"></thead><tbody id="paths"></tbody></table>
+    <p class="legend"><i aria-hidden="true"></i><span data-es="Menor transferencia">Smaller transfer</span>
+      <span data-es="— Sin cambio de signo">— No reversal</span></p>
+  </section>
+  <section id="transfer" class="panel" aria-labelledby="route">
+    <div class="line"><h2 id="route"></h2><strong id="fraction"></strong></div>
+    <div class="line"><label for="weight" data-es="Unidades de peso transferidas">Weight units transferred</label><output id="units" for="weight"></output></div>
+    <div class="dial">
+      <button id="less" aria-label="−1">−</button>
+      <input type="range" id="weight" min="0" step="1">
+      <button id="more" aria-label="+1">+</button>
+    </div>
+    <div class="presets">
+      <button id="start" data-es="Original">Original</button>
+      <button id="before" data-es="Paso anterior">Just before</button>
+      <button id="flip" data-es="Primer cambio">First reversal</button>
+    </div>
+    <p id="hint"></p>
+    <div class="values" aria-live="polite" aria-atomic="true">
+      <h3 data-es="Exceso del resultado 11 por millón">Excess of outcome 11 per million</h3>
+      <div><span data-es="Original">Original</span><strong id="base"></strong></div>
+      <div><span data-es="Con estos pesos">Reweighted</span><strong id="current"></strong></div>
+      <p id="status"></p>
+    </div>
+  </section>
+</div>
+<section class="explain">
+  <div><h2 data-es="Qué mide el signo">What the sign measures</h2>
+    <p data-es="Compara la frecuencia conjunta de dos unos con el producto de las frecuencias de unos en cada estación. Un valor positivo indica más coincidencias 11 de las esperadas bajo independencia.">Compare the pooled frequency of two ones with the product of the two stations’ individual frequencies of ones. A positive value means more 11 outcomes than expected under independence.</p>
+  </div>
+  <div><h2 data-es="Alcance de la prueba">Scope of the test</h2>
+    <p id="caution"></p>
+    <p data-es="La prueba cambia los pesos en pasos enteros. No modifica las mediciones ni estima la incertidumbre estadística.">This test changes weights in whole units. The measurements stay fixed. The test does not estimate sampling uncertainty.</p>
+  </div>
+</section>
+</main>
+<footer>
+  <a id="link" href="weights.html" data-es="Enlace a esta vista">Link to this view</a>
+  <a href="https://github.com/andrsbv/six-state-boundary/blob/main/experiments/pooling/weights.csv" data-es="Ver las 80 direcciones en CSV">All 80 directions in CSV</a>
+  <a id="back" href="pooling.html" data-es="Comparar etiquetas">Compare outcome labels</a>
+</footer>
+</body>
+</html>

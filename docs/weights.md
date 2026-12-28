@@ -1,6 +1,6 @@
 # How much weight changes the sign of a pooled association?
 
-[All 80 directions](../experiments/pooling/weights.csv) · [Exact enumeration](../experiments/pooling/reweight.py) · [Independent checks](../tests/test_reweight.py) · [Data sources and limitations](pooling.md#data-and-limits)
+[Try the first reversal](https://andrsbv.github.io/six-state-boundary/weights.html) · [Abrir en español](https://andrsbv.github.io/six-state-boundary/weights.html?lang=es) · [All 80 directions](../experiments/pooling/weights.csv) · [Exact enumeration](../experiments/pooling/reweight.py) · [Independent checks](../tests/test_reweight.py) · [Data sources and limitations](pooling.md#data-and-limits)
 
 In the adjusted Illinois table, the four possible outcomes at each pair of axes stay in exactly the same proportions. Change only how much weight two pairs contribute to the pooled table. Moving 1,591 weight units from YX to ZY leaves the pooled association negative. Moving **1,592** makes it positive. The transfer is about **0.335%** of the total weight of 475,705.
 
@@ -49,3 +49,5 @@ python -m unittest discover -s tests -p test_reweight.py -v
 ```
 
 The tests form the pooled probabilities independently with rational arithmetic at both endpoints and around every reported reversal. One synthetic table reverses for only one interior step even though the two endpoints have the same sign. Another lands exactly on zero before crossing.
+
+The [browser](weights.js) checks the threshold with a separate algorithm. It uses integer determinants throughout and orients the quadratic so its initial value is positive. If both endpoints are nonnegative, only an interior minimum can give a negative value. Searching for that minimum by comparing consecutive values gives a negative endpoint if one exists. Bisection then finds the first strictly negative integer step. The browser tests compare the answers to the exhaustive Python scan across all 80 directions.

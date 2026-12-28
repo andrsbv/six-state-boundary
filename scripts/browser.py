@@ -294,6 +294,87 @@ def check_pooling(page, width, fits):
     fits()
 
 
+def check_weights(page, width, fits):
+    page.goto(URL.replace("atlas.html", "pooling.html?source=illinois&lang=es"))
+    page.click("#weights")
+    expect(page.locator("#route")).to_have_text("YX → ZY")
+    expect(page.locator("#units")).to_have_text("1.592")
+    expect(page.locator("#current")).to_have_text("+0,06777")
+    page.click("#before")
+    expect(page.locator("#current")).to_have_text("−0,01705")
+    page.goto(page.locator("#link").evaluate("el => el.href"))
+    expect(page.locator("#weight")).to_have_value("1591")
+    page.click("#more")
+    expect(page.locator("#status")).to_contain_text("Signo opuesto")
+    page.click("#lang")
+    expect(page.locator("#fraction")).to_have_text("0.3347%")
+    page.click("#less")
+    expect(page.locator("#current")).to_have_text("−0.01705")
+    page.click("#flip")
+    expect(page.locator("#current")).to_have_text("+0.06777")
+    page.click("#start")
+    expect(page.locator("#less")).to_be_disabled()
+    page.press("#weight", "ArrowRight")
+    expect(page.locator("#weight")).to_have_value("1")
+    fits()
+    page.goto(URL.replace("atlas.html", "weights.html?source=toronto&give=YZ&take=XY&k=9999999"))
+    expect(page.locator("#paths button")).to_have_count(20)
+    expect(page.locator("#route")).to_have_text("ZX → XZ")
+    expect(page.locator("#units")).to_have_text("19,001")
+    fits()
+    page.click('[data-source="waterloo"]')
+    expect(page.locator("#before")).to_be_hidden()
+    page.click("#flip")
+    expect(page.locator("#more")).to_be_disabled()
+    expect(page.locator("#status")).to_contain_text("No reversal")
+    fits()
+    if width != 1366:
+        return
+    with (ROOT / "experiments/pooling/weights.csv").open(encoding="ascii") as f:
+        rows = list(csv.DictReader(f))
+    for source in ("illinois", "toronto", "waterloo"):
+        page.click(f'[data-source="{source}"]')
+        # The browser uses bisection. Compare every transfer to exhaustive Python.
+        observed = page.locator("#paths button").evaluate_all("""buttons => buttons.map(b => {
+          b.click();
+          const read = () => document.getElementById("current").textContent;
+          const result = [b.dataset.route, b.dataset.first || "", read()];
+          if (b.dataset.first) {
+            document.getElementById("before").click();
+            result.push(read());
+          }
+          return result;
+        })""")
+        expected = [r for r in rows if r["source"] == source]
+        for values, row in zip(observed, expected, strict=True):
+            assert values[:2] == [row["give"]+row["take"], row["first_opposite"]]
+            fields = ["first_ppm", "previous_ppm"] if row["first_opposite"] else ["baseline_ppm"]
+            for value, field in zip(values[2:], fields, strict=True):
+                actual = float(value.replace("−", "-").replace(",", ""))
+                assert abs(actual - float(row[field])) < 5.001e-6, (values, field)
+        fits()
+    # A synthetic direction that is negative at both endpoints and positive only at k=3.
+    page.evaluate("""() => {
+      OPTICAL_COUNTS.sources.waterloo = {XY:[0,2,3,5], YZ:[2,1,1,0]};
+    }""")
+    page.click('[data-source="waterloo"]')
+    expect(page.locator('[data-route="XYYZ"]')).to_have_attribute("data-first", "3")
+    page.click('[data-route="XYYZ"]')
+    expect(page.locator("#current")).to_have_attribute("data-sign", "positive")
+    page.click("#more")
+    expect(page.locator("#current")).to_have_attribute("data-sign", "negative")
+    # A zero on step 1 cannot count as the first opposite sign.
+    page.evaluate("""() => {
+      OPTICAL_COUNTS.sources.waterloo = {XY:[2,0,0,2], YZ:[0,1,1,0]};
+    }""")
+    page.click('[data-source="waterloo"]')
+    page.click('[data-route="XYYZ"]')
+    expect(page.locator("#weight")).to_have_value("2")
+    page.click("#before")
+    expect(page.locator("#current")).to_have_attribute("data-sign", "zero")
+    fits()
+
+
 def check(browser, width):
     page = browser.new_page(viewport={"width": width, "height": 950},
                             accept_downloads=True, reduced_motion="reduce")
@@ -309,6 +390,7 @@ def check(browser, width):
     check_detector_orders(page, fits)
     check_residuals(page, width, fits)
     check_pooling(page, width, fits)
+    check_weights(page, width, fits)
     check_bench(page, fits)
     page.goto(URL)
     expect(page.locator("#margin")).to_have_text("−0.00800")

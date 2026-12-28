@@ -109,6 +109,7 @@
       waterloo:tr("Waterloo uses the B and D outcomes of Table III.","Waterloo usa los resultados B y D de la tabla III.")
     }[source];
     const query = new URLSearchParams({lang,source});
+    $("weights").href = "weights.html?"+query;
     if (omit) query.set("omit",omit);
     $("back").href = "residuals.html?"+query;
     query.set("code",code);
