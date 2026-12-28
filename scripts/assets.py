@@ -39,6 +39,7 @@ def main():
             raise SystemExit(f"Refresh {data.DEST.name} with python scripts/assets.py")
         if not check:
             data.DEST.write_text(expected, encoding="ascii")
+    refresh("weights.html", ("basis.css", "weights.css", "residual-data.js", "weights.js"), check)
     refresh("pooling.html", ("basis.css", "pooling.css", "residual-data.js", "pooling.js"), check)
     refresh("residuals.html", ("basis.css", "residuals.css", "residual-data.js", "residuals.js"), check)
     refresh("detectors.html", ("basis.css", "detectors.css", "detector-data.js", "detectors.js"), check)
